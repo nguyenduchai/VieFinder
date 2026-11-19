@@ -82,7 +82,9 @@ struct SidebarView: View {
                     .accessibilityIdentifier("workspacePolicy")
                 Text(workspaces.activeWorkspace.storagePolicy.explanation)
                     .font(.caption).foregroundStyle(.secondary)
+                    .lineLimit(4)
                     .fixedSize(horizontal: false, vertical: true)
+                    .help(workspaces.activeWorkspace.storagePolicy.explanation)
             }
         }
         .listStyle(.sidebar)

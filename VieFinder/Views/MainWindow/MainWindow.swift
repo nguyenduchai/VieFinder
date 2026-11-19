@@ -111,11 +111,18 @@ struct MainWindow: View {
             }
             // Navigation lives on each pane's own row; the window toolbar keeps
             // only Workspace-wide controls so commands never target an ambiguous pane.
-            ToolbarItemGroup {
+            ToolbarItem {
+                // Natural segment widths: a forced frame clipped the selection and the Gallery glyph.
                 Picker("File view", selection: Binding(get: { panes.activePane.activeTab.viewMode }, set: { panes.activePane.activeTab.viewMode = $0 })) {
-                    ForEach(BrowserViewMode.allCases) { mode in Label(mode.title, systemImage: mode.symbol).labelStyle(.iconOnly).tag(mode).help(mode.title) }
-                }.pickerStyle(.segmented).labelsHidden().frame(width: 138)
+                    ForEach(BrowserViewMode.allCases) { mode in
+                        Image(systemName: mode.symbol)
+                            .accessibilityLabel(mode.title)
+                            .tag(mode).help(mode.title)
+                    }
+                }.pickerStyle(.segmented).labelsHidden().fixedSize()
                     .disabled(!workspaces.canManage).accessibilityIdentifier("browserViewMode")
+            }
+            ToolbarItem {
                 Menu {
                     ForEach(PaneLayout.allCases) { layout in Button(layout.title) { panes.setLayout(layout) } }
                     Divider()
@@ -123,9 +130,13 @@ struct MainWindow: View {
                         .disabled(panes.layout == .onePane)
                 } label: { Label("Pane Layout", systemImage: "rectangle.split.2x1") }
                     .disabled(!workspaces.canManage).accessibilityIdentifier("paneLayoutMenu")
+            }
+            ToolbarItem {
                 Button { workspaces.openCentralSearch() } label: { Label("Search", systemImage: "magnifyingglass") }
                     .help("Search this Workspace by filename or explicitly indexed text").accessibilityIdentifier("openFileSearch")
                     .disabled(!workspaces.canOpenSearch)
+            }
+            ToolbarItem {
                 Menu {
                     Button("PDF Tools…") { workspaces.openDocumentTools(.pdf) }
                     Button("Archive Browser & ZIP…") { workspaces.openDocumentTools(.archive) }
@@ -136,10 +147,11 @@ struct MainWindow: View {
                     Button("Batch Rename…") { workspaces.openBatchRename() }.disabled(!workspaces.canBatchRename)
                 } label: { Label("Tools", systemImage: "wrench.and.screwdriver").labelStyle(.titleAndIcon) }
                     .disabled(!workspaces.canManage || workspaces.library.hasPendingInteraction).accessibilityIdentifier("documentToolsMenu")
+            }
+            ToolbarItem {
                 Button { workspaces.inspectorVisible.toggle() } label: { Label("Inspector", systemImage: "sidebar.right") }
                     .help("Show or hide Inspector (⌘I)").accessibilityIdentifier("toggleInspector")
                     .disabled(!workspaces.allowsInteraction)
-
             }
         }
     }
