@@ -23,7 +23,8 @@ struct FileBrowserView: View {
                     .font(.caption.weight(.semibold))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 10).padding(.vertical, 5)
-                    .background(Color.yellow.opacity(0.18))
+                    .background(Color.yellow.opacity(0.18), in: Capsule())
+                    .padding(.horizontal, 8).padding(.vertical, 5)
                     .help("CaseFinder blocks changes to this source. App-level protection is not a hardware write blocker.")
                     .accessibilityIdentifier("evidenceReadOnly")
                 Divider()
@@ -121,38 +122,45 @@ struct FileBrowserView: View {
     }
 
     private var navigationRow: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 6) {
             leading
-            Menu {
-                Button("Open Folder…") { activate(); Task { await browser.chooseFolder() } }
-                    .disabled(!browser.canChooseFolder || operations.navigationLocked)
-                Button("Refresh") { activate(); Task { await browser.refresh() } }
-                    .disabled(browser.currentURL == nil || browser.isLoading || operations.navigationLocked)
-                if !ancestors.isEmpty {
-                    Divider()
-                    ForEach(ancestors.reversed(), id: \.self) { value in
-                        Button(value.path) { activate(); Task { await browser.navigate(to: value) } }
-                            .disabled(operations.navigationLocked)
+                .padding(.horizontal, CaseGlass.isAvailable ? 4 : 0).frame(height: 28)
+                .caseGlass(in: Capsule())
+            HStack(spacing: 4) {
+                Menu {
+                    Button("Open Folder…") { activate(); Task { await browser.chooseFolder() } }
+                        .disabled(!browser.canChooseFolder || operations.navigationLocked)
+                    Button("Refresh") { activate(); Task { await browser.refresh() } }
+                        .disabled(browser.currentURL == nil || browser.isLoading || operations.navigationLocked)
+                    if !ancestors.isEmpty {
+                        Divider()
+                        ForEach(ancestors.reversed(), id: \.self) { value in
+                            Button(value.path) { activate(); Task { await browser.navigate(to: value) } }
+                                .disabled(operations.navigationLocked)
+                        }
                     }
-                }
-            } label: { Image(systemName: "folder") }
-                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-                .help("Open Folder, Refresh or go to an enclosing folder")
-                .accessibilityLabel("Folder actions").accessibilityIdentifier("folderMenu")
-            TextField("Folder path", text: $browser.pathText)
-                .textFieldStyle(.plain)
-                .padding(.horizontal, 7).padding(.vertical, 4)
-                .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 6))
-                .accessibilityIdentifier("folderPath")
-                .help("Type a folder path and press Return")
-                .focused($pathFocused)
-                .onChange(of: pathFocused) { _, focused in if focused { activate() } }
-                .onSubmit { activate(); Task { await browser.submitPath() } }
-                .disabled(operations.navigationLocked)
+                } label: { Image(systemName: "folder") }
+                    .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                    .help("Open Folder, Refresh or go to an enclosing folder")
+                    .accessibilityLabel("Folder actions").accessibilityIdentifier("folderMenu")
+                TextField("Folder path", text: $browser.pathText)
+                    .textFieldStyle(.plain)
+                    .accessibilityIdentifier("folderPath")
+                    .help("Type a folder path and press Return")
+                    .focused($pathFocused)
+                    .onChange(of: pathFocused) { _, focused in if focused { activate() } }
+                    .onSubmit { activate(); Task { await browser.submitPath() } }
+                    .disabled(operations.navigationLocked)
+            }
+            .padding(.leading, 8).padding(.trailing, 10).frame(height: 28)
+            .caseGlass(in: Capsule(), fallbackFill: true)
             trailing
+                .frame(width: 28, height: 28)
+                .caseGlass(in: Circle())
         }
+        .caseGlassContainer(spacing: 6)
         .buttonStyle(.borderless)
-        .padding(.horizontal, 6).frame(height: 34)
+        .padding(.horizontal, 8).frame(height: 40)
     }
 
     private var ancestors: [URL] {

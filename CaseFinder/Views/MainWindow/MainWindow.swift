@@ -7,49 +7,32 @@ struct MainWindow: View {
     private var browser: FileBrowserViewModel { panes.activePane.browser }
     private var operations: FileOperationsViewModel { panes.activePane.operations }
 
+    private var blocked: Bool { !workspaces.isReady || workspaces.isRestoring || workspaces.isTerminating }
+
     var body: some View {
-        VStack(spacing: 0) {
-            if let issue = workspaces.loadFailure {
-                persistenceNotice("Unable to load Workspaces: \(issue)", button: "Retry Load") {
-                    if let reload = workspaces.library.retryLoadWindows { await reload() }
-                    else { await workspaces.start() }
-                }
-            } else if let issue = workspaces.saveFailure {
-                persistenceNotice("Unable to save Workspaces: \(issue)", button: "Retry Save") { _ = await workspaces.flush() }
-            }
-            if let issue = workspaces.accessIssue {
-                Text(issue).font(.callout).foregroundStyle(.secondary).padding(8)
-            }
-            NavigationSplitView(columnVisibility: Binding(get: { workspaces.sidebarVisible ? .all : .detailOnly },
-                                                         set: { workspaces.sidebarVisible = $0 != .detailOnly })) {
-            SidebarView(browser: browser, workspaces: workspaces).disabled(panes.isBusy || operations.navigationLocked || browser.isChoosingFolder)
+        // The split view is the window's root so macOS 26 can float the sidebar,
+        // toolbar and inspector as Liquid Glass over the content.
+        NavigationSplitView(columnVisibility: Binding(get: { workspaces.sidebarVisible ? .all : .detailOnly },
+                                                     set: { workspaces.sidebarVisible = $0 != .detailOnly })) {
+            SidebarView(browser: browser, workspaces: workspaces)
+                .disabled(blocked || panes.isBusy || operations.navigationLocked || browser.isChoosingFolder)
         } detail: {
-          if workspaces.embeddedSearch {
-            WorkspaceSearchView(workspaces: workspaces)
-          } else {
-            HStack(spacing: 0) {
-                PaneContainerView(container: panes)
-                    .id(workspaces.activeWorkspaceID)
-                if workspaces.inspectorVisible {
-                    Divider()
+            withDrawer(detailContent.disabled(blocked))
+                .inspector(isPresented: Binding(get: { workspaces.inspectorVisible && !workspaces.embeddedSearch },
+                                                set: { if !workspaces.embeddedSearch { workspaces.inspectorVisible = $0 } })) {
                     InspectorView(model: workspaces.inspector, items: browser.isLoading || panes.isBusy ? [] : workspaces.previewItems,
                                   defaultHashAlgorithm: workspaces.library.settings.defaultHashAlgorithm)
                         .id(panes.activePaneID)
                         .id(panes.activePane.activeTabID)
                         .id(workspaces.activeWorkspaceID)
+                        .disabled(blocked)
+                        .inspectorColumnWidth(min: 240, ideal: 280, max: 420)
                 }
-            }
-          }
-        }
-        .disabled(!workspaces.isReady || workspaces.isRestoring || workspaces.isTerminating)
-            if workspaces.drawerVisible {
-                Divider()
-                drawer
-            }
+                .safeAreaInset(edge: .top, spacing: 0) { notices }
         }
         .frame(minWidth: workspaces.minimumContentSize.width, minHeight: workspaces.minimumContentSize.height)
         .navigationTitle(browser.currentURL?.lastPathComponent ?? AppIdentity.displayName)
-        .background(.background)
+        .navigationSubtitle("\(workspaces.activeWorkspace.name) · \(workspaces.activeWorkspace.storagePolicy.title)")
         .onAppear {
             viewModel.windowDidAppear()
         }
@@ -155,6 +138,48 @@ struct MainWindow: View {
         }
     }
 
+    @ViewBuilder private var detailContent: some View {
+        if workspaces.embeddedSearch {
+            WorkspaceSearchView(workspaces: workspaces)
+        } else {
+            PaneContainerView(container: panes)
+                .id(workspaces.activeWorkspaceID)
+        }
+    }
+
+    @ViewBuilder private var notices: some View {
+        VStack(spacing: 0) {
+            if let issue = workspaces.loadFailure {
+                persistenceNotice("Unable to load Workspaces: \(issue)", button: "Retry Load") {
+                    if let reload = workspaces.library.retryLoadWindows { await reload() }
+                    else { await workspaces.start() }
+                }
+            } else if let issue = workspaces.saveFailure {
+                persistenceNotice("Unable to save Workspaces: \(issue)", button: "Retry Save") { _ = await workspaces.flush() }
+            }
+            if let issue = workspaces.accessIssue {
+                Text(issue).font(.callout).foregroundStyle(.secondary).padding(8)
+            }
+        }
+        .background { if workspaces.loadFailure != nil || workspaces.saveFailure != nil || workspaces.accessIssue != nil { Rectangle().fill(.bar) } }
+    }
+
+    /// The Shelf/Transfers drawer floats as a glass bar over the panes on macOS 26;
+    /// earlier systems keep the docked bar.
+    @ViewBuilder private func withDrawer<Content: View>(_ content: Content) -> some View {
+        if !workspaces.drawerVisible {
+            content
+        } else if #available(macOS 26.0, *) {
+            content.safeAreaBar(edge: .bottom) {
+                drawer.padding(.horizontal, 12).padding(.bottom, 10)
+            }
+        } else {
+            content.safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 0) { Divider(); drawer }
+            }
+        }
+    }
+
     private var drawer: some View {
         VStack(spacing: 0) {
             HStack {
@@ -186,7 +211,9 @@ struct MainWindow: View {
                         if workspaces.shelfVisible { workspaces.drawer = .shelf }
                     }.accessibilityIdentifier("hideTransferQueue")
                 }
-            }.padding(.horizontal, 12).padding(.vertical, 5).background(.bar)
+            }
+            .padding(.horizontal, 12).padding(.vertical, CaseGlass.isAvailable ? 7 : 5)
+            .background { if !CaseGlass.isAvailable { Rectangle().fill(.bar) } }
             if workspaces.drawerExpanded {
                 Divider()
                 if workspaces.drawer == .shelf {
@@ -195,7 +222,9 @@ struct MainWindow: View {
                     TransferQueueView(manager: workspaces.library.transfers)
                 }
             }
-        }.frame(height: workspaces.drawerExpanded ? 250 : nil, alignment: .top)
+        }
+        .frame(height: workspaces.drawerExpanded ? 250 : nil, alignment: .top)
+        .caseGlass(in: RoundedRectangle(cornerRadius: workspaces.drawerExpanded ? 18 : 19, style: .continuous))
     }
 
     /// One-line status shown while the drawer is collapsed.

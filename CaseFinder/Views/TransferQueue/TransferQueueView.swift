@@ -24,7 +24,7 @@ struct TransferQueueView: View {
                     }
                 }.frame(maxHeight: 180)
             }
-        }.padding(12).background(.background)
+        }.padding(12).background { if !CaseGlass.isAvailable { Rectangle().fill(.background) } }
     }
 
     private func row(_ task: TransferTask) -> some View {

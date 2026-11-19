@@ -49,6 +49,8 @@ Operations execute off the UI thread. Copy/Move/Duplicate/Paste/drop use the sha
 
 ## Documents Workspace
 
+On macOS 26 and later the window uses the system's Liquid Glass materials for its navigation layer: the native toolbar, each pane's navigation capsules (pane badge with Back/Forward, folder menu with path field, New Pane Tab) and the floating Shelf/Transfers bar. File lists, previews and the Evidence band stay opaque. The sidebar and Inspector use the system's standard split-view columns, so they follow whatever appearance the installed macOS gives them. The window subtitle shows the Workspace name and storage policy. On macOS 14–15 the same layout keeps the earlier opaque styling and a docked drawer.
+
 New Workspaces open with two panes side by side, Inspector on the right and File Shelf below. Previously saved Workspaces retain their layout. The native toolbar selects the Workspace, file view and layout. **View → New Pane Tab** (`⌘T`) creates an independent tab; **Close Pane Tab** (`⌃⌘W`) keeps at least one. Each pane supports up to sixteen tabs; paths, histories and view modes restore, while selection remains session-only. **Zoom Active Pane / Restore Pane Layout** (`⌘⇧Return`) temporarily enlarges one pane without losing the four-pane layout or dividers.
 
 **View → File View** selects List, Icons, Columns or Gallery. List retains the existing native table; Icons use system file/folder symbols. Columns show the parent/current hierarchy and keep the current folder usable when its parent cannot be read. Gallery and Inspector render the selected locally available regular file up to 64 MiB through macOS Quick Look. No folder-wide thumbnail scan, automatic download or autoplay is added. Space keeps the normal Quick Look panel.

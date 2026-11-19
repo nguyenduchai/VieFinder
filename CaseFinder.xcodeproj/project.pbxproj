@@ -655,6 +655,16 @@
 			isa = PBXBuildFile;
 			fileRef = B6C8DFF665244662BC6802D2 /* CaseFinder/Utilities/AppIdentity.swift */;
 		};
+		C1A55E0F2D6B4A1E9F3B7C01 /* CaseFinder/Utilities/GlassStyle.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "GlassStyle.swift";
+			sourceTree = "<group>";
+		};
+		C1A55E0F2D6B4A1E9F3B7C02 /* build CaseFinder/Utilities/GlassStyle.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = C1A55E0F2D6B4A1E9F3B7C01 /* CaseFinder/Utilities/GlassStyle.swift */;
+		};
 		1AD179E94729F1563641A93B /* CaseFinder/ViewModels/MainWindowViewModel.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -910,6 +920,7 @@
 				4F58AB9053EA3A8B64EC04C1 /* SystemArchive */,
 				54D886024BCA2740D3A227AD /* CaseFinder/Utilities/FilenameConflictResolver.swift */,
 				B6C8DFF665244662BC6802D2 /* CaseFinder/Utilities/AppIdentity.swift */,
+				C1A55E0F2D6B4A1E9F3B7C01 /* CaseFinder/Utilities/GlassStyle.swift */,
 			);
 			path = "Utilities";
 			sourceTree = "<group>";
@@ -1153,6 +1164,7 @@
 				89609E8C4B5141A22C926C60 /* build CaseFinder/Services/LoggingService.swift */,
 				B37D596DCB69618AEBAEF0A0 /* build CaseFinder/Services/SettingsService.swift */,
 				85970C0606DFAA9FB98C7F55 /* build CaseFinder/Utilities/AppIdentity.swift */,
+				C1A55E0F2D6B4A1E9F3B7C02 /* build CaseFinder/Utilities/GlassStyle.swift */,
 				DD9E4BF4DB2D36AAB9D019B0 /* build CaseFinder/ViewModels/MainWindowViewModel.swift */,
 				AD1A3664C6FC8B7225681E6A /* build CaseFinder/ViewModels/SettingsViewModel.swift */,
 				769FCDBD34E41EA34FC153CD /* build CaseFinder/Views/MainWindow/MainWindow.swift */,
