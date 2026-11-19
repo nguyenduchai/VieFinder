@@ -75,7 +75,7 @@ final class DocumentToolsUITests: XCTestCase {
         app.launchEnvironment["CASEFINDER_UI_TEST_WORKSPACE_ID"]=UUID().uuidString;app.launchEnvironment["CASEFINDER_UI_TEST_APPEARANCE"]=appearance
         app.launch();app.activate();XCTAssertTrue(app.buttons["openFolderButton"].waitForExistence(timeout:15));return app
     }
-    private func open(_ url:URL,_ app:XCUIApplication){app.activate();app.buttons["chooseFolderToolbar"].click();panel(url,app);XCTAssertTrue(app.tables["fileTable"].waitForExistence(timeout:10))}
+    private func open(_ url:URL,_ app:XCUIApplication){app.activate();app.typeKey("o",modifierFlags:[.command,.shift]);panel(url,app);XCTAssertTrue(app.tables["fileTable"].waitForExistence(timeout:10))}
     private func output(_ url:URL,_ app:XCUIApplication){app.activate();app.buttons["chooseDocumentOutput"].click();panel(url,app);contains("documentOutputFolder",url.lastPathComponent,app)}
     private func panel(_ url:URL,_ app:XCUIApplication){
         let panel=app.descendants(matching:.any).matching(identifier:"open-panel").firstMatch

@@ -120,28 +120,8 @@ struct MainWindow: View {
                 }.labelsHidden().frame(maxWidth: 190).disabled(!workspaces.canManage)
                     .accessibilityIdentifier("workspacePicker")
             }
-            ToolbarItemGroup(placement: .navigation) {
-                Button { Task { await browser.goBack() } } label: {
-                    Label("Back", systemImage: "chevron.left")
-                }
-                .disabled(!browser.canGoBack || operations.navigationLocked)
-                .accessibilityIdentifier("goBack")
-                Button { Task { await browser.goForward() } } label: {
-                    Label("Forward", systemImage: "chevron.right")
-                }
-                .disabled(!browser.canGoForward || operations.navigationLocked)
-                .accessibilityIdentifier("goForward")
-                Button { Task { await browser.chooseFolder() } } label: {
-                    Label("Open Folder", systemImage: "folder")
-                }
-                .disabled(!browser.canChooseFolder || operations.navigationLocked)
-                .accessibilityIdentifier("chooseFolderToolbar")
-                Button { Task { await browser.refresh() } } label: {
-                    Label("Refresh", systemImage: "arrow.clockwise")
-                }
-                .disabled(browser.currentURL == nil || browser.isLoading || operations.navigationLocked)
-                .accessibilityIdentifier("refreshFolder")
-            }
+            // Navigation lives on each pane's own row; the window toolbar keeps
+            // only Workspace-wide controls so commands never target an ambiguous pane.
             ToolbarItemGroup {
                 Picker("File view", selection: Binding(get: { panes.activePane.activeTab.viewMode }, set: { panes.activePane.activeTab.viewMode = $0 })) {
                     ForEach(BrowserViewMode.allCases) { mode in Label(mode.title, systemImage: mode.symbol).labelStyle(.iconOnly).tag(mode).help(mode.title) }
@@ -154,8 +134,6 @@ struct MainWindow: View {
                         .disabled(panes.layout == .onePane)
                 } label: { Label("Pane Layout", systemImage: "rectangle.split.2x1") }
                     .disabled(!workspaces.canManage).accessibilityIdentifier("paneLayoutMenu")
-                Button { workspaces.showCommandPalette() } label: { Label("Commands", systemImage: "command") }
-                    .disabled(!workspaces.canManage || workspaces.library.hasPendingInteraction).accessibilityIdentifier("openCommandPalette")
                 Button { workspaces.openCentralSearch() } label: { Label("Search", systemImage: "magnifyingglass") }
                     .help("Search this Workspace by filename or explicitly indexed text").accessibilityIdentifier("openFileSearch")
                     .disabled(!workspaces.canOpenSearch)
@@ -167,7 +145,7 @@ struct MainWindow: View {
                     Button("Compare Folders…") { workspaces.openComparison() }
                     Button("Duplicate Finder…") { workspaces.openDuplicateFinder() }
                     Button("Batch Rename…") { workspaces.openBatchRename() }.disabled(!workspaces.canBatchRename)
-                } label: { Label("Tools", systemImage: "wrench.and.screwdriver") }
+                } label: { Label("Tools", systemImage: "wrench.and.screwdriver").labelStyle(.titleAndIcon) }
                     .disabled(!workspaces.canManage || workspaces.library.hasPendingInteraction).accessibilityIdentifier("documentToolsMenu")
                 Button { workspaces.inspectorVisible.toggle() } label: { Label("Inspector", systemImage: "sidebar.right") }
                     .help("Show or hide Inspector (⌘I)").accessibilityIdentifier("toggleInspector")
@@ -187,23 +165,52 @@ struct MainWindow: View {
                 })) {
                     Text("File Shelf · \(workspaces.shelf.entries.count)").tag(WorkspaceDrawer.shelf)
                     Text("Transfers · \(workspaces.library.transfers.tasks.filter(\.isPending).count)").tag(WorkspaceDrawer.transfers)
-                }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 330).accessibilityIdentifier("workspaceDrawer")
+                }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 300).accessibilityIdentifier("workspaceDrawer")
+                if workspaces.drawer == .shelf {
+                    Button("Add Selection") { Task { await workspaces.collectOnShelf() } }
+                        .disabled(!workspaces.canCollectOnShelf).accessibilityIdentifier("collectOnShelf")
+                        .help("Add the active pane's selected files to the File Shelf. Original files are not copied or moved.")
+                }
+                if !workspaces.drawerExpanded { drawerSummary }
                 Spacer()
-                Text(workspaces.activeWorkspace.storagePolicy.title).font(.caption).foregroundStyle(.secondary)
-                Button(panes.zoomedPaneID == nil ? "Zoom Pane" : "Restore Layout") { panes.toggleZoom() }
-                    .disabled(!panes.canChangeLayout || panes.layout == .onePane || workspaces.embeddedSearch)
-                    .accessibilityIdentifier("zoomPane")
+                Button { workspaces.drawerExpandedOverride = !workspaces.drawerExpanded } label: {
+                    Label(workspaces.drawerExpanded ? "Collapse" : "Details",
+                          systemImage: workspaces.drawerExpanded ? "chevron.down" : "chevron.up")
+                }
+                .accessibilityIdentifier("toggleDrawerDetails")
+                if workspaces.drawer == .shelf {
+                    Button("Hide") { workspaces.shelfVisible = false }.accessibilityIdentifier("hideShelf")
+                } else {
+                    Button("Hide") {
+                        workspaces.transferQueueVisible = false
+                        if workspaces.shelfVisible { workspaces.drawer = .shelf }
+                    }.accessibilityIdentifier("hideTransferQueue")
+                }
             }.padding(.horizontal, 12).padding(.vertical, 5).background(.bar)
-            Divider()
-            if workspaces.drawer == .shelf {
-                FileShelfView(workspaces: workspaces, shelf: workspaces.shelf)
-            } else {
-                TransferQueueView(manager: workspaces.library.transfers) {
-                    workspaces.transferQueueVisible = false
-                    if workspaces.shelfVisible { workspaces.drawer = .shelf }
+            if workspaces.drawerExpanded {
+                Divider()
+                if workspaces.drawer == .shelf {
+                    FileShelfView(workspaces: workspaces, shelf: workspaces.shelf)
+                } else {
+                    TransferQueueView(manager: workspaces.library.transfers)
                 }
             }
-        }.frame(height: 250, alignment: .top)
+        }.frame(height: workspaces.drawerExpanded ? 250 : nil, alignment: .top)
+    }
+
+    /// One-line status shown while the drawer is collapsed.
+    @ViewBuilder private var drawerSummary: some View {
+        let transfers = workspaces.library.transfers.tasks
+        let pending = transfers.filter(\.isPending).count
+        Group {
+            if workspaces.drawer == .transfers {
+                Text(transfers.isEmpty ? "No transfers this session" : "\(pending) pending · \(transfers.count) this session")
+            } else if workspaces.shelf.entries.isEmpty {
+                Text("Collect files from any pane, then copy or move them together")
+            }
+        }
+        .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+        .accessibilityIdentifier("drawerSummary")
     }
 
     private func persistenceNotice(_ message: String, button: String, action: @escaping @MainActor () async -> Void) -> some View {

@@ -64,7 +64,11 @@ final class TransferUITests: XCTestCase {
         app.typeKey("q", modifierFlags: .command); XCTAssertTrue(app.wait(for: .notRunning, timeout: 15))
         app.launch(); app.activate()
         let restored = app.windows.matching(identifier: windowID).firstMatch
-        XCTAssertTrue(restored.buttons["clearCompletedTransfers"].waitForExistence(timeout: 15))
+        // An empty restored queue opens as the collapsed drawer strip; Details shows the queue.
+        XCTAssertTrue(restored.buttons["hideTransferQueue"].waitForExistence(timeout: 15))
+        XCTAssertFalse(restored.buttons["clearCompletedTransfers"].exists)
+        restored.buttons["toggleDrawerDetails"].click()
+        XCTAssertTrue(restored.buttons["clearCompletedTransfers"].waitForExistence(timeout: 5))
         XCTAssertFalse(restored.buttons["clearCompletedTransfers"].isEnabled)
         XCTAssertEqual(restored.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH 'transferStatus-'")).count, 0)
     }

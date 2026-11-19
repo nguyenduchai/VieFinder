@@ -159,7 +159,7 @@ final class FileOperationsUITests: XCTestCase {
     func testMultipleFileOptionDropCopiesAndKeepsBothForAllConflicts() throws {
         try withApp { app, root in
             try Data("beta".utf8).write(to: root.appendingPathComponent("beta.txt"))
-            app.buttons["refreshFolder"].click()
+            app.typeKey("r", modifierFlags: .command)
             XCTAssertTrue(app.staticTexts["beta.txt"].firstMatch.waitForExistence(timeout: 10))
             for attempt in 0..<2 {
                 let alpha = app.staticTexts["alpha.txt"].firstMatch

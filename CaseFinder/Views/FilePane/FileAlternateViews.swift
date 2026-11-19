@@ -74,32 +74,3 @@ struct FileColumnsView: View {
         }.accessibilityElement(children: .contain).accessibilityIdentifier("fileColumns")
     }
 }
-
-struct FolderBreadcrumbView: View {
-    let url: URL
-    let navigate: (URL) -> Void
-    private var ancestors: [URL] {
-        var result: [URL] = [], current = url
-        while result.count < 128 {
-            result.insert(current, at: 0)
-            let parent = current.deletingLastPathComponent()
-            if parent == current { break }; current = parent
-        }
-        return result
-    }
-    var body: some View {
-        HStack(spacing: 5) {
-            Menu {
-                ForEach(ancestors, id: \.self) { value in Button(value.path) { navigate(value) } }
-            } label: { Image(systemName: "folder") }.menuStyle(.borderlessButton).fixedSize()
-                .help("Enclosing folders").accessibilityLabel("Enclosing folders")
-            ForEach(Array(ancestors.suffix(3)), id: \.self) { value in
-                Image(systemName: "chevron.right").font(.system(size: 8)).foregroundStyle(.tertiary)
-                Button(value.lastPathComponent.isEmpty ? value.path : value.lastPathComponent) { navigate(value) }
-                    .buttonStyle(.plain).lineLimit(1).truncationMode(.middle).help(value.path)
-            }
-            Spacer(minLength: 0)
-        }.font(.caption).foregroundStyle(.secondary).padding(.horizontal, 9).padding(.top, 5)
-            .accessibilityElement(children: .contain).accessibilityIdentifier("folderBreadcrumbs")
-    }
-}

@@ -38,11 +38,6 @@ struct PaneContainerView: View {
             paneContent(pane, active: active)
                 .frame(width: geometry.size.width, height: geometry.size.height)
                 .clipped()
-                .overlay {
-                    if container.layout != .onePane, active {
-                        Rectangle().strokeBorder(Color.accentColor, lineWidth: 2).allowsHitTesting(false)
-                    }
-                }
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("pane-\(pane.number)")
         }
@@ -50,25 +45,10 @@ struct PaneContainerView: View {
     }
 
     private func paneContent(_ pane: FilePaneViewModel, active: Bool) -> some View {
-        VStack(spacing: 0) {
-            Group {
-                HStack(spacing: 8) {
-                    Button { container.activate(pane, focus: true) } label: {
-                        HStack(spacing: 6) {
-                            Text("Pane \(pane.number)").fontWeight(active ? .semibold : .regular)
-                            Text(pane.activeTab.title).lineLimit(1).truncationMode(.middle).foregroundStyle(.secondary)
-                            if active { Text("Active").font(.caption).foregroundStyle(.secondary) }
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("activatePane\(pane.number)")
-                    Spacer(minLength: 0)
-                    paneControls(pane)
-                }
-                .padding(.horizontal, 10).padding(.vertical, 6)
-                .background(.bar)
-                Divider()
-            }
+        let multiPane = container.layout != .onePane
+        return VStack(spacing: 0) {
+            // Only the pane that receives commands carries the accent line.
+            Rectangle().fill(multiPane && active ? Color.accentColor : Color.clear).frame(height: 2)
             if pane.tabs.count > 1 {
                 ScrollView(.horizontal) {
                     HStack(spacing: 4) {
@@ -91,34 +71,43 @@ struct PaneContainerView: View {
                 Divider()
             }
             FileBrowserView(browser: pane.browser, operations: pane.operations,
-                            activate: { container.activate(pane) }, focusRequest: pane.focusRequest, isActive: active, viewMode: pane.activeTab.viewMode)
+                            activate: { container.activate(pane) }, focusRequest: pane.focusRequest, isActive: active, viewMode: pane.activeTab.viewMode,
+                            leading: AnyView(leadingControls(pane, active: active, multiPane: multiPane)),
+                            trailing: AnyView(trailingControls(pane)))
                 .id(pane.activeTabID)
         }
     }
 
-    private func paneControls(_ pane: FilePaneViewModel) -> some View {
+    private func leadingControls(_ pane: FilePaneViewModel, active: Bool, multiPane: Bool) -> some View {
         let browser = pane.browser
         let locked = pane.operations.navigationLocked || browser.isChoosingFolder
-        return HStack(spacing: 8) {
-            Button { container.activate(pane); Task { await browser.goBack() } } label: { Image(systemName: "chevron.left") }
+        return HStack(spacing: 2) {
+            if multiPane {
+                Button { container.activate(pane, focus: true) } label: {
+                    Text("\(pane.number)")
+                        .font(.caption2.weight(.semibold)).monospacedDigit()
+                        .foregroundStyle(active ? Color.white : Color.secondary)
+                        .frame(width: 18, height: 18)
+                        .background(active ? Color.accentColor : Color.secondary.opacity(0.15), in: Circle())
+                }
+                .buttonStyle(.plain)
+                .help(active ? "Pane \(pane.number) receives commands" : "Make Pane \(pane.number) active")
+                .accessibilityLabel(active ? "Pane \(pane.number), Active" : "Pane \(pane.number)")
+                .accessibilityIdentifier("activatePane\(pane.number)")
+                .padding(.trailing, 2)
+            }
+            Button { container.activate(pane); Task { await browser.goBack() } } label: { Image(systemName: "chevron.left").frame(width: 20, height: 22) }
                 .help("Back").accessibilityLabel("Back").accessibilityIdentifier("paneBack")
                 .disabled(!browser.canGoBack || locked)
-            Button { container.activate(pane); Task { await browser.goForward() } } label: { Image(systemName: "chevron.right") }
+            Button { container.activate(pane); Task { await browser.goForward() } } label: { Image(systemName: "chevron.right").frame(width: 20, height: 22) }
                 .help("Forward").accessibilityLabel("Forward").accessibilityIdentifier("paneForward")
                 .disabled(!browser.canGoForward || locked)
-            Button { container.activate(pane); Task { await browser.goUp() } } label: { Image(systemName: "arrow.up") }
-                .help("Enclosing Folder").accessibilityLabel("Enclosing Folder").accessibilityIdentifier("paneUp")
-                .disabled(!browser.canGoUp || locked)
-            Button { container.activate(pane); Task { await browser.chooseFolder() } } label: { Image(systemName: "folder") }
-                .help("Open Folder").accessibilityLabel("Open Folder").accessibilityIdentifier("paneChooseFolder")
-                .disabled(locked || !browser.canChooseFolder)
-            Button { container.activate(pane); Task { await browser.refresh() } } label: { Image(systemName: "arrow.clockwise") }
-                .help("Refresh").accessibilityLabel("Refresh").accessibilityIdentifier("paneRefresh")
-                .disabled(browser.currentURL == nil || browser.isLoading || locked)
-            Button { container.addTab(in: pane) } label: { Image(systemName: "plus") }
-                .help("New Pane Tab").accessibilityLabel("New Pane Tab").accessibilityIdentifier("newPaneTab\(pane.number)")
-                .disabled(!container.canChangeLayout || !pane.canChangeTabs || pane.tabs.count >= 16)
         }
-        .buttonStyle(.borderless)
+    }
+
+    private func trailingControls(_ pane: FilePaneViewModel) -> some View {
+        Button { container.addTab(in: pane) } label: { Image(systemName: "plus").frame(width: 22, height: 22) }
+            .help("New Pane Tab").accessibilityLabel("New Pane Tab").accessibilityIdentifier("newPaneTab\(pane.number)")
+            .disabled(!container.canChangeLayout || !pane.canChangeTabs || pane.tabs.count >= 16)
     }
 }

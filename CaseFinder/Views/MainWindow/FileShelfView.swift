@@ -9,12 +9,9 @@ struct FileShelfView: View {
                 Label("File Shelf", systemImage: "tray.full").font(.headline)
                 Text("\(shelf.entries.count) reference(s) · this window/session only").font(.caption).foregroundStyle(.secondary)
                 Spacer()
-                Button("Add Selection") { Task { await workspaces.collectOnShelf() } }
-                    .disabled(!workspaces.canCollectOnShelf).accessibilityIdentifier("collectOnShelf")
                 Button("Remove References") { shelf.removeSelection() }.disabled(shelf.entries.isEmpty || shelf.isBusy)
                     .help("Remove selected references, or all references when none are selected. Original files are kept.")
                     .accessibilityIdentifier("removeShelfReferences")
-                Button("Hide") { workspaces.shelfVisible = false }.accessibilityIdentifier("hideShelf")
             }
             if shelf.entries.isEmpty {
                 Text("Collect selected files while browsing, then choose the destination pane. Collection does not copy or move files.")

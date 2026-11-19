@@ -7,36 +7,23 @@ struct FileBrowserView: View {
     var focusRequest = 0
     var isActive = true
     var viewMode: BrowserViewMode = .list
+    /// Pane-owned controls placed on the same row as the path field, so each
+    /// pane has one navigation row instead of separate title, breadcrumb and path rows.
+    var leading: AnyView = AnyView(EmptyView())
+    var trailing: AnyView = AnyView(EmptyView())
     @FocusState private var pathFocused: Bool
 
     var body: some View {
         VStack(spacing: 0) {
-            Group {
-                if let url = browser.currentURL {
-                    FolderBreadcrumbView(url: url) { target in activate(); Task { await browser.navigate(to: target) } }
-                        .disabled(operations.navigationLocked)
-                } else {
-                    HStack { Label("No folder open", systemImage: "folder"); Spacer() }
-                        .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 9).padding(.top, 5)
-                }
-            }.frame(height: 24)
-            HStack {
-                TextField("Folder path", text: $browser.pathText)
-                    .textFieldStyle(.roundedBorder)
-                    .accessibilityIdentifier("folderPath")
-                    .focused($pathFocused)
-                    .onChange(of: pathFocused) { _, focused in if focused { activate() } }
-                    .onSubmit { activate(); Task { await browser.submitPath() } }
-                Button("Go") { activate(); Task { await browser.submitPath() } }
-                    .disabled(browser.pathText.isEmpty)
-            }
-            .padding(.horizontal, 8).padding(.vertical, 6)
-            .disabled(operations.navigationLocked)
+            navigationRow
             Divider()
 
             if let current = browser.currentURL, operations.evidence.source(containing: current) != nil {
                 Label("EVIDENCE — READ ONLY", systemImage: "lock.fill")
-                    .font(.headline).frame(maxWidth: .infinity, alignment: .leading).padding(10)
+                    .font(.caption.weight(.semibold))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 10).padding(.vertical, 5)
+                    .background(Color.yellow.opacity(0.18))
                     .help("CaseFinder blocks changes to this source. App-level protection is not a hardware write blocker.")
                     .accessibilityIdentifier("evidenceReadOnly")
                 Divider()
@@ -107,16 +94,18 @@ struct FileBrowserView: View {
                 VerificationView(operations: operations)
                 Divider()
             }
-            HStack {
-                Text(browser.currentURL == nil ? "No folder open" : "\(browser.items.count) items")
-                Spacer()
-                if operations.isBusy { ProgressView().controlSize(.small) }
-                Text(operations.dropPreview.isEmpty ? operations.status : operations.dropPreview)
-                    .lineLimit(2).accessibilityIdentifier("operationStatus")
+            if browser.currentURL != nil || operations.isBusy || !operations.status.isEmpty || !operations.dropPreview.isEmpty {
+                HStack {
+                    if browser.currentURL != nil { Text("\(browser.items.count) items") }
+                    Spacer()
+                    if operations.isBusy { ProgressView().controlSize(.small) }
+                    Text(operations.dropPreview.isEmpty ? operations.status : operations.dropPreview)
+                        .lineLimit(2).accessibilityIdentifier("operationStatus")
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 10).padding(.vertical, 5)
             }
-            .font(.callout)
-            .foregroundStyle(.secondary)
-            .padding(8)
         }
         .onChange(of: focusRequest) { _, _ in
             if isActive, browser.currentURL == nil { pathFocused = true }
@@ -129,6 +118,52 @@ struct FileBrowserView: View {
                 do { try await Task.sleep(for: .seconds(5)) } catch { return }
             }
         }
+    }
+
+    private var navigationRow: some View {
+        HStack(spacing: 4) {
+            leading
+            Menu {
+                Button("Open Folder…") { activate(); Task { await browser.chooseFolder() } }
+                    .disabled(!browser.canChooseFolder || operations.navigationLocked)
+                Button("Refresh") { activate(); Task { await browser.refresh() } }
+                    .disabled(browser.currentURL == nil || browser.isLoading || operations.navigationLocked)
+                if !ancestors.isEmpty {
+                    Divider()
+                    ForEach(ancestors.reversed(), id: \.self) { value in
+                        Button(value.path) { activate(); Task { await browser.navigate(to: value) } }
+                            .disabled(operations.navigationLocked)
+                    }
+                }
+            } label: { Image(systemName: "folder") }
+                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                .help("Open Folder, Refresh or go to an enclosing folder")
+                .accessibilityLabel("Folder actions").accessibilityIdentifier("folderMenu")
+            TextField("Folder path", text: $browser.pathText)
+                .textFieldStyle(.plain)
+                .padding(.horizontal, 7).padding(.vertical, 4)
+                .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 6))
+                .accessibilityIdentifier("folderPath")
+                .help("Type a folder path and press Return")
+                .focused($pathFocused)
+                .onChange(of: pathFocused) { _, focused in if focused { activate() } }
+                .onSubmit { activate(); Task { await browser.submitPath() } }
+                .disabled(operations.navigationLocked)
+            trailing
+        }
+        .buttonStyle(.borderless)
+        .padding(.horizontal, 6).frame(height: 34)
+    }
+
+    private var ancestors: [URL] {
+        guard var current = browser.currentURL?.deletingLastPathComponent() else { return [] }
+        var result: [URL] = []
+        while result.count < 128 {
+            result.insert(current, at: 0)
+            let parent = current.deletingLastPathComponent()
+            if parent == current { break }; current = parent
+        }
+        return result
     }
 
     @ViewBuilder private var fileContent: some View {

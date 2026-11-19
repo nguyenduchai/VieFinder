@@ -115,7 +115,7 @@ final class FileSearchUITests: XCTestCase {
         app.launchEnvironment["CASEFINDER_UI_TEST_APPEARANCE"] = appearance
         app.launch(); app.activate(); app.prepareLegacyBrowserLayout(); XCTAssertTrue(app.buttons["openFolderButton"].waitForExistence(timeout: 15)); return app
     }
-    private func open(_ url: URL, _ app: XCUIApplication) { app.buttons["chooseFolderToolbar"].click(); selectFolder(url, app) }
+    private func open(_ url: URL, _ app: XCUIApplication) { app.typeKey("o", modifierFlags: [.command, .shift]); selectFolder(url, app) }
     private func selectFolder(_ url: URL, _ app: XCUIApplication) {
         app.activate()
         let panel = app.descendants(matching: .any).matching(identifier: "open-panel").firstMatch

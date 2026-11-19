@@ -2,7 +2,6 @@ import SwiftUI
 
 struct TransferQueueView: View {
     let manager: TransferManager
-    let hide: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -14,7 +13,6 @@ struct TransferQueueView: View {
                 Button("Clear Completed") { manager.clearCompleted() }
                     .disabled(!manager.tasks.contains { $0.status == .completed })
                     .accessibilityIdentifier("clearCompletedTransfers")
-                Button("Hide", action: hide).accessibilityIdentifier("hideTransferQueue")
             }
             if manager.tasks.isEmpty {
                 Text("No transfers this session. Copy, Move and Duplicate add items here.")

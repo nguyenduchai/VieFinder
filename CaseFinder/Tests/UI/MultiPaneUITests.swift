@@ -202,9 +202,10 @@ final class MultiPaneUITests: XCTestCase {
         if count < 4 { waitForAbsence(pane(count + 1, app)) }
         let window = app.windows.firstMatch.frame
         for number in 1...count {
-            let go = pane(number, app).buttons["Go"].frame
-            XCTAssertGreaterThanOrEqual(go.minX, window.minX)
-            XCTAssertLessThanOrEqual(go.maxX, window.maxX + 1)
+            // The trailing control of each pane's navigation row must remain inside the window.
+            let trailing = pane(number, app).buttons["newPaneTab\(number)"].frame
+            XCTAssertGreaterThanOrEqual(trailing.minX, window.minX)
+            XCTAssertLessThanOrEqual(trailing.maxX, window.maxX + 1)
         }
     }
 

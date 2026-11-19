@@ -60,7 +60,7 @@ final class OCRUITests: XCTestCase {
         let shot = XCTAttachment(screenshot: app.windows.firstMatch.screenshot()); shot.name = "Settings-OCR-Cleared"; shot.lifetime = .keepAlways; add(shot)
         app.buttons["settingsIndexDone"].click(); app.typeKey("w", modifierFlags: .command)
         app.typeKey("q", modifierFlags: .command); XCTAssertTrue(app.wait(for: .notRunning, timeout: 15))
-        app.launch(); app.activate(); XCTAssertTrue(app.buttons["chooseFolderToolbar"].waitForExistence(timeout: 15))
+        app.launch(); app.activate(); XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "pane-1").firstMatch.waitForExistence(timeout: 15))
         app.typeKey(",", modifierFlags: .command)
         XCTAssertTrue(search.waitForExistence(timeout: 10)); search.click(); app.buttons["manageOCRIndexes"].click()
         XCTAssertTrue(summary.waitForExistence(timeout: 15))
@@ -145,7 +145,7 @@ final class OCRUITests: XCTestCase {
         app.launch(); app.activate(); app.prepareLegacyBrowserLayout(); XCTAssertTrue(app.buttons["openFolderButton"].waitForExistence(timeout: 15)); return app
     }
     private func open(_ url: URL, _ app: XCUIApplication) {
-        app.buttons["chooseFolderToolbar"].click()
+        app.typeKey("o", modifierFlags: [.command, .shift])
         let panel = app.descendants(matching: .any).matching(identifier: "open-panel").firstMatch
         XCTAssertTrue(panel.waitForExistence(timeout: 10)); app.activate(); app.typeKey("g", modifierFlags: [.command, .shift])
         let path = app.textFields["PathTextField"]; XCTAssertTrue(path.waitForExistence(timeout: 10)); app.activate(); edit(url.path + "/", path)

@@ -24,7 +24,17 @@ final class WorkspaceViewModel {
     }
     let inspector = InspectorViewModel()
     let shelf = FileShelfViewModel()
-    var drawer: WorkspaceDrawer = .shelf
+    var drawer: WorkspaceDrawer = .shelf { didSet { drawerExpandedOverride = nil } }
+    /// The lower drawer collapses to a header strip while its panel has nothing to show.
+    /// An explicit expand/collapse wins until the panel changes; it is not persisted.
+    var drawerExpandedOverride: Bool?
+    var drawerHasContent: Bool {
+        switch drawer {
+        case .shelf: !shelf.entries.isEmpty || shelf.failure != nil
+        case .transfers: !library.transfers.tasks.isEmpty
+        }
+    }
+    var drawerExpanded: Bool { drawerExpandedOverride ?? drawerHasContent }
     var shelfReview: FileShelfReview?
     private var pendingShelfReview: FileShelfReview?
     var commandPaletteVisible = false
@@ -38,13 +48,14 @@ final class WorkspaceViewModel {
         set {
             library.setShelfVisible(newValue, for: activeWorkspaceID)
             if !newValue, transferQueueVisible, drawer == .shelf { drawer = .transfers }
+            if newValue, drawer == .shelf { drawerExpandedOverride = true }
         }
     }
     var drawerVisible: Bool { shelfVisible || transferQueueVisible }
     var minimumContentSize: CGSize {
         let width = embeddedSearch ? 1280 : (panes.layout == .verticalSplit || panes.layout == .quad ? 1000 : 800) + (inspectorVisible ? 280 : 0)
         let height = embeddedSearch ? 620 : (panes.layout == .horizontalSplit || panes.layout == .quad ? 600 : 420)
-        return CGSize(width: width, height: height + (drawerVisible ? 260 : 0))
+        return CGSize(width: width, height: height + (drawerVisible ? (drawerExpanded ? 260 : 36) : 0))
     }
     var inspectorVisible: Bool {
         get { activeWorkspace.inspectorVisible }
@@ -55,6 +66,7 @@ final class WorkspaceViewModel {
         set {
             library.setTransferQueueVisible(newValue, for: activeWorkspaceID)
             if !newValue, shelfVisible, drawer == .transfers { drawer = .shelf }
+            if newValue, drawer == .transfers { drawerExpandedOverride = true }
         }
     }
     var previewItems: [FileItem] {

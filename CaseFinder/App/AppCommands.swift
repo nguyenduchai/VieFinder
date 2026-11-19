@@ -68,6 +68,9 @@ struct AppCommands: Commands {
             Button("Enclosing Folder") { runBrowser { await $0.goUp() } }
                 .keyboardShortcut(.upArrow, modifiers: .command)
                 .disabled(locked || (!browser.canGoUp || operations.navigationLocked))
+            Button("Refresh") { runBrowser { await $0.refresh() } }
+                .keyboardShortcut("r", modifiers: .command)
+                .disabled(locked || browser.currentURL == nil || browser.isLoading || operations.navigationLocked)
             Divider()
             Button("iCloud Drive") { runBrowser { await $0.openICloudDrive() } }
                 .disabled(locked || !browser.canChooseFolder)
