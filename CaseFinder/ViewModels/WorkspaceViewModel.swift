@@ -39,7 +39,12 @@ final class WorkspaceViewModel {
     private var pendingShelfReview: FileShelfReview?
     var commandPaletteVisible = false
     private(set) var paletteCommands: [WorkspaceCommand] = []
+    private(set) var paletteLocations: [QuickOpenLocation] = []
     private var pendingCommand: WorkspaceCommand?
+    private var pendingLocation: QuickOpenLocation.Target?
+    var goToFolderVisible = false
+    private(set) var folderSuggestions: [FolderSuggestion] = []
+    private var pendingGoTo: GoToFolderChoice?
     var searchMode: WorkspaceSearchMode = .filenames
     var embeddedSearch = false
     var indexedSearch: OCRViewModel?
@@ -291,7 +296,12 @@ final class WorkspaceViewModel {
             default: true
             }
         }
-        pendingCommand = nil; commandPaletteVisible = true
+        paletteLocations = quickOpenLocations()
+        pendingCommand = nil; pendingLocation = nil; commandPaletteVisible = true
+    }
+    func chooseLocation(_ location: QuickOpenLocation) {
+        guard commandPaletteVisible, paletteLocations.contains(location) else { return }
+        pendingLocation = location.target; commandPaletteVisible = false
     }
     func chooseCommand(_ command: WorkspaceCommand) {
         guard commandPaletteVisible, paletteCommands.contains(command) else { return }
@@ -299,6 +309,12 @@ final class WorkspaceViewModel {
     }
     /// SwiftUI calls this after the native palette sheet has actually dismissed.
     func performPendingCommand() {
+        if let target = pendingLocation {
+            pendingLocation = nil
+            guard canManage, !library.hasPendingInteraction else { return }
+            openQuickOpenTarget(target)
+            return
+        }
         guard let command = pendingCommand else { return }; pendingCommand = nil
         guard canManage, !library.hasPendingInteraction else { return }
         let pane = panes.activePane, browser = pane.browser
@@ -330,6 +346,118 @@ final class WorkspaceViewModel {
         case .batchRename: openBatchRename()
         case .newWorkspace: promptForName(rename: false)
         case .renameWorkspace: promptForName(rename: true)
+        }
+    }
+
+    // MARK: Quick Open and Go to Folder
+
+    private func abbreviated(_ url: URL) -> String {
+        guard let home = library.access.homeDirectory?.standardizedFileURL.path, url.path.hasPrefix(home + "/") || url.path == home else { return url.path }
+        return "~" + url.path.dropFirst(home.count)
+    }
+
+    private func displayName(_ url: URL) -> String { url.lastPathComponent.isEmpty ? url.path : url.lastPathComponent }
+
+    /// Folders this window has visited, most recent first: open tabs, then their histories.
+    private var knownFolders: [(url: URL, note: String)] {
+        var seen = Set<URL>(), result: [(URL, String)] = []
+        func add(_ url: URL?, _ note: String) {
+            guard let url = url?.standardizedFileURL, seen.insert(url).inserted else { return }
+            result.append((url, note))
+        }
+        for pane in panes.visiblePanes { add(pane.browser.currentURL, "Pane \(pane.number)") }
+        for pane in panes.visiblePanes {
+            for tab in pane.tabs {
+                add(tab.browser.currentURL, "Pane \(pane.number) tab")
+                tab.browser.backHistory.reversed().forEach { add($0, "Recent") }
+                tab.browser.forwardHistory.reversed().forEach { add($0, "Recent") }
+            }
+        }
+        return result
+    }
+
+    private func quickOpenLocations() -> [QuickOpenLocation] {
+        var result: [QuickOpenLocation] = workspaces.map { workspace in
+            QuickOpenLocation(target: .workspace(workspace.id), group: .workspaces, title: workspace.name,
+                              detail: workspace.id == activeWorkspaceID ? "Current Workspace" : workspace.storagePolicy.title,
+                              symbol: "square.grid.2x2")
+        }
+        let open = Set(panes.visiblePanes.flatMap { $0.tabs.compactMap { $0.browser.currentURL?.standardizedFileURL } })
+        for folder in knownFolders where !open.contains(folder.url) {
+            result.append(QuickOpenLocation(target: .folder(folder.url), group: .recent, title: displayName(folder.url),
+                                            detail: abbreviated(folder.url.deletingLastPathComponent()), symbol: "clock"))
+        }
+        for pane in panes.visiblePanes {
+            for (index, tab) in pane.tabs.enumerated() where tab.browser.currentURL != nil {
+                result.append(QuickOpenLocation(target: .tab(pane: pane.id, tab: tab.id), group: .tabs, title: tab.title,
+                                                detail: pane.tabs.count > 1 ? "Pane \(pane.number) · tab \(index + 1)" : "Pane \(pane.number)",
+                                                symbol: "rectangle.stack"))
+            }
+        }
+        for location in FavoriteLocation.allCases {
+            result.append(QuickOpenLocation(target: .favorite(location), group: .favorites, title: location.title,
+                                            detail: panes.activePane.browser.favoriteURL(location).map(abbreviated) ?? "",
+                                            symbol: location.symbol))
+        }
+        return result
+    }
+
+    private func openQuickOpenTarget(_ target: QuickOpenLocation.Target) {
+        let browser = panes.activePane.browser
+        switch target {
+        case .workspace(let id): Task { await select(id) }
+        case .folder(let url): Task { await browser.navigate(to: url) }
+        case .favorite(let location): Task { await browser.openFavorite(location) }
+        case .tab(let paneID, let tabID):
+            guard let pane = panes.visiblePanes.first(where: { $0.id == paneID }) else { return }
+            panes.activate(pane, focus: true)
+            Task { await panes.selectTab(tabID, in: pane) }
+        }
+    }
+
+    var canGoToFolder: Bool {
+        canManage && !library.hasPendingInteraction && !panes.activePane.operations.navigationLocked && !panes.activePane.browser.isChoosingFolder
+    }
+
+    func showGoToFolder() {
+        guard canGoToFolder else { return }
+        var suggestions = knownFolders.map { folder in
+            FolderSuggestion(source: .folder(folder.url), title: displayName(folder.url), path: abbreviated(folder.url),
+                             note: folder.note, symbol: "folder")
+        }
+        let known = Set(knownFolders.map(\.url))
+        for location in FavoriteLocation.allCases {
+            guard let url = panes.activePane.browser.favoriteURL(location)?.standardizedFileURL, !known.contains(url) else { continue }
+            suggestions.append(FolderSuggestion(source: .favorite(location), title: location.title, path: abbreviated(url),
+                                                note: "Favorite", symbol: location.symbol))
+        }
+        for volume in library.storage.volumes where !known.contains(volume.url.standardizedFileURL) {
+            let protected = library.evidence.source(containing: volume.url) != nil
+            suggestions.append(FolderSuggestion(source: .storage(volume.url), title: volume.name, path: volume.url.path,
+                                                note: protected ? "Volume · read only" : "Volume", symbol: "externaldrive"))
+        }
+        folderSuggestions = suggestions
+        pendingGoTo = nil
+        goToFolderVisible = true
+    }
+
+    func chooseGoTo(_ choice: GoToFolderChoice) {
+        guard goToFolderVisible else { return }
+        pendingGoTo = choice; goToFolderVisible = false
+    }
+
+    /// Runs after the Go to Folder sheet has dismissed, in the window's active pane.
+    func performPendingGoTo() {
+        guard let choice = pendingGoTo else { return }; pendingGoTo = nil
+        guard canGoToFolder else { return }
+        let browser = panes.activePane.browser
+        switch choice {
+        case .suggestion(.folder(let url)): Task { await browser.navigate(to: url) }
+        case .suggestion(.favorite(let location)): Task { await browser.openFavorite(location) }
+        case .suggestion(.storage(let url)): Task { await browser.openStorage(url) }
+        case .typed(let text):
+            browser.pathText = text
+            Task { await browser.submitPath() }
         }
     }
 

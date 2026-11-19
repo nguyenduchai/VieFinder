@@ -12,10 +12,12 @@ struct FileBrowserView: View {
     var leading: AnyView = AnyView(EmptyView())
     var trailing: AnyView = AnyView(EmptyView())
     @FocusState private var pathFocused: Bool
+    @FocusState private var filterFocused: Bool
 
     var body: some View {
         VStack(spacing: 0) {
             navigationRow
+            if browser.isFilterVisible { filterBar }
             Divider()
 
             if let current = browser.currentURL, operations.evidence.source(containing: current) != nil {
@@ -73,6 +75,10 @@ struct FileBrowserView: View {
                     if browser.items.isEmpty && !browser.isLoading && browser.unavailableVolumeURL == nil {
                         ContentUnavailableView("Folder is empty", systemImage: "folder", description: Text("No visible items in this folder."))
                             .allowsHitTesting(false)
+                    } else if browser.isFiltering && browser.visibleItems.isEmpty && !browser.isLoading {
+                        ContentUnavailableView("No Matches", systemImage: "line.3.horizontal.decrease",
+                                               description: Text("No item in this folder matches “\(browser.filterText)”. Subfolders are not searched."))
+                            .allowsHitTesting(false)
                     }
                 }
                 if browser.isLoading {
@@ -97,7 +103,9 @@ struct FileBrowserView: View {
             }
             if browser.currentURL != nil || operations.isBusy || !operations.status.isEmpty || !operations.dropPreview.isEmpty {
                 HStack {
-                    if browser.currentURL != nil { Text("\(browser.items.count) items") }
+                    if browser.currentURL != nil {
+                        Text(browser.isFiltering ? "\(browser.visibleItems.count) of \(browser.items.count) items" : "\(browser.items.count) items")
+                    }
                     Spacer()
                     if operations.isBusy { ProgressView().controlSize(.small) }
                     Text(operations.dropPreview.isEmpty ? operations.status : operations.dropPreview)
@@ -112,6 +120,7 @@ struct FileBrowserView: View {
             if isActive, browser.currentURL == nil { pathFocused = true }
         }
         .onAppear { if isActive, browser.currentURL == nil { pathFocused = true } }
+        .onChange(of: browser.isFilterVisible) { _, visible in if visible { activate(); filterFocused = true } }
         .modifier(FileOperationDialogs(operations: operations))
         .task {
             while !Task.isCancelled {
@@ -143,14 +152,33 @@ struct FileBrowserView: View {
                     .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
                     .help("Open Folder, Refresh or go to an enclosing folder")
                     .accessibilityLabel("Folder actions").accessibilityIdentifier("folderMenu")
+                // The real path field stays in place; while it is not being edited a
+                // breadcrumb covers its leading part. Clicking the free space (or the
+                // current folder's name) edits the path.
                 TextField("Folder path", text: $browser.pathText)
                     .textFieldStyle(.plain)
+                    .foregroundStyle(showsBreadcrumb ? Color.clear : Color.primary)
                     .accessibilityIdentifier("folderPath")
-                    .help("Type a folder path and press Return")
+                    .help("Click to type a folder path, then press Return. Escape cancels.")
                     .focused($pathFocused)
                     .onChange(of: pathFocused) { _, focused in if focused { activate() } }
-                    .onSubmit { activate(); Task { await browser.submitPath() } }
+                    .onSubmit {
+                        activate()
+                        Task {
+                            await browser.submitPath()
+                            if browser.failure == nil { pathFocused = false }
+                        }
+                    }
+                    .onExitCommand { browser.pathText = browser.currentURL?.path ?? ""; pathFocused = false }
                     .disabled(operations.navigationLocked)
+                    .overlay(alignment: .leading) { if showsBreadcrumb { breadcrumb } }
+                Button { browser.isFilterVisible.toggle(); if !browser.isFilterVisible { browser.filterText = "" } } label: {
+                    Image(systemName: "line.3.horizontal.decrease")
+                        .foregroundStyle(browser.isFilterVisible ? Color.accentColor : Color.secondary)
+                }
+                .help("Filter this folder (⌥⌘F)")
+                .accessibilityLabel("Filter This Folder").accessibilityIdentifier("toggleFolderFilter")
+                .disabled(browser.currentURL == nil)
             }
             .padding(.leading, 8).padding(.trailing, 10).frame(height: 28)
             .caseGlass(in: Capsule(), fallbackFill: true)
@@ -161,6 +189,56 @@ struct FileBrowserView: View {
         .caseGlassContainer(spacing: 6)
         .buttonStyle(.borderless)
         .padding(.horizontal, 8).frame(height: 40)
+    }
+
+    private var showsBreadcrumb: Bool { browser.currentURL != nil && !pathFocused }
+
+    /// The last three folders of the current path; earlier ones are in the folder menu.
+    private var breadcrumb: some View {
+        let chain = Array((ancestors + [browser.currentURL].compactMap { $0 }).suffix(3))
+        return GeometryReader { geometry in
+            HStack(spacing: 3) {
+                ForEach(Array(chain.enumerated()), id: \.element) { index, url in
+                    if index > 0 {
+                        Image(systemName: "chevron.compact.right").foregroundStyle(.tertiary).allowsHitTesting(false)
+                    }
+                    if url == browser.currentURL {
+                        Text(displayName(url)).fontWeight(.semibold).lineLimit(1).truncationMode(.middle)
+                            .allowsHitTesting(false)
+                    } else {
+                        Button(displayName(url)) { activate(); Task { await browser.navigate(to: url) } }
+                            .buttonStyle(.plain).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                            .help(url.path).disabled(operations.navigationLocked)
+                    }
+                }
+            }
+            // Keep the middle and trailing space free so a click there edits the path.
+            .frame(maxWidth: geometry.size.width * 0.48, maxHeight: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .contain).accessibilityIdentifier("folderBreadcrumbs")
+    }
+
+    private func displayName(_ url: URL) -> String { url.lastPathComponent.isEmpty ? url.path : url.lastPathComponent }
+
+    private var filterBar: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "line.3.horizontal.decrease").foregroundStyle(.secondary)
+            TextField("Filter this folder", text: $browser.filterText)
+                .textFieldStyle(.plain)
+                .focused($filterFocused)
+                .accessibilityIdentifier("folderFilter")
+                .onExitCommand { browser.filterText = ""; browser.isFilterVisible = false }
+            if browser.isFiltering {
+                Text("\(browser.visibleItems.count) of \(browser.items.count)").font(.caption).foregroundStyle(.secondary)
+                    .accessibilityIdentifier("folderFilterCount")
+            }
+            Button { browser.filterText = ""; browser.isFilterVisible = false } label: { Image(systemName: "xmark.circle.fill") }
+                .buttonStyle(.borderless).foregroundStyle(.secondary)
+                .accessibilityLabel("Close Filter").accessibilityIdentifier("closeFolderFilter")
+        }
+        .padding(.horizontal, 10).frame(height: 28)
+        .caseGlass(in: Capsule(), fallbackFill: true)
+        .padding(.horizontal, 10).padding(.bottom, 6)
     }
 
     private var ancestors: [URL] {

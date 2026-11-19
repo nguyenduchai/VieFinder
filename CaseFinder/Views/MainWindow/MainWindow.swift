@@ -52,8 +52,13 @@ struct MainWindow: View {
             if let model = workspaces.fileSearch { FileSearchView(model: model) { workspaces.closeSearch() } }
         }
         .sheet(isPresented: $workspaces.commandPaletteVisible, onDismiss: workspaces.performPendingCommand) {
-            CommandPaletteView(commands: workspaces.paletteCommands, choose: workspaces.chooseCommand,
+            CommandPaletteView(commands: workspaces.paletteCommands, locations: workspaces.paletteLocations,
+                               choose: workspaces.chooseCommand, chooseLocation: workspaces.chooseLocation,
                                close: { workspaces.commandPaletteVisible = false })
+        }
+        .sheet(isPresented: $workspaces.goToFolderVisible, onDismiss: workspaces.performPendingGoTo) {
+            GoToFolderView(suggestions: workspaces.folderSuggestions, paneNumber: panes.activePane.number,
+                           choose: workspaces.chooseGoTo, close: { workspaces.goToFolderVisible = false })
         }
         .sheet(item: $workspaces.shelfReview, onDismiss: { Task { await workspaces.performPendingShelf() } }) { review in
             FileShelfReviewView(review: review, cancel: { workspaces.shelfReview = nil },

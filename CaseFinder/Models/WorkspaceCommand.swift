@@ -30,3 +30,57 @@ enum WorkspaceCommand: String, CaseIterable, Identifiable {
         }
     }
 }
+
+/// A place Quick Open (⌃⌘P) can jump to. Commands stay `WorkspaceCommand`.
+struct QuickOpenLocation: Identifiable, Hashable {
+    enum Target: Hashable {
+        case workspace(UUID)
+        case folder(URL)
+        case tab(pane: UUID, tab: UUID)
+        case favorite(FavoriteLocation)
+    }
+    enum Group: Int, CaseIterable {
+        case workspaces, recent, tabs, favorites
+        var title: String {
+            switch self {
+            case .workspaces: "Workspaces"; case .recent: "Recent Folders"; case .tabs: "Open Tabs"; case .favorites: "Favorites"
+            }
+        }
+    }
+    let target: Target
+    let group: Group
+    let title: String
+    let detail: String
+    let symbol: String
+    var id: Target { target }
+}
+
+/// A suggestion in Go to Folder (⌘⇧G). Only locations this window already knows
+/// about are suggested; a typed path still goes through the normal access checks.
+struct FolderSuggestion: Identifiable, Hashable {
+    enum Source: Hashable { case folder(URL), favorite(FavoriteLocation), storage(URL) }
+    let source: Source
+    let title: String
+    let path: String
+    let note: String
+    let symbol: String
+    var id: Source { source }
+}
+
+extension String {
+    /// Case-, accent- and đ-insensitive containment, so "anh hien truong" finds "Ảnh hiện trường".
+    func caseFinderMatches(_ query: String) -> Bool {
+        let needle = query.trimmingCharacters(in: .whitespaces)
+        guard !needle.isEmpty else { return true }
+        func fold(_ value: String) -> String {
+            value.replacingOccurrences(of: "đ", with: "d").replacingOccurrences(of: "Đ", with: "D")
+                .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        }
+        return fold(self).contains(fold(needle))
+    }
+}
+
+enum GoToFolderChoice: Hashable {
+    case suggestion(FolderSuggestion.Source)
+    case typed(String)
+}

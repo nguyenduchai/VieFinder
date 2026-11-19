@@ -31,8 +31,8 @@ struct FileIconView: NSViewRepresentable {
     func updateNSView(_ scroll: NSScrollView, context: Context) {
         guard let collection = scroll.documentView as? FileIconCollection else { return }
         let model = context.coordinator; model.activate = activate
-        if model.items != browser.items || model.evidence != operations.evidence.sources {
-            model.items = browser.items; model.evidence = operations.evidence.sources
+        if model.items != browser.visibleItems || model.evidence != operations.evidence.sources {
+            model.items = browser.visibleItems; model.evidence = operations.evidence.sources
             model.clearDrop(); collection.reloadData()
         }
         collection.setDraggingSourceOperationMask(operations.selectedURLs.contains(where: operations.evidence.intersects) ? .copy : [.copy, .move], forLocal: true)

@@ -71,6 +71,9 @@ struct AppCommands: Commands {
             Button("Refresh") { runBrowser { await $0.refresh() } }
                 .keyboardShortcut("r", modifiers: .command)
                 .disabled(locked || browser.currentURL == nil || browser.isLoading || operations.navigationLocked)
+            Button("Go to Folder…") { workspaces.showGoToFolder() }
+                .keyboardShortcut("g", modifiers: [.command, .shift])
+                .disabled(locked || !workspaces.canGoToFolder)
             Divider()
             Button("iCloud Drive") { runBrowser { await $0.openICloudDrive() } }
                 .disabled(locked || !browser.canChooseFolder)
@@ -150,6 +153,12 @@ struct AppCommands: Commands {
             Toggle("Show Inspector", isOn: Binding(get: { workspaces.inspectorVisible }, set: { workspaces.inspectorVisible = $0 }))
                 .keyboardShortcut("i", modifiers: .command)
                 .disabled(locked || !workspaces.allowsInteraction)
+            Toggle("Filter Current Folder", isOn: Binding(get: { browser.isFilterVisible }, set: { visible in
+                browser.isFilterVisible = visible
+                if !visible { browser.filterText = "" }
+            }))
+                .keyboardShortcut("f", modifiers: [.command, .option])
+                .disabled(locked || browser.currentURL == nil || operations.navigationLocked)
             Divider()
             Menu("File View") {
                 ForEach(BrowserViewMode.allCases) { mode in

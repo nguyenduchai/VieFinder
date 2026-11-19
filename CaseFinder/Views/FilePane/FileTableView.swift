@@ -55,15 +55,15 @@ struct FileTableView: NSViewRepresentable {
             coordinator.evidenceSources = operations.evidence.sources
             coordinator.clearDrop(); table.reloadData()
         }
-        let hasCloudItems = browser.items.contains { $0.cloudState != nil }
+        let hasCloudItems = browser.visibleItems.contains { $0.cloudState != nil }
         let cloudColumn = table.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier("iCloud"))
         if hasCloudItems, cloudColumn == nil {
             let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("iCloud"))
             column.title = "iCloud"; column.width = 170; column.minWidth = 120
             table.addTableColumn(column)
         } else if !hasCloudItems, let cloudColumn { table.removeTableColumn(cloudColumn) }
-        if coordinator.items != browser.items {
-            coordinator.items = browser.items
+        if coordinator.items != browser.visibleItems {
+            coordinator.items = browser.visibleItems
             table.reloadData()
         }
         coordinator.syncingSelection = true

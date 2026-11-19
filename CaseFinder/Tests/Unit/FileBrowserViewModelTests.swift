@@ -162,6 +162,47 @@ struct FileBrowserViewModelTests {
         #expect(model.failure == nil)
     }
 
+    @Test func folderFilterNarrowsVisibleItemsAndPrunesSelection() async {
+        let names = ["CAM_0001.MP4", "IMG_0114.JPG", "IMG_0115.JPG", "Ảnh hiện trường"]
+        let items = names.map { makeItem(url: a.appendingPathComponent($0)) }
+        let model = makeModel(files: StubFileSystem(items: items))
+        await model.navigate(to: a)
+        model.selection = [items[0].id, items[1].id]
+        model.isFilterVisible = true
+        model.filterText = "img"
+        #expect(model.isFiltering)
+        #expect(model.visibleItems.map(\.name) == ["IMG_0114.JPG", "IMG_0115.JPG"])
+        #expect(model.items.count == 4)
+        #expect(model.selection == [items[1].id])
+        model.filterText = "anh hien"
+        #expect(model.visibleItems.map(\.name) == ["Ảnh hiện trường"])
+        model.filterText = "  "
+        #expect(!model.isFiltering)
+        #expect(model.visibleItems.count == 4)
+    }
+
+    @Test func folderFilterClearsWhenNavigatingButNotOnRefresh() async {
+        let items = [makeItem(url: a.appendingPathComponent("IMG_1.JPG"))]
+        let model = makeModel(files: StubFileSystem(items: items))
+        await model.navigate(to: a)
+        model.isFilterVisible = true
+        model.filterText = "IMG"
+        await model.refresh()
+        #expect(model.filterText == "IMG")
+        #expect(model.isFilterVisible)
+        await model.navigate(to: b)
+        #expect(model.filterText.isEmpty)
+        #expect(!model.isFilterVisible)
+    }
+
+    @Test func quickOpenMatchingIgnoresCaseAccentsAndD() {
+        #expect("Ảnh hiện trường".caseFinderMatches("anh hien truong"))
+        #expect("Đơn khởi kiện.pdf".caseFinderMatches("don khoi"))
+        #expect("HS-2026-014".caseFinderMatches("hs-2026"))
+        #expect("HS-2026-014".caseFinderMatches(""))
+        #expect(!"HS-2026-014".caseFinderMatches("009"))
+    }
+
     private func makeModel(files: any FileSystemProviding = StubFileSystem(), access: StubFolderAccess = StubFolderAccess(), opener: StubOpener = StubOpener()) -> FileBrowserViewModel {
         FileBrowserViewModel(files: files, access: access, opener: opener)
     }

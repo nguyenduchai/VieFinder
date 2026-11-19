@@ -34,6 +34,21 @@ final class FileBrowserViewModel {
     private(set) var isChoosingFolder = false
     var selection: Set<URL> = []
     var pathText = ""
+    /// Type-to-filter for the listed folder only; never scans subfolders.
+    var filterText = "" {
+        didSet {
+            guard filterText != oldValue, isFiltering else { return }
+            selection.formIntersection(visibleItems.map(\.id))
+        }
+    }
+    var isFilterVisible = false
+    var isFiltering: Bool { !filterText.trimmingCharacters(in: .whitespaces).isEmpty }
+    /// Items shown by the views: the listing narrowed by `filterText`.
+    var visibleItems: [FileItem] {
+        let query = filterText.trimmingCharacters(in: .whitespaces)
+        guard !query.isEmpty else { return items }
+        return items.filter { $0.name.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+    }
     var failure: BrowserFailure?
     var operationsInProgress = false
     var showHiddenFiles = false
@@ -284,6 +299,7 @@ final class FileBrowserViewModel {
                 _ = forwardHistory.popLast()
             case .reload, .externalRefresh: break
             }
+            if currentURL != target { filterText = ""; isFilterVisible = false }
             currentURL = target
             unavailableSavedURL = nil
             failedListingURL = nil
