@@ -21,15 +21,18 @@ struct FileTableView: NSViewRepresentable {
         table.usesAlternatingRowBackgroundColors = true
         table.style = .fullWidth
         table.setAccessibilityIdentifier("fileTable")
-        for (name, width) in [("Name", 280.0), ("Size", 90.0), ("Kind", 130.0), ("Date Modified", 170.0)] {
+        // The coordinator fits columns to the pane: metadata columns keep compact widths,
+        // Name takes the rest, and metadata shrinks toward its minimum before scrolling.
+        for (name, width, minimum) in [("Name", 260.0, 160.0), ("Size", 78.0, 60.0), ("Kind", 124.0, 80.0), ("Date Modified", 142.0, 110.0)] {
             let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(name))
             column.title = name
             column.isEditable = false
             column.width = width
-            column.minWidth = name == "Name" ? 180 : 70
+            column.minWidth = minimum
+            column.resizingMask = [.autoresizingMask, .userResizingMask]
             table.addTableColumn(column)
         }
-        table.columnAutoresizingStyle = .lastColumnOnlyAutoresizingStyle
+        table.columnAutoresizingStyle = .noColumnAutoresizing
         table.target = context.coordinator
         table.doubleAction = #selector(Coordinator.openSelection(_:))
         table.registerForDraggedTypes([.fileURL])
@@ -41,8 +44,12 @@ struct FileTableView: NSViewRepresentable {
         let scroll = NSScrollView()
         scroll.hasVerticalScroller = true
         scroll.hasHorizontalScroller = true
+        scroll.autohidesScrollers = true
         scroll.documentView = table
+        scroll.contentView.postsFrameChangedNotifications = true
         context.coordinator.table = table
+        NotificationCenter.default.addObserver(context.coordinator, selector: #selector(Coordinator.clipViewDidResize(_:)),
+                                               name: NSView.frameDidChangeNotification, object: scroll.contentView)
         return scroll
     }
 
@@ -59,9 +66,11 @@ struct FileTableView: NSViewRepresentable {
         let cloudColumn = table.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier("iCloud"))
         if hasCloudItems, cloudColumn == nil {
             let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("iCloud"))
-            column.title = "iCloud"; column.width = 170; column.minWidth = 120
+            column.title = "iCloud"; column.width = 136; column.minWidth = 100
+            column.resizingMask = [.autoresizingMask, .userResizingMask]
             table.addTableColumn(column)
         } else if !hasCloudItems, let cloudColumn { table.removeTableColumn(cloudColumn) }
+        coordinator.fitColumns()
         if coordinator.items != browser.visibleItems {
             coordinator.items = browser.visibleItems
             table.reloadData()
@@ -90,6 +99,40 @@ struct FileTableView: NSViewRepresentable {
         private var pendingPlan: DropPlanKey?
         private var readyPlan: (DropPlanKey, DropAction)?
         private var planTask: Task<Void, Never>?
+        private var userSizedColumns = false
+        private var fittingColumns = false
+        private static let preferredWidths: [String: CGFloat] = ["Size": 78, "Kind": 124, "Date Modified": 142, "iCloud": 136]
+
+        @objc func clipViewDidResize(_ notification: Notification) { fitColumns() }
+
+        /// Name receives every point the metadata columns do not need. When the pane is
+        /// narrow, metadata columns shrink proportionally to their minimum widths first.
+        /// A column the user resizes by hand stops automatic fitting for this table.
+        func fitColumns() {
+            guard !userSizedColumns, !fittingColumns, let table, let clip = table.enclosingScrollView?.contentView,
+                  let name = table.tableColumns.first(where: { $0.identifier.rawValue == "Name" }) else { return }
+            fittingColumns = true; defer { fittingColumns = false }
+            let others = table.tableColumns.filter { $0 !== name }
+            let available = clip.bounds.width - table.intercellSpacing.width * CGFloat(table.tableColumns.count)
+            var widths = others.map { Self.preferredWidths[$0.identifier.rawValue] ?? $0.width }
+            let deficit = name.minWidth + widths.reduce(0, +) - available
+            if deficit > 0 {
+                let slack = zip(widths, others).map { max(0, $0 - $1.minWidth) }
+                let total = slack.reduce(0, +)
+                if total > 0 {
+                    let ratio = min(1, deficit / total)
+                    widths = zip(widths, slack).map { $0 - $1 * ratio }
+                }
+            }
+            for (column, width) in zip(others, widths) where abs(column.width - width) > 0.5 { column.width = width }
+            let nameWidth = max(name.minWidth, available - widths.reduce(0, +))
+            if abs(name.width - nameWidth) > 0.5 { name.width = nameWidth }
+        }
+
+        func tableViewColumnDidResize(_ notification: Notification) {
+            guard !fittingColumns, let table, (table.headerView?.resizedColumn ?? -1) >= 0 else { return }
+            userSizedColumns = true
+        }
 
         init(browser: FileBrowserViewModel, operations: FileOperationsViewModel, activate: @escaping () -> Void) {
             self.browser = browser; self.operations = operations

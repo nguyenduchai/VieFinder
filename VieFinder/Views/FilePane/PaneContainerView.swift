@@ -81,32 +81,32 @@ struct PaneContainerView: View {
     private func leadingControls(_ pane: FilePaneViewModel, active: Bool, multiPane: Bool) -> some View {
         let browser = pane.browser
         let locked = pane.operations.navigationLocked || browser.isChoosingFolder
-        return HStack(spacing: 2) {
+        return HStack(spacing: 4) {
             if multiPane {
                 Button { container.activate(pane, focus: true) } label: {
                     Text("\(pane.number)")
                         .font(.caption2.weight(.semibold)).monospacedDigit()
                         .foregroundStyle(active ? Color.white : Color.secondary)
-                        .frame(width: 18, height: 18)
+                        .frame(width: 20, height: 20)
                         .background(active ? Color.accentColor : Color.secondary.opacity(0.15), in: Circle())
+                        .frame(width: 24, height: 24).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .help(active ? "Pane \(pane.number) receives commands" : "Make Pane \(pane.number) active")
                 .accessibilityLabel(active ? "Pane \(pane.number), Active" : "Pane \(pane.number)")
                 .accessibilityIdentifier("activatePane\(pane.number)")
-                .padding(.trailing, 2)
             }
-            Button { container.activate(pane); Task { await browser.goBack() } } label: { Image(systemName: "chevron.left").frame(width: 20, height: 22) }
+            Button { container.activate(pane); Task { await browser.goBack() } } label: { Image(systemName: "chevron.left").frame(width: 24, height: 24).contentShape(Rectangle()) }
                 .help("Back").accessibilityLabel("Back").accessibilityIdentifier("paneBack")
                 .disabled(!browser.canGoBack || locked)
-            Button { container.activate(pane); Task { await browser.goForward() } } label: { Image(systemName: "chevron.right").frame(width: 20, height: 22) }
+            Button { container.activate(pane); Task { await browser.goForward() } } label: { Image(systemName: "chevron.right").frame(width: 24, height: 24).contentShape(Rectangle()) }
                 .help("Forward").accessibilityLabel("Forward").accessibilityIdentifier("paneForward")
                 .disabled(!browser.canGoForward || locked)
         }
     }
 
     private func trailingControls(_ pane: FilePaneViewModel) -> some View {
-        Button { container.addTab(in: pane) } label: { Image(systemName: "plus").frame(width: 22, height: 22) }
+        Button { container.addTab(in: pane) } label: { Image(systemName: "plus").frame(width: 30, height: 30).contentShape(Circle()) }
             .help("New Pane Tab").accessibilityLabel("New Pane Tab").accessibilityIdentifier("newPaneTab\(pane.number)")
             .disabled(!container.canChangeLayout || !pane.canChangeTabs || pane.tabs.count >= 16)
     }

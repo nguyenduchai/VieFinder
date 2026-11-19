@@ -105,7 +105,8 @@ struct MainWindow: View {
                     let target = workspaces; Task { await target.select(id) }
                 })) {
                     ForEach(workspaces.workspaces) { Text($0.name).tag($0.id) }
-                }.labelsHidden().frame(maxWidth: 190).disabled(!workspaces.canManage)
+                }.labelsHidden().frame(minWidth: 120, maxWidth: 220).disabled(!workspaces.canManage)
+                    .help(workspaces.activeWorkspace.name)
                     .accessibilityIdentifier("workspacePicker")
             }
             // Navigation lives on each pane's own row; the window toolbar keeps
@@ -187,7 +188,7 @@ struct MainWindow: View {
 
     private var drawer: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 10) {
                 Picker("Bottom panel", selection: Binding(get: { workspaces.drawer }, set: { value in
                     workspaces.drawer = value
                     if value == .shelf { workspaces.shelfVisible = true }
@@ -195,18 +196,20 @@ struct MainWindow: View {
                 })) {
                     Text("File Shelf · \(workspaces.shelf.entries.count)").tag(WorkspaceDrawer.shelf)
                     Text("Transfers · \(workspaces.library.transfers.tasks.filter(\.isPending).count)").tag(WorkspaceDrawer.transfers)
-                }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 300).accessibilityIdentifier("workspaceDrawer")
+                }.pickerStyle(.segmented).labelsHidden().fixedSize().accessibilityIdentifier("workspaceDrawer")
                 if workspaces.drawer == .shelf {
                     Button("Add Selection") { Task { await workspaces.collectOnShelf() } }
                         .disabled(!workspaces.canCollectOnShelf).accessibilityIdentifier("collectOnShelf")
                         .help("Add the active pane's selected files to the File Shelf. Original files are not copied or moved.")
+                        .fixedSize()
                 }
-                if !workspaces.drawerExpanded { drawerSummary }
-                Spacer()
+                if !workspaces.drawerExpanded { drawerSummary.padding(.leading, 2) }
+                Spacer(minLength: 8)
                 Button { workspaces.drawerExpandedOverride = !workspaces.drawerExpanded } label: {
                     Label(workspaces.drawerExpanded ? "Collapse" : "Details",
                           systemImage: workspaces.drawerExpanded ? "chevron.down" : "chevron.up")
                 }
+                .fixedSize()
                 .accessibilityIdentifier("toggleDrawerDetails")
                 if workspaces.drawer == .shelf {
                     Button("Hide") { workspaces.shelfVisible = false }.accessibilityIdentifier("hideShelf")
@@ -217,7 +220,7 @@ struct MainWindow: View {
                     }.accessibilityIdentifier("hideTransferQueue")
                 }
             }
-            .padding(.horizontal, 12).padding(.vertical, CaseGlass.isAvailable ? 7 : 5)
+            .padding(.horizontal, 14).padding(.vertical, CaseGlass.isAvailable ? 8 : 6)
             .background { if !CaseGlass.isAvailable { Rectangle().fill(.bar) } }
             if workspaces.drawerExpanded {
                 Divider()
@@ -232,18 +235,22 @@ struct MainWindow: View {
         .caseGlass(in: RoundedRectangle(cornerRadius: workspaces.drawerExpanded ? 18 : 19, style: .continuous))
     }
 
-    /// One-line status shown while the drawer is collapsed.
+    /// One-line status shown while the drawer is collapsed. It shows the longest
+    /// wording that fits and disappears rather than being cut mid-sentence.
     @ViewBuilder private var drawerSummary: some View {
         let transfers = workspaces.library.transfers.tasks
         let pending = transfers.filter(\.isPending).count
-        Group {
-            if workspaces.drawer == .transfers {
-                Text(transfers.isEmpty ? "No transfers this session" : "\(pending) pending · \(transfers.count) this session")
-            } else if workspaces.shelf.entries.isEmpty {
-                Text("Collect files from any pane, then copy or move them together")
+        let options: [String] = workspaces.drawer == .transfers
+            ? (transfers.isEmpty ? ["No transfers this session", "No transfers"]
+                                 : ["\(pending) pending · \(transfers.count) this session", "\(pending) pending"])
+            : (workspaces.shelf.entries.isEmpty ? ["Collect files from any pane, then copy or move them together", "Collect files from any pane"] : [])
+        ViewThatFits(in: .horizontal) {
+            ForEach(options, id: \.self) { text in
+                Text(text).lineLimit(1).fixedSize()
             }
+            Color.clear.frame(width: 0, height: 0)
         }
-        .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+        .font(.caption).foregroundStyle(.secondary)
         .accessibilityIdentifier("drawerSummary")
     }
 

@@ -61,7 +61,7 @@ struct SidebarView: View {
                     Button { Task { await browser.openStorage(volume.url) } } label: {
                         Label { VStack(alignment: .leading) {
                             Text(volume.name).lineLimit(1)
-                            Text(volume.detail).font(.caption).foregroundStyle(.secondary)
+                            Text(volume.detail).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                         } } icon: { Image(systemName: volume.symbol) }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -82,10 +82,11 @@ struct SidebarView: View {
                     .accessibilityIdentifier("workspacePolicy")
                 Text(workspaces.activeWorkspace.storagePolicy.explanation)
                     .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .listStyle(.sidebar)
         .navigationTitle(AppIdentity.displayName)
-        .navigationSplitViewColumnWidth(min: 160, ideal: 190, max: 260)
+        .navigationSplitViewColumnWidth(min: 180, ideal: 210, max: 280)
     }
 }
