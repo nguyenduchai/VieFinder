@@ -1,0 +1,31 @@
+# ADR-016 — Explicit metadata search and Workspace Smart Folders
+
+Date: 2026-10-31  
+Status: Accepted for Phase 14  
+Extends ADR-002/006/007/008/011/013. Preserves Phases 0–13.
+
+## Decision
+
+Add Sendable query/scope/definition/result/progress values, FileSearching, a FileSearchService actor, a MainActor observable FileSearchViewModel and a native SwiftUI Table sheet. Tools → Search, Command-F and a toolbar button open the captured browser window's tool. Workspace mode uses all four pane saved folder URLs, including hidden panes and retained unavailable paths, rather than navigation history or every Workspace in the catalog. Current Folder uses the originating pane. Snapshot these roots when opening. No automatic scan on input changes, Smart Folder selection or launch: press Search explicitly.
+
+Reuse FolderCompareService.metadataSnapshot and validateSnapshotEntry without changing that engine. Its anchored no-follow metadata walker includes hidden entries and package contents, lists links/special entries without opening/following them, checks cancellation and directory stamps, refuses known nonlocal directories and fails unreadable/changed/deep trees. Search reads no content, digest, PDF text, OCR or index. Normalize root paths, remove duplicates and component-descendants before traversal; effective roots are scanned once. Retain distinct paths/hard-link names. Case/Unicode alias roots are not forcibly conflated across case-sensitive filesystems.
+
+Match literal filename substrings, ignoring case and diacritics, against the last path component only. A single extension filter, optional inclusive minimum/maximum regular-file bytes, kind and inclusive UTC Gregorian modified-day bounds combine with AND. Empty filename requires at least one filter; blank unconstrained scans are refused. Size filters never calculate folder totals and exclude entries without a regular-file size. Extension filtering excludes folders. A folder-only query cannot also demand file extensions/sizes. Numeric draft fields preserve invalid text; validate ranges/overflow before IO. UTC date pickers/filter labels are explicit, while the result Modified (local) column retains native local formatting. Query dates must fit Foundation's supported distantPast/distantFuture range.
+
+Search metadata, filtering and sorting run off MainActor. Progress records the actual root index/count and completed metadata count, with an indeterminate native spinner during each walk. Publish only a complete result array; a failed effective root or cancellation cannot become partial success or a false no-results claim. Results have full-URL UTF-8 identities, reported metadata and a completion time. Editing scope/filters clears results; request IDs reject stale callbacks, including providers ignoring cancellation. Closing cancels reads and retains explicit scopes until actual task settlement. Unmount invalidates affected root/ancestor/subtree results; no automatic retry occurs.
+
+The tool participates in existing modal/Workspace/window/Quit/mutation admission. It adds no mutation service or queue. Manual selection exposes the full path. Show in Pane revalidates the captured no-follow entry, then navigates the original pane to its enclosing folder and selects it if visible. Other panes/windows keep their own state. Hidden entries may not be selected because the existing browser hides them. The tool never directly opens, deletes, moves, renames, drags or hashes a result. Existing browser actions retain all Evidence/storage-policy checks after navigation. Evidence Sources permit read-only search; saving a private query does not write the source.
+
+## Saved searches and persistence
+
+A SavedFileSearch (Smart Folder) has an ID, validated unique per-Workspace name and FileSearchDefinition. Workspace definitions store a query and scope, using that Workspace's current pane roots on an explicit run. Current Folder definitions additionally retain their chosen absolute root. Bookmark relocation remaps that root when loading the query. Store no result, selection, progress, content, digest or executable work. A new search can be saved before running; opening a saved one only restores fields. Save updates the loaded ID, while duplicate names of another ID are rejected. Sidebar Smart Folders load queries and expose confirmed query-only deletion; files remain on disk.
+
+Add an optional Workspace smartFolders array to archive v3, following the earlier optional visibility extensions. Missing keys decode as empty; malformed/null arrays, invalid queries/scopes and duplicate IDs/names fail closed through the existing store. Preserve all prior required fields and v1/v2/v3 migration/protection rules. No version bump or second data store/writer. Older builds can ignore/drop this optional query field on save, as with earlier optional UI fields; keep the original archive when downgrading. This does not change Evidence's required v3 protection fields.
+
+WorkspaceLibrary owns create/update/delete and writes through the existing coalesced atomic writer. Successful Save Search waits for flush; failure retains in-memory query/draft and exposes a visible error plus the established Retry Save path. Saving blocks sheet dismissal until settlement. Workspace snapshots keep the new field when updating panes; windows do not maintain competing query copies. No new entitlement, broad access, network service, dependency or Settings preference.
+
+## Limits and phase boundary
+
+Results are metadata observations, not live or immutable filesystem snapshots. Directory-entry/source checks detect observed changes and do not lock out external writers/providers. Provider/kernel IO can delay cancellation; known nonlocal directories need explicit existing availability workflows. Search does not discover/grant new roots or mount a disk. A root's own name is outside its descendant search. Memory scales with entry/match metadata, never file byte lengths; a new explicit request rereads metadata rather than using a persistent cache/index.
+
+No full-text search, OCR, snippets, page mapping, SearchIndexer, Vision queue, SQLite/text index, automatic scan, source metadata write, synchronization or Phase 15 functionality. Exact build/test/native evidence and runtime diagnostics belong in PROGRESS.md.

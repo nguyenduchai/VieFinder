@@ -1,0 +1,15 @@
+# Transfer Queue
+
+Copy To, Move To, Paste, Duplicate and incoming file drops add one task per source to the application queue. Two independent tasks may stream concurrently; tasks involving overlapping source/destination paths wait. All browser windows show the same queue. The queue opens below the originating browser when work is added; Hide and View → Show Transfer Queue control its visibility for the current Workspace; visibility is restored after relaunch.
+
+Rows show source, requested/actual destination, state, data bytes and measured speed. Preparing includes counting a folder's data forks; metadata and same-volume renames have no byte stream and show no invented percentage. Byte totals exclude metadata/resource forks and disk allocation. External edits can change a planned folder total. Speed is sampled actual data progress, not a disk benchmark or promised throughput.
+
+Cancel Transfer requests safe cancellation of that row. It can take time for macOS/provider IO or cleanup to finish; keep the application running until the task settles. Conflict Cancel also requests cancellation of the remaining tasks from that submission. Completed copies remain. Retry on a failed/cancelled row creates a new attempt with fresh permissions, availability, policy, Evidence Mode and conflict checks. Reconnect an unavailable disk first. Nothing automatically restarts. Clear Completed removes only completed/skipped history. Failed/cancelled rows remain for inspection and Retry.
+
+Existing conflicts retain Replace, Keep Both, Skip, Cancel and Apply to All. Replace is explicit and retains the previous destination in Trash. Concurrent external changes or unsupported filesystem commit operations fail safely. A source-cleanup failure after cross-volume Move leaves the committed destination and reports the retained source; inspect both before Retry. Never delete a reported recovery folder without inspecting it.
+
+The originating pane stays locked until its tasks settle. Other panes/windows may browse and enqueue transfers, while standard dialog ownership remains exclusive. Normal Quit/close, Workspace/policy/layout changes and Evidence Source mark/removal wait for pending transfers. Copy as Evidence retains the explicit sequential SHA-256 workflow and is available after queued work finishes.
+
+History is kept for the current session only; quitting does not restore or replay executable tasks. Pause/resume, durable crash recovery, automatic retry/verification and Folder Compare are not implemented. App Sandbox, selected-folder grants, bookmarks, Evidence Source protection and per-Workspace storage policy remain in force. No third-party dependency or additional entitlement is required.
+
+Retry is available while the originating Workspace window and pane (shown on the row) are open/visible and pending dialogs have finished. Reopen that Workspace and show its original pane before retrying. If the Workspace was removed, start a new explicit transfer from a current Workspace instead.

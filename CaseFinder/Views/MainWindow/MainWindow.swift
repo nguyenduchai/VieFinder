@@ -1,0 +1,238 @@
+import SwiftUI
+
+struct MainWindow: View {
+    let viewModel: MainWindowViewModel
+    @Bindable var workspaces: WorkspaceViewModel
+    private var panes: PaneContainerViewModel { workspaces.panes }
+    private var browser: FileBrowserViewModel { panes.activePane.browser }
+    private var operations: FileOperationsViewModel { panes.activePane.operations }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if let issue = workspaces.loadFailure {
+                persistenceNotice("Unable to load Workspaces: \(issue)", button: "Retry Load") {
+                    if let reload = workspaces.library.retryLoadWindows { await reload() }
+                    else { await workspaces.start() }
+                }
+            } else if let issue = workspaces.saveFailure {
+                persistenceNotice("Unable to save Workspaces: \(issue)", button: "Retry Save") { _ = await workspaces.flush() }
+            }
+            if let issue = workspaces.accessIssue {
+                Text(issue).font(.callout).foregroundStyle(.secondary).padding(8)
+            }
+            NavigationSplitView(columnVisibility: Binding(get: { workspaces.sidebarVisible ? .all : .detailOnly },
+                                                         set: { workspaces.sidebarVisible = $0 != .detailOnly })) {
+            SidebarView(browser: browser, workspaces: workspaces).disabled(panes.isBusy || operations.navigationLocked || browser.isChoosingFolder)
+        } detail: {
+          if workspaces.embeddedSearch {
+            WorkspaceSearchView(workspaces: workspaces)
+          } else {
+            HStack(spacing: 0) {
+                PaneContainerView(container: panes)
+                    .id(workspaces.activeWorkspaceID)
+                if workspaces.inspectorVisible {
+                    Divider()
+                    InspectorView(model: workspaces.inspector, items: browser.isLoading || panes.isBusy ? [] : workspaces.previewItems,
+                                  defaultHashAlgorithm: workspaces.library.settings.defaultHashAlgorithm)
+                        .id(panes.activePaneID)
+                        .id(panes.activePane.activeTabID)
+                        .id(workspaces.activeWorkspaceID)
+                }
+            }
+          }
+        }
+        .disabled(!workspaces.isReady || workspaces.isRestoring || workspaces.isTerminating)
+            if workspaces.drawerVisible {
+                Divider()
+                drawer
+            }
+        }
+        .frame(minWidth: workspaces.minimumContentSize.width, minHeight: workspaces.minimumContentSize.height)
+        .navigationTitle(browser.currentURL?.lastPathComponent ?? AppIdentity.displayName)
+        .background(.background)
+        .onAppear {
+            viewModel.windowDidAppear()
+        }
+        .sheet(isPresented: Binding(get: { workspaces.comparison != nil }, set: { if !$0 { workspaces.closeComparison() } })) {
+            if let model = workspaces.comparison { FolderCompareView(model: model) { workspaces.closeComparison() } }
+        }
+        .sheet(isPresented: Binding(get: { workspaces.duplicateFinder != nil }, set: { if !$0 { workspaces.closeDuplicateFinder() } })) {
+            if let model = workspaces.duplicateFinder { DuplicateFinderView(model: model) { workspaces.closeDuplicateFinder() } }
+        }
+        .sheet(item: $workspaces.namePrompt) { prompt in
+            WorkspaceNameSheet(model: workspaces, prompt: prompt)
+        }
+        .sheet(isPresented: Binding(get: { workspaces.batchRename != nil }, set: { if !$0 { workspaces.closeBatchRename() } })) {
+            if let model = workspaces.batchRename { BatchRenameView(model: model) { workspaces.closeBatchRename() } }
+        }
+        .sheet(isPresented: Binding(get: { workspaces.fileSearch != nil && !workspaces.embeddedSearch }, set: { if !$0 && !workspaces.embeddedSearch { workspaces.closeSearch() } })) {
+            if let model = workspaces.fileSearch { FileSearchView(model: model) { workspaces.closeSearch() } }
+        }
+        .sheet(isPresented: $workspaces.commandPaletteVisible, onDismiss: workspaces.performPendingCommand) {
+            CommandPaletteView(commands: workspaces.paletteCommands, choose: workspaces.chooseCommand,
+                               close: { workspaces.commandPaletteVisible = false })
+        }
+        .sheet(item: $workspaces.shelfReview, onDismiss: { Task { await workspaces.performPendingShelf() } }) { review in
+            FileShelfReviewView(review: review, cancel: { workspaces.shelfReview = nil },
+                               confirm: { workspaces.confirmShelf(review) })
+        }
+        .sheet(isPresented: Binding(get: { workspaces.ocr != nil }, set: { if !$0 { workspaces.closeOCR() } })) {
+            if let model = workspaces.ocr { OCRView(model: model) { workspaces.closeOCR() } }
+        }
+        .sheet(isPresented: Binding(get: { workspaces.documentTools != nil }, set: { if !$0 { workspaces.closeDocumentTools() } })) {
+            if let model = workspaces.documentTools { DocumentToolsView(model: model) { workspaces.closeDocumentTools() } }
+        }
+        .alert("Unable to Delete Workspace", isPresented: Binding(get: { workspaces.ocrDeletionFailure != nil }, set: { if !$0 { workspaces.ocrDeletionFailure = nil } })) {
+            Button("OK") { workspaces.ocrDeletionFailure = nil }
+        } message: { Text(workspaces.ocrDeletionFailure ?? "") }
+        .alert("Delete Smart Folder?", isPresented: Binding(get: { workspaces.searchRemoval != nil }, set: { if !$0 { workspaces.searchRemoval = nil } }), presenting: workspaces.searchRemoval) { saved in
+            Button("Cancel", role: .cancel) { workspaces.searchRemoval = nil }
+            Button("Delete Smart Folder", role: .destructive) {
+                let library = workspaces.library, workspaceID = workspaces.activeWorkspaceID
+                workspaces.searchRemoval = nil
+                Task { await library.deleteSearch(saved.id, from: workspaceID) }
+            }
+        } message: { saved in Text("Delete “\(saved.name)” and its saved query? Files on disk are kept.") }
+        .alert("Delete Workspace?", isPresented: Binding(get: { workspaces.deletionCandidate != nil }, set: { if !$0 { workspaces.deletionCandidate = nil } }), presenting: workspaces.deletionCandidate) { candidate in
+            Button("Cancel", role: .cancel) { workspaces.deletionCandidate = nil }
+            Button("Delete Workspace", role: .destructive) {
+                Task { await workspaces.delete(candidate.id) }
+            }
+        } message: { candidate in
+            Text("Delete “\(candidate.name)”, its saved pane state and local OCR index? Files and folders on disk are kept.")
+        }
+        .alert("Remove Evidence Protection?", isPresented: Binding(get: { workspaces.evidenceRemoval != nil }, set: { if !$0 { workspaces.evidenceRemoval = nil } }), presenting: workspaces.evidenceRemoval) { source in
+            Button("Cancel", role: .cancel) { workspaces.evidenceRemoval = nil }
+            Button("Remove Protection", role: .destructive) {
+                workspaces.evidenceRemoval = nil
+                let library = workspaces.library
+                Task { await library.removeEvidence(source.id) }
+            }
+        } message: { source in
+            Text("Allow CaseFinder to write to \(source.url.path) in every Workspace and window? This protection applies within CaseFinder and is not a hardware write blocker.")
+        }
+        .toolbar {
+            ToolbarItem {
+                Picker("Workspace", selection: Binding(get: { workspaces.activeWorkspaceID }, set: { id in
+                    let target = workspaces; Task { await target.select(id) }
+                })) {
+                    ForEach(workspaces.workspaces) { Text($0.name).tag($0.id) }
+                }.labelsHidden().frame(maxWidth: 190).disabled(!workspaces.canManage)
+                    .accessibilityIdentifier("workspacePicker")
+            }
+            ToolbarItemGroup(placement: .navigation) {
+                Button { Task { await browser.goBack() } } label: {
+                    Label("Back", systemImage: "chevron.left")
+                }
+                .disabled(!browser.canGoBack || operations.navigationLocked)
+                .accessibilityIdentifier("goBack")
+                Button { Task { await browser.goForward() } } label: {
+                    Label("Forward", systemImage: "chevron.right")
+                }
+                .disabled(!browser.canGoForward || operations.navigationLocked)
+                .accessibilityIdentifier("goForward")
+                Button { Task { await browser.chooseFolder() } } label: {
+                    Label("Open Folder", systemImage: "folder")
+                }
+                .disabled(!browser.canChooseFolder || operations.navigationLocked)
+                .accessibilityIdentifier("chooseFolderToolbar")
+                Button { Task { await browser.refresh() } } label: {
+                    Label("Refresh", systemImage: "arrow.clockwise")
+                }
+                .disabled(browser.currentURL == nil || browser.isLoading || operations.navigationLocked)
+                .accessibilityIdentifier("refreshFolder")
+            }
+            ToolbarItemGroup {
+                Picker("File view", selection: Binding(get: { panes.activePane.activeTab.viewMode }, set: { panes.activePane.activeTab.viewMode = $0 })) {
+                    ForEach(BrowserViewMode.allCases) { mode in Label(mode.title, systemImage: mode.symbol).labelStyle(.iconOnly).tag(mode).help(mode.title) }
+                }.pickerStyle(.segmented).labelsHidden().frame(width: 138)
+                    .disabled(!workspaces.canManage).accessibilityIdentifier("browserViewMode")
+                Menu {
+                    ForEach(PaneLayout.allCases) { layout in Button(layout.title) { panes.setLayout(layout) } }
+                    Divider()
+                    Button(panes.zoomedPaneID == nil ? "Zoom Active Pane" : "Restore Pane Layout") { panes.toggleZoom() }
+                        .disabled(panes.layout == .onePane)
+                } label: { Label("Pane Layout", systemImage: "rectangle.split.2x1") }
+                    .disabled(!workspaces.canManage).accessibilityIdentifier("paneLayoutMenu")
+                Button { workspaces.showCommandPalette() } label: { Label("Commands", systemImage: "command") }
+                    .disabled(!workspaces.canManage || workspaces.library.hasPendingInteraction).accessibilityIdentifier("openCommandPalette")
+                Button { workspaces.openCentralSearch() } label: { Label("Search", systemImage: "magnifyingglass") }
+                    .help("Search this Workspace by filename or explicitly indexed text").accessibilityIdentifier("openFileSearch")
+                    .disabled(!workspaces.canOpenSearch)
+                Menu {
+                    Button("PDF Tools…") { workspaces.openDocumentTools(.pdf) }
+                    Button("Archive Browser & ZIP…") { workspaces.openDocumentTools(.archive) }
+                    Button("OCR & Indexed Text…") { workspaces.openOCR() }
+                    Divider()
+                    Button("Compare Folders…") { workspaces.openComparison() }
+                    Button("Duplicate Finder…") { workspaces.openDuplicateFinder() }
+                    Button("Batch Rename…") { workspaces.openBatchRename() }.disabled(!workspaces.canBatchRename)
+                } label: { Label("Tools", systemImage: "wrench.and.screwdriver") }
+                    .disabled(!workspaces.canManage || workspaces.library.hasPendingInteraction).accessibilityIdentifier("documentToolsMenu")
+                Button { workspaces.inspectorVisible.toggle() } label: { Label("Inspector", systemImage: "sidebar.right") }
+                    .help("Show or hide Inspector (⌘I)").accessibilityIdentifier("toggleInspector")
+                    .disabled(!workspaces.allowsInteraction)
+
+            }
+        }
+    }
+
+    private var drawer: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Picker("Bottom panel", selection: Binding(get: { workspaces.drawer }, set: { value in
+                    workspaces.drawer = value
+                    if value == .shelf { workspaces.shelfVisible = true }
+                    else { workspaces.transferQueueVisible = true }
+                })) {
+                    Text("File Shelf · \(workspaces.shelf.entries.count)").tag(WorkspaceDrawer.shelf)
+                    Text("Transfers · \(workspaces.library.transfers.tasks.filter(\.isPending).count)").tag(WorkspaceDrawer.transfers)
+                }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 330).accessibilityIdentifier("workspaceDrawer")
+                Spacer()
+                Text(workspaces.activeWorkspace.storagePolicy.title).font(.caption).foregroundStyle(.secondary)
+                Button(panes.zoomedPaneID == nil ? "Zoom Pane" : "Restore Layout") { panes.toggleZoom() }
+                    .disabled(!panes.canChangeLayout || panes.layout == .onePane || workspaces.embeddedSearch)
+                    .accessibilityIdentifier("zoomPane")
+            }.padding(.horizontal, 12).padding(.vertical, 5).background(.bar)
+            Divider()
+            if workspaces.drawer == .shelf {
+                FileShelfView(workspaces: workspaces, shelf: workspaces.shelf)
+            } else {
+                TransferQueueView(manager: workspaces.library.transfers) {
+                    workspaces.transferQueueVisible = false
+                    if workspaces.shelfVisible { workspaces.drawer = .shelf }
+                }
+            }
+        }.frame(height: 250, alignment: .top)
+    }
+
+    private func persistenceNotice(_ message: String, button: String, action: @escaping @MainActor () async -> Void) -> some View {
+        HStack {
+            Label(message, systemImage: "exclamationmark.triangle").textSelection(.enabled)
+            Spacer()
+            Button(button) { Task { await action() } }
+        }.padding().accessibilityIdentifier("workspacePersistenceError")
+    }
+}
+
+private struct WorkspaceNameSheet: View {
+    let model: WorkspaceViewModel
+    @State var prompt: WorkspaceNamePrompt
+    @Environment(\.dismiss) private var dismiss
+    @FocusState private var focused: Bool
+    private var error: String? { model.nameError(prompt.name, excluding: prompt.workspaceID) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(prompt.workspaceID == nil ? "New Workspace" : "Rename Workspace").font(.headline)
+            TextField("Workspace name", text: $prompt.name).focused($focused).accessibilityIdentifier("workspaceName")
+            if let error { Text(error).font(.callout).foregroundStyle(.secondary) }
+            HStack {
+                Spacer()
+                Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Save") { Task { await model.submitName(prompt) } }
+                    .disabled(error != nil).keyboardShortcut(.defaultAction)
+            }
+        }.padding(24).frame(width: 400).onAppear { focused = true }
+    }
+}
