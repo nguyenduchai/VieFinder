@@ -1,0 +1,5 @@
+module VieFinderArchive [system] {
+    header "SystemArchive.h"
+    link "archive.2"
+    export *
+}

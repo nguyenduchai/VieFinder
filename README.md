@@ -1,6 +1,6 @@
-# CaseFinder
+# VieFinder
 
-Native macOS file browser, implemented in Swift and SwiftUI. The product name is provisional. **Phases 0–16 are complete, including Advanced Document Tools.** See [PROGRESS.md](PROGRESS.md) for verified status and [MASTER_SPEC.md](MASTER_SPEC.md) for the full roadmap.
+Native macOS file browser, implemented in Swift and SwiftUI. The product was renamed from CaseFinder to **VieFinder** on 2026-11-19; earlier records in `PROGRESS.md`, `MASTER_SPEC.md` and `docs/` keep the old name. The bundle identifier stays `com.local.casefinder` so existing Workspaces, folder grants, Evidence Sources, OCR indexes and settings in the app's sandbox container keep working. The app icon is an Icon Composer document (`VieFinder/AppIcon.icon`): Xcode builds the Liquid Glass icon for macOS 26+ and a standard `.icns` fallback for earlier systems. **Phases 0–16 are complete, including Advanced Document Tools.** See [PROGRESS.md](PROGRESS.md) for verified status and [MASTER_SPEC.md](MASTER_SPEC.md) for the full roadmap.
 
 ## Requirements
 
@@ -10,14 +10,14 @@ Native macOS file browser, implemented in Swift and SwiftUI. The product name is
 
 ## Open and run
 
-Open `CaseFinder.xcodeproj`, select the shared **CaseFinder** scheme and **My Mac**, then Run. Automatic signing is configured; choose your own development team if Xcode requests one. For a local command-line build, ad-hoc signing requires no team:
+Open `VieFinder.xcodeproj`, select the shared **VieFinder** scheme and **My Mac**, then Run. Automatic signing is configured; choose your own development team if Xcode requests one. For a local command-line build, ad-hoc signing requires no team:
 
 ```sh
-xcodebuild -project CaseFinder.xcodeproj -scheme CaseFinder \
+xcodebuild -project VieFinder.xcodeproj -scheme VieFinder \
   -configuration Debug -destination 'platform=macOS' \
-  -derivedDataPath "${TMPDIR:-/tmp}/CaseFinderBuild/DerivedData" CODE_SIGN_IDENTITY=- build
+  -derivedDataPath "${TMPDIR:-/tmp}/VieFinderBuild/DerivedData" CODE_SIGN_IDENTITY=- build
 
-open "${TMPDIR:-/tmp}/CaseFinderBuild/DerivedData/Build/Products/Debug/CaseFinder.app"
+open "${TMPDIR:-/tmp}/VieFinderBuild/DerivedData/Build/Products/Debug/VieFinder.app"
 ```
 
 The app restores its browser windows, or opens one empty window on a fresh store. Standard macOS commands provide About, Settings (`⌘,`), Hide, Quit, Edit, and Window behavior. **File → Show Main Window** (`⌘0`) raises the most recently active browser window. Closing the final browser window invokes normal Quit and saves that window for the next launch.
@@ -109,15 +109,15 @@ If a volume disappears, affected panes clear stale rows and selection, keep thei
 ## Tests and Release build
 
 ```sh
-xcodebuild -project CaseFinder.xcodeproj -scheme CaseFinder \
+xcodebuild -project VieFinder.xcodeproj -scheme VieFinder \
   -configuration Debug -destination 'platform=macOS' \
-  -derivedDataPath "${TMPDIR:-/tmp}/CaseFinderBuild/DerivedData" \
-  -resultBundlePath "${TMPDIR:-/tmp}/CaseFinderBuild/FoundationTests.xcresult" \
+  -derivedDataPath "${TMPDIR:-/tmp}/VieFinderBuild/DerivedData" \
+  -resultBundlePath "${TMPDIR:-/tmp}/VieFinderBuild/FoundationTests.xcresult" \
   CODE_SIGN_IDENTITY=- test
 
-xcodebuild -project CaseFinder.xcodeproj -scheme CaseFinder \
+xcodebuild -project VieFinder.xcodeproj -scheme VieFinder \
   -configuration Release -destination 'platform=macOS' \
-  -derivedDataPath "${TMPDIR:-/tmp}/CaseFinderBuild/DerivedData" CODE_SIGN_IDENTITY=- build
+  -derivedDataPath "${TMPDIR:-/tmp}/VieFinderBuild/DerivedData" CODE_SIGN_IDENTITY=- build
 ```
 
 Use a new result-bundle path on each test run; Xcode does not overwrite an existing `.xcresult`. UI tests require a logged-in graphical macOS session with permission to run Xcode UI automation. Unit tests use isolated, disposable preferences domains and synthetic temporary directories. Browser UI tests obtain a folder grant through the native chooser and open one synthetic text file in its default app; they do not terminate that external application or touch existing documents. Test input preserves the clipboard and works independently of the active input method. The Settings tests restore the original logging level.
