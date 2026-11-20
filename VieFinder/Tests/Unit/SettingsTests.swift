@@ -255,7 +255,7 @@ struct SettingsIntegrationTests {
         library.operationSession.end()
         #expect(vm.canOpenIndexManager)
         vm.requestIndexClear(); vm.confirmIndexClear(); await vm.indexClearTask?.value
-        #expect(vm.indexMessage?.hasPrefix("Không xóa được") == true && !library.operationSession.isBusy)
+        #expect(vm.indexMessage?.hasPrefix("Unable to clear") == true && !library.operationSession.isBusy)
         #expect(await library.flush())
     }
 }

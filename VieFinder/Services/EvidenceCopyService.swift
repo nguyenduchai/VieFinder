@@ -50,7 +50,7 @@ actor EvidenceCopyService: EvidenceCopyProviding {
                 guard let destination else { throw EvidenceError.missingDestination }
                 record.destination = destination
             case .skipped:
-                record.status = .skipped; record.detail = "No copy was committed."; record.verifiedAt = Date(); return record
+                record.status = .skipped; record.detail = String(localized: "No copy was committed."); record.verifiedAt = Date(); return record
             case .conflict: throw EvidenceError.missingDestination
             }
             try Task.checkCancellation()
@@ -64,15 +64,15 @@ actor EvidenceCopyService: EvidenceCopyProviding {
             guard try stamp(source) == original, try stamp(record.destination) == destinationStamp else { throw EvidenceError.changedSource }
             if sourceHash.byteCount == destinationHash.byteCount && record.sourceHash == record.destinationHash {
                 record.status = .verified
-                record.detail = "Source and destination hashes are identical."
+                record.detail = String(localized: "Source and destination hashes are identical.")
             } else {
-                record.detail = "SHA-256 or byte count differs. The committed destination has been retained for review."
+                record.detail = String(localized: "SHA-256 or byte count differs. The committed destination has been retained for review.")
             }
         } catch is CancellationError {
             record.status = .cancelled
-            record.detail = record.copyCommitted ? "Verification cancelled. The committed destination is retained and is not verified." : "Cancelled before a copy was committed."
+            record.detail = record.copyCommitted ? String(localized: "Verification cancelled. The committed destination is retained and is not verified.") : String(localized: "Cancelled before a copy was committed.")
         } catch {
-            record.detail = error.localizedDescription + (record.copyCommitted ? " The committed destination is retained and is not verified." : " No verified copy was produced.")
+            record.detail = error.localizedDescription + (record.copyCommitted ? String(localized: " The committed destination is retained and is not verified.") : String(localized: " No verified copy was produced."))
         }
         record.verifiedAt = Date()
         return record

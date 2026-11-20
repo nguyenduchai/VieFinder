@@ -7,15 +7,15 @@ enum WorkspaceCommand: String, CaseIterable, Identifiable {
     var id: Self { self }
     var title: String {
         switch self {
-        case .openFolder: "Open Folder…"; case .back: "Back"; case .forward: "Forward"; case .up: "Enclosing Folder"; case .refresh: "Refresh Folder"
-        case .newTab: "New Pane Tab"; case .closeTab: "Close Pane Tab"; case .zoom: "Zoom / Restore Active Pane"
-        case .onePane: "One Pane"; case .sideBySide: "Vertical Split"; case .stacked: "Horizontal Split"; case .quad: "Quad Pane"
-        case .inspector: "Show / Hide Inspector"; case .shelf: "Show File Shelf"; case .collect: "Add Selection to File Shelf"
-        case .copyShelf: "Copy Shelf Items to Active Pane…"; case .moveShelf: "Move Shelf Items to Active Pane…"
-        case .centralSearch: "Workspace Search"; case .filenameSearch: "Advanced Filename Search…"
-        case .ocr: "OCR & Indexed Text…"; case .pdf: "PDF Tools…"; case .archives: "Archive Browser & ZIP…"
-        case .compare: "Compare Folders…"; case .duplicates: "Duplicate Finder…"; case .batchRename: "Batch Rename…"
-        case .newWorkspace: "New Workspace…"; case .renameWorkspace: "Rename Workspace…"
+        case .openFolder: String(localized: "Open Folder…"); case .back: String(localized: "Back"); case .forward: String(localized: "Forward"); case .up: String(localized: "Enclosing Folder"); case .refresh: String(localized: "Refresh Folder")
+        case .newTab: String(localized: "New Pane Tab"); case .closeTab: String(localized: "Close Pane Tab"); case .zoom: String(localized: "Zoom / Restore Active Pane")
+        case .onePane: String(localized: "One Pane"); case .sideBySide: String(localized: "Vertical Split"); case .stacked: String(localized: "Horizontal Split"); case .quad: String(localized: "Quad Pane")
+        case .inspector: String(localized: "Show / Hide Inspector"); case .shelf: String(localized: "Show File Shelf"); case .collect: String(localized: "Add Selection to File Shelf")
+        case .copyShelf: String(localized: "Copy Shelf Items to Active Pane…"); case .moveShelf: String(localized: "Move Shelf Items to Active Pane…")
+        case .centralSearch: String(localized: "Workspace Search"); case .filenameSearch: String(localized: "Advanced Filename Search…")
+        case .ocr: String(localized: "OCR & Indexed Text…"); case .pdf: String(localized: "PDF Tools…"); case .archives: String(localized: "Archive Browser & ZIP…")
+        case .compare: String(localized: "Compare Folders…"); case .duplicates: String(localized: "Duplicate Finder…"); case .batchRename: String(localized: "Batch Rename…")
+        case .newWorkspace: String(localized: "New Workspace…"); case .renameWorkspace: String(localized: "Rename Workspace…")
         }
     }
     var symbol: String {
@@ -43,7 +43,7 @@ struct QuickOpenLocation: Identifiable, Hashable {
         case workspaces, recent, tabs, favorites
         var title: String {
             switch self {
-            case .workspaces: "Workspaces"; case .recent: "Recent Folders"; case .tabs: "Open Tabs"; case .favorites: "Favorites"
+            case .workspaces: String(localized: "Workspaces"); case .recent: String(localized: "Recent Folders"); case .tabs: String(localized: "Open Tabs"); case .favorites: String(localized: "Favorites")
             }
         }
     }
@@ -84,3 +84,25 @@ enum GoToFolderChoice: Hashable {
     case suggestion(FolderSuggestion.Source)
     case typed(String)
 }
+
+/// Enums whose English raw value is also their display text. The raw value stays the
+/// stored/report value; `localizedTitle` looks it up in Localizable.xcstrings for display.
+protocol RawTitled: RawRepresentable where RawValue == String {}
+extension RawTitled {
+    var localizedTitle: String { Bundle.main.localizedString(forKey: rawValue, value: rawValue, table: nil) }
+}
+extension FileSearchScope: RawTitled {}
+extension FileSearchKind: RawTitled {}
+extension FolderCompareStatus: RawTitled {}
+extension CompareEntryKind: RawTitled {}
+extension WorkspaceSearchMode: RawTitled {}
+extension DuplicateDetectionMode: RawTitled {}
+extension RenameDateSource: RawTitled {}
+extension OCRJobState: RawTitled {}
+extension DropAction: RawTitled {}
+extension DocumentToolTab: RawTitled {}
+extension VerificationStatus: RawTitled {}
+extension VerificationStage: RawTitled {}
+extension TransferOperation: RawTitled {}
+extension TransferStage: RawTitled {}
+extension ConflictChoice: RawTitled {}

@@ -5,16 +5,31 @@ enum StoragePolicy: String, Codable, CaseIterable, Identifiable, Sendable {
     var id: Self { self }
     var title: String {
         switch self {
-        case .localOnly: "Local Only"
-        case .iCloudAllowed: "iCloud Allowed"
+        case .localOnly: String(localized: "Local Only")
+        case .iCloudAllowed: String(localized: "iCloud Allowed")
         case .unrestricted: "Unrestricted"
+        }
+    }
+    /// One short line for the sidebar's policy chip.
+    var summary: String {
+        switch self {
+        case .localOnly: String(localized: "Blocks copies to iCloud")
+        case .iCloudAllowed: String(localized: "Local, external disks and iCloud")
+        case .unrestricted: String(localized: "No storage restrictions")
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .localOnly: "internaldrive"
+        case .iCloudAllowed: "icloud"
+        case .unrestricted: "globe"
         }
     }
     var explanation: String {
         switch self {
-        case .localOnly: "Blocks writes to recognized cloud locations. Local folders and external disks are allowed."
-        case .iCloudAllowed: "Allows local folders, external disks and iCloud. Other recognized cloud locations are blocked."
-        case .unrestricted: "Allows writes to any location permitted by macOS."
+        case .localOnly: String(localized: "Blocks writes to recognized cloud locations. Local folders and external disks are allowed.")
+        case .iCloudAllowed: String(localized: "Allows local folders, external disks and iCloud. Other recognized cloud locations are blocked.")
+        case .unrestricted: String(localized: "Allows writes to any location permitted by macOS.")
         }
     }
 }
@@ -189,8 +204,16 @@ enum WorkspaceStoreError: LocalizedError {
     case unsupportedVersion(Int), invalidData
     var errorDescription: String? {
         switch self {
-        case let .unsupportedVersion(version): "Workspace format \(version) is not supported by this version of VieFinder. The saved file has been preserved."
-        case .invalidData: "The workspace file contains invalid data. It has been preserved; restore a valid copy before retrying."
+        case let .unsupportedVersion(version): String(localized: "Workspace format \(version) is not supported by this version of VieFinder. The saved file has been preserved.")
+        case .invalidData: String(localized: "The workspace file contains invalid data. It has been preserved; restore a valid copy before retrying.")
         }
     }
+}
+
+
+extension Workspace {
+    /// The built-in default name is shown in the interface language; any other name is the user's own.
+    static let defaultNames: Set<String> = ["Workspace", "Hồ sơ"]
+    var displayName: String { Self.defaultNames.contains(name) ? String(localized: "Workspace") : name }
+    var hasDefaultName: Bool { Self.defaultNames.contains(name) }
 }

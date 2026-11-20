@@ -7,7 +7,7 @@ struct WorkspaceSearchView: View {
             HStack {
                 Label("Workspace Search", systemImage: "magnifyingglass").font(.headline)
                 Picker("Search provider", selection: Binding(get: { workspaces.searchMode }, set: workspaces.selectSearchMode)) {
-                    ForEach(WorkspaceSearchMode.allCases) { Text($0.rawValue).tag($0) }
+                    ForEach(WorkspaceSearchMode.allCases) { Text($0.localizedTitle).tag($0) }
                 }.pickerStyle(.segmented).frame(maxWidth: 390)
                     .disabled(workspaces.fileSearch?.canEdit != true || workspaces.indexedSearch?.isBusy == true)
                     .accessibilityIdentifier("workspaceSearchMode")
@@ -100,7 +100,7 @@ private struct IndexedSearchResultsView: View {
                 Button("Show in Pane") { model.showInPane() }.disabled(model.isBusy || model.selectedHit == nil)
                     .accessibilityIdentifier("centralOCRReveal")
             }
-            if let hit = model.selectedHit { Text(hit.source.url.path + " · Page/Frame \(hit.page)").font(.caption).textSelection(.enabled) }
+            if let hit = model.selectedHit { Text(hit.source.url.path + String(localized: " · Page/Frame \(hit.page)")).font(.caption).textSelection(.enabled) }
             if let text = model.pageText { ScrollView { Text(text).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
                     .frame(height: 120).accessibilityIdentifier("centralOCRPageText") }
             if let error = model.failure { Text(error).foregroundStyle(.secondary).textSelection(.enabled).accessibilityIdentifier("centralOCRError") }

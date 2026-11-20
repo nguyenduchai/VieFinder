@@ -33,6 +33,9 @@ final class SettingsViewModel {
     var defaultHashAlgorithm: HashAlgorithm { get { settings.defaultHashAlgorithm } set { settings.defaultHashAlgorithm = newValue } }
     var defaultStoragePolicy: StoragePolicy { get { settings.defaultStoragePolicy } set { settings.defaultStoragePolicy = newValue } }
     var defaultSearchMode: WorkspaceSearchMode { get { settings.defaultSearchMode } set { settings.defaultSearchMode = newValue } }
+    /// The interface language chosen in Settings; it applies the next time VieFinder opens.
+    var appLanguage: AppLanguage = AppLanguage.current { didSet { appLanguage.apply() } }
+    let launchLanguage = AppLanguage.current
 
     var workspaces: [Workspace] { library?.workspaces ?? [] }
     var maximumConcurrentTransfers: Int { library?.transfers.maximumConcurrentTransfers ?? 2 }
@@ -65,7 +68,7 @@ final class SettingsViewModel {
             guard indexRequestID == request, !Task.isCancelled else { return }
             indexedDocuments = documents
         } catch is CancellationError { }
-        catch { if indexRequestID == request { indexMessage = "Không đọc được chỉ mục: " + error.localizedDescription } }
+        catch { if indexRequestID == request { indexMessage = String(localized: "Unable to read the index: \(error.localizedDescription)") } }
     }
 
     func requestIndexClear() {
@@ -89,8 +92,8 @@ final class SettingsViewModel {
             defer { isClearingIndex = false; indexClearCandidate = nil; library.operationSession.end(); indexClearTask = nil }
             do {
                 try await library.ocrIndex.clear(candidate.id)
-                indexedDocuments = []; indexMessage = "Đã xóa chỉ mục OCR của “\(candidate.name)”. Tài liệu nguồn được giữ nguyên."
-            } catch { indexMessage = "Không xóa được chỉ mục: " + error.localizedDescription }
+                indexedDocuments = []; indexMessage = String(localized: "Cleared the OCR index of “\(candidate.name)”. Source documents are unchanged.")
+            } catch { indexMessage = String(localized: "Unable to clear the index: \(error.localizedDescription)") }
         }
     }
 

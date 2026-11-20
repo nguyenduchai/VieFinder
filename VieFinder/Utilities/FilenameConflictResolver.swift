@@ -4,7 +4,7 @@ enum FilenameConflictResolver {
     static func validate(_ name: String) throws {
         guard !name.isEmpty, name != ".", name != "..",
               !name.contains("/"), !name.contains(":"), !name.contains("\0") else {
-            throw BrowserFailure(title: "Invalid name", reason: "Use a nonempty name without slash, colon, or a null character. Dot and dot-dot are reserved.", url: nil)
+            throw BrowserFailure(title: String(localized: "Invalid name"), reason: String(localized: "Use a nonempty name without slash, colon, or a null character. Dot and dot-dot are reserved."), url: nil)
         }
     }
 

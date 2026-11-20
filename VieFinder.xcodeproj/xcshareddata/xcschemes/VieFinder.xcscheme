@@ -7,7 +7,7 @@
       </BuildActionEntry>
     </BuildActionEntries>
   </BuildAction>
-  <TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.IDEFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv="YES">
+  <TestAction buildConfiguration="Debug" language="en" region="US" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.IDEFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv="YES">
     <Testables>
       <TestableReference skipped="NO" parallelizable="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="BE86141E68BB515251D02F10" BuildableName="VieFinderTests.xctest" BlueprintName="VieFinderTests" ReferencedContainer="container:VieFinder.xcodeproj"/></TestableReference>
       <TestableReference skipped="NO" parallelizable="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="EDDDADE122FF67903781E450" BuildableName="VieFinderUITests.xctest" BlueprintName="VieFinderUITests" ReferencedContainer="container:VieFinder.xcodeproj"/></TestableReference>

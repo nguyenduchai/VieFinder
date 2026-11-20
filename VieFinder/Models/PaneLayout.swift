@@ -4,10 +4,10 @@ enum PaneLayout: String, Codable, CaseIterable, Identifiable, Sendable {
     var id: Self { self }
     var title: String {
         switch self {
-        case .onePane: "One Pane"
-        case .verticalSplit: "Vertical Split"
-        case .horizontalSplit: "Horizontal Split"
-        case .quad: "Quad Pane"
+        case .onePane: String(localized: "One Pane")
+        case .verticalSplit: String(localized: "Vertical Split")
+        case .horizontalSplit: String(localized: "Horizontal Split")
+        case .quad: String(localized: "Quad Pane")
         }
     }
     var paneCount: Int {

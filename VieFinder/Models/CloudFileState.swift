@@ -7,13 +7,13 @@ enum CloudFileState: Hashable, Sendable {
 
     var title: String {
         switch self {
-        case .cloudOnly: "Cloud only"
+        case .cloudOnly: String(localized: "Cloud only")
         case .downloading: "Downloading"
-        case .availableLocally: "Available locally"
-        case .downloadedNeedsUpdate: "Local copy; update pending"
+        case .availableLocally: String(localized: "Available locally")
+        case .downloadedNeedsUpdate: String(localized: "Local copy; update pending")
         case .uploading: "Uploading"
-        case .unknown: "iCloud status unavailable"
-        case .syncIssue: "Sync issue"
+        case .unknown: String(localized: "iCloud status unavailable")
+        case .syncIssue: String(localized: "Sync issue")
         }
     }
     var detail: String { if case let .syncIssue(reason) = self { return reason }; return title }
@@ -33,7 +33,7 @@ enum CloudFileState: Hashable, Sendable {
                      uploading: Bool?, error: String?, conflicts: Bool?) -> Self? {
         guard isUbiquitous == true else { return nil }
         if let error { return .syncIssue(error) }
-        if conflicts == true { return .syncIssue("macOS reports unresolved iCloud conflicts. Resolve them in Finder or the document's application.") }
+        if conflicts == true { return .syncIssue(String(localized: "macOS reports unresolved iCloud conflicts. Resolve them in Finder or the document's application.")) }
         if uploading == true { return .uploading }
         if downloading == true { return .downloading }
         switch status {

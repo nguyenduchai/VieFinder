@@ -12,7 +12,7 @@ struct FileSearchView: View {
                 Button("Done", action: dismiss).keyboardShortcut(.cancelAction).disabled(model.isSaving).accessibilityIdentifier("closeFileSearch")
             } }
             HStack {
-                Picker("Scope", selection: $model.scope) { ForEach(FileSearchScope.allCases) { Text($0.rawValue).tag($0) } }
+                Picker("Scope", selection: $model.scope) { ForEach(FileSearchScope.allCases) { Text($0.localizedTitle).tag($0) } }
                     .frame(width: 255).accessibilityIdentifier("fileSearchScope")
                 Text("\(model.roots.count) pane folder(s)").foregroundStyle(.secondary)
                     .help(model.roots.map(\.path).joined(separator: "\n")).accessibilityIdentifier("fileSearchRoots")
@@ -38,7 +38,7 @@ struct FileSearchView: View {
                 }
             }.disabled(!model.canEdit).environment(\.timeZone, .gmt).environment(\.calendar, FileSearchQuery.calendar)
             HStack {
-                Picker("Kind", selection: $model.form.kind) { ForEach(FileSearchKind.allCases) { Text($0.rawValue).tag($0) } }
+                Picker("Kind", selection: $model.form.kind) { ForEach(FileSearchKind.allCases) { Text($0.localizedTitle).tag($0) } }
                     .frame(width: 230).disabled(!model.canEdit).accessibilityIdentifier("fileSearchKind")
                 Button("Search") { model.search() }.disabled(!model.canSearch).accessibilityIdentifier("runFileSearch")
                 if model.isBusy {
@@ -51,7 +51,7 @@ struct FileSearchView: View {
             }
             HStack {
                 TextField("Smart Folder name", text: $model.savedName).disabled(!model.canEdit).accessibilityIdentifier("smartFolderName")
-                Button(model.savedID == nil ? "Save Search" : "Update Saved Search") { model.save() }
+                Button(model.savedID == nil ? String(localized: "Save Search") : String(localized: "Update Saved Search")) { model.save() }
                     .disabled(!model.canSave).accessibilityIdentifier("saveSmartFolder")
             }
             if model.roots.isEmpty {
@@ -60,7 +60,7 @@ struct FileSearchView: View {
             }
             Table(model.hits, selection: $model.selection) {
                 TableColumn("Name") { hit in Text(hit.name).help(hit.name) }.width(min: 180, ideal: 240)
-                TableColumn("Kind") { hit in Text(hit.entry.kind.rawValue) }.width(90)
+                TableColumn("Kind") { hit in Text(hit.entry.kind.localizedTitle) }.width(90)
                 TableColumn("Size") { hit in Text(hit.entry.size.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) } ?? "—") }.width(90)
                 TableColumn("Modified (local)") { hit in Text(hit.entry.modified.formatted(date: .numeric, time: .shortened)) }.width(145)
                 TableColumn("Path") { hit in Text(hit.url.path).help(hit.url.path) }.width(min: 220, ideal: 300)

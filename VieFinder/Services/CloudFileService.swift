@@ -25,7 +25,7 @@ actor CloudFileService: CloudFileProviding {
         guard url.isFileURL else { throw CocoaError(.fileReadUnsupportedScheme) }
         let values = try url.resourceValues(forKeys: [.isUbiquitousItemKey])
         guard values.isUbiquitousItem == true else {
-            throw BrowserFailure(title: "Download unavailable", reason: "macOS does not identify this item as an iCloud item.", url: url)
+            throw BrowserFailure(title: String(localized: "Download unavailable"), reason: String(localized: "macOS does not identify this item as an iCloud item."), url: url)
         }
         try FileManager.default.startDownloadingUbiquitousItem(at: url)
     }

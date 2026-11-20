@@ -15,7 +15,7 @@ final class FileOpeningService: FileOpening {
 
     func open(_ url: URL) throws {
         guard url.isFileURL, openURL(url) else {
-            throw BrowserFailure(title: "Unable to open file", reason: "macOS could not open this item with its default application. Check that it still exists and has an associated application.", url: url)
+            throw BrowserFailure(title: String(localized: "Unable to open file"), reason: String(localized: "macOS could not open this item with its default application. Check that it still exists and has an associated application."), url: url)
         }
     }
 }

@@ -7,7 +7,7 @@ struct FileNamePrompt: Identifiable {
     let source: URL?
     let directory: URL
     var name: String
-    var title: String { source == nil ? "New Folder" : "Rename" }
+    var title: String { source == nil ? String(localized: "New Folder") : String(localized: "Rename") }
 }
 
 @MainActor
@@ -37,7 +37,7 @@ final class FileOperationsViewModel {
     private var disconnectedFailure: BrowserFailure?
     private let allowsOperations: @MainActor () -> Bool
     var transferContextAvailable: (@MainActor () -> Bool)?
-    var transferOrigin = "Originating pane"
+    var transferOrigin = String(localized: "Originating pane")
     var didEnqueueTransfers: (@MainActor () -> Void)?
     var didFinish: (@MainActor ([FileOperation]) async -> Void)?
     var willPresentConflict: (@MainActor () -> Void)?
@@ -98,13 +98,13 @@ final class FileOperationsViewModel {
     func copySelection(cut: Bool) {
         guard canTransfer, !selectedURLs.isEmpty, !cut || canMoveTransfer else { return }
         clipboard.write(selectedURLs, cut: cut)
-        status = "\(selectedURLs.count) items ready to \(cut ? "move" : "copy") with Paste."
+        status = cut ? String(localized: "\(selectedURLs.count) items ready to move with Paste.") : String(localized: "\(selectedURLs.count) items ready to copy with Paste.")
     }
 
     func paste() async {
         guard canPasteTransfer, let directory = browser.currentURL else { return }
         let contents = clipboard.read()
-        guard !contents.urls.isEmpty else { status = "The clipboard contains no files."; return }
+        guard !contents.urls.isEmpty else { status = String(localized: "The clipboard contains no files."); return }
         await run(contents.urls.map { contents.isCut ? .move($0, to: directory) : .copy($0, to: directory) }, consumesCut: contents.isCut)
     }
 
@@ -123,7 +123,7 @@ final class FileOperationsViewModel {
         if rename {
             guard canRemoveSelection, selectedURLs.count == 1, let source = selectedURLs.first else { return }
             namePrompt = FileNamePrompt(source: source, directory: directory, name: source.lastPathComponent)
-        } else { guard canWriteCurrentFolder else { return }; namePrompt = FileNamePrompt(source: nil, directory: directory, name: "New Folder") }
+        } else { guard canWriteCurrentFolder else { return }; namePrompt = FileNamePrompt(source: nil, directory: directory, name: String(localized: "New Folder")) }
     }
 
     func submitName(_ prompt: FileNamePrompt) async {
@@ -193,7 +193,7 @@ final class FileOperationsViewModel {
     func markEvidenceSource(currentFolder: Bool = false) async {
         guard isAvailable, let url = currentFolder ? browser.currentURL : evidenceFolder, let action = markEvidenceAction else { return }
         do { try await action(url) }
-        catch { browser.failure = BrowserFailure(title: "Unable to protect Evidence Source", reason: error.localizedDescription, url: url) }
+        catch { browser.failure = BrowserFailure(title: String(localized: "Unable to protect Evidence Source"), reason: error.localizedDescription, url: url) }
     }
 
     func copyAsEvidence() async {
@@ -237,7 +237,7 @@ final class FileOperationsViewModel {
         }
         evidenceRememberedChoice = nil
         let verified = verificationRecords.filter { $0.status == .verified }.count
-        status = "\(verified) verified, \(verificationRecords.count - verified) not verified."
+        status = String(localized: "\(verified) verified, \(verificationRecords.count - verified) not verified.")
         let operations = activeOperations
         await browser.refreshAfterOperations(); await didFinish?(operations)
         if let disconnectedFailure { browser.failure = disconnectedFailure }
@@ -259,7 +259,7 @@ final class FileOperationsViewModel {
     }
     private func updateVerification(_ stage: VerificationStage, _ value: HashProgress?) {
         verificationStage = stage; verificationProgress = value
-        status = stage.rawValue + "…"
+        status = stage.localizedTitle + "…"
     }
     func cancelVerification() {
         pendingEvidence?.cancel()
@@ -274,7 +274,7 @@ final class FileOperationsViewModel {
         let panel = NSSavePanel()
         panel.canCreateDirectories = false
         panel.allowedContentTypes = [format == .txt ? .plainText : .commaSeparatedText]
-        panel.nameFieldStringValue = "Verification Report." + format.rawValue
+        panel.nameFieldStringValue = String(localized: "Verification Report.") + format.rawValue
         let response = await withCheckedContinuation { continuation in
             panel.beginSheetModal(for: window) { continuation.resume(returning: $0) }
         }
@@ -283,14 +283,14 @@ final class FileOperationsViewModel {
         defer { if scoped { url.stopAccessingSecurityScopedResource() }; session.end() }
         do {
             try await VerificationReportService().write(records, format: format, to: url, guardService: evidenceGuard, policy: policyService)
-            status = "Verification report exported."
-        } catch { browser.failure = BrowserFailure(title: "Unable to export verification report", reason: error.localizedDescription, url: url) }
+            status = String(localized: "Verification report exported.")
+        } catch { browser.failure = BrowserFailure(title: String(localized: "Unable to export verification report"), reason: error.localizedDescription, url: url) }
     }
 
     private func runTransfers(_ operations: [FileOperation], consumesCut: Bool, manager: TransferManager,
                               using service: any FileOperationsProviding) async {
         guard canTransfer, !operations.isEmpty else { return }
-        status = "Queued…"; browser.failure = nil
+        status = String(localized: "Queued…"); browser.failure = nil
         isBusy = true; browser.operationsInProgress = true
         // One conflict decision set per submitted batch. The manager serializes native sheets.
         let decisions = TransferBatchDecisions()
@@ -328,12 +328,12 @@ final class FileOperationsViewModel {
         await manager.wait(for: ids)
         let rows = manager.tasks.filter { ids.contains($0.id) }
         let failed = rows.filter { $0.status == .failed }
-        let skipped = rows.filter { $0.detail == "Skipped; destination kept" }.count
+        let skipped = rows.filter { $0.detail == String(localized: "Skipped; destination kept") }.count
         let completed = rows.filter { $0.status == .completed }.count - skipped
         let cancelled = rows.contains { $0.status == .cancelled }
-        status = "\(completed) completed, \(skipped) skipped" + (cancelled ? "; cancelled remaining items." : failed.isEmpty ? "." : "; stopped after an error.")
+        status = String(localized: "\(completed) completed, \(skipped) skipped") + (cancelled ? String(localized: "; cancelled remaining items.") : failed.isEmpty ? "." : String(localized: "; stopped after an error."))
         if let failure = failed.first {
-            browser.failure = BrowserFailure(title: "Transfer failed", reason: failure.detail, url: failure.sources.first)
+            browser.failure = BrowserFailure(title: String(localized: "Transfer failed"), reason: failure.detail, url: failure.sources.first)
         }
     }
 
@@ -359,7 +359,7 @@ final class FileOperationsViewModel {
         activeOperations = operations
         disconnectedFailure = nil
         browser.operationsInProgress = true
-        status = "Working…"
+        status = String(localized: "Working…")
         browser.failure = nil
         var completed = 0
         var skipped = 0
@@ -403,12 +403,12 @@ final class FileOperationsViewModel {
                 case .conflict: break
                 }
             } catch {
-                operationError = BrowserFailure(title: "File operation failed", reason: "\(error.localizedDescription) Check source and destination permissions and available storage. Choose the relevant folders again if access has expired.", url: operation.source)
+                operationError = BrowserFailure(title: String(localized: "File operation failed"), reason: String(localized: "\(error.localizedDescription) Check source and destination permissions and available storage. Choose the relevant folders again if access has expired."), url: operation.source)
                 break
             }
         }
         if let disconnectedFailure { operationError = disconnectedFailure; cancelled = false }
-        status = "\(completed) completed, \(skipped) skipped" + (cancelled ? "; cancelled remaining items." : operationError == nil ? "." : "; stopped after an error.")
+        status = String(localized: "\(completed) completed, \(skipped) skipped") + (cancelled ? String(localized: "; cancelled remaining items.") : operationError == nil ? "." : String(localized: "; stopped after an error."))
         // Navigation is locked for the batch. Refresh the same visible folder once.
         await browser.refreshAfterOperations()
         await didFinish?(operations)

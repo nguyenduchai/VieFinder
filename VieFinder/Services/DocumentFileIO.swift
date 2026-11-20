@@ -9,7 +9,7 @@ final class DocumentReadFile {
     private let parentDevice: dev_t
     private let parentInode: ino_t
     init(_ url: URL, maximum: Int64, expected: DocumentInput? = nil) throws {
-        guard Self.validInputURL(url) else { throw DocumentToolFailure("Choose an absolute regular local file.") }
+        guard Self.validInputURL(url) else { throw DocumentToolFailure(String(localized: "Choose an absolute regular local file.")) }
         try Self.local(url)
         let p = Darwin.open(url.deletingLastPathComponent().path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
         // A native Open panel can grant only the file. Do not demand broader
@@ -25,14 +25,14 @@ final class DocumentReadFile {
         guard status == 0, entryStatus == 0, before.st_mode & S_IFMT == S_IFREG,
               before.st_size >= 0, before.st_size <= maximum else {
             if p >= 0 { Darwin.close(p) }
-            throw DocumentToolFailure("The input is not a regular file, is a link, or exceeds the tool's size limit.")
+            throw DocumentToolFailure(String(localized: "The input is not a regular file, is a link, or exceeds the tool's size limit."))
         }
         let flags = O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC
         let f = p >= 0 ? openat(p, url.lastPathComponent, flags) : Darwin.open(url.path, flags)
         guard f >= 0 else { if p >= 0 { Darwin.close(p) }; throw Self.posix() }
         fd = f; parent = p; parentDevice = ps.st_dev; parentInode = ps.st_ino
         input = DocumentInput(url: url, stamp: Self.stamp(before))
-        if let expected, expected != input { throw DocumentToolFailure("A source changed. Load or browse it again.") }
+        if let expected, expected != input { throw DocumentToolFailure(String(localized: "A source changed. Load or browse it again.")) }
         try verify()
     }
     deinit { Darwin.close(fd); if parent >= 0 { Darwin.close(parent) } }
@@ -42,12 +42,12 @@ final class DocumentReadFile {
         guard fstat(fd, &a) == 0, entryStatus == 0,
               a.st_mode & S_IFMT == S_IFREG, b.st_mode & S_IFMT == S_IFREG,
               Self.stamp(a) == input.stamp, Self.stamp(b) == input.stamp else {
-            throw DocumentToolFailure("A source changed or disconnected. No result was committed.")
+            throw DocumentToolFailure(String(localized: "A source changed or disconnected. No result was committed."))
         }
         if parent >= 0 {
             guard lstat(input.url.deletingLastPathComponent().path, &p) == 0, p.st_mode & S_IFMT == S_IFDIR,
                   p.st_dev == parentDevice, p.st_ino == parentInode else {
-                throw DocumentToolFailure("A source parent changed or disconnected. No result was committed.")
+                throw DocumentToolFailure(String(localized: "A source parent changed or disconnected. No result was committed."))
             }
         }
     }
@@ -57,7 +57,7 @@ final class DocumentReadFile {
             try Task.checkCancellation(); try verify()
             let n = pread(fd, &buffer, min(buffer.count, Int(input.stamp.size) - data.count), off_t(data.count))
             if n < 0 && errno == EINTR { continue }
-            guard n > 0 else { throw DocumentToolFailure("The source could not be read completely.") }
+            guard n > 0 else { throw DocumentToolFailure(String(localized: "The source could not be read completely.")) }
             data.append(contentsOf: buffer.prefix(n))
         }
         try verify(); return data
@@ -73,7 +73,7 @@ final class DocumentReadFile {
         var fresh = url; fresh.removeAllCachedResourceValues()
         let v = try fresh.resourceValues(forKeys: [.isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey, .ubiquitousItemIsDownloadingKey, .ubiquitousItemIsUploadingKey])
         guard v.isUbiquitousItem != true || ((v.ubiquitousItemDownloadingStatus == .current || v.ubiquitousItemDownloadingStatus == .downloaded) && v.ubiquitousItemIsDownloading != true && v.ubiquitousItemIsUploading != true) else {
-            throw DocumentToolFailure("This input needs a confirmed local copy. Use the existing download workflow before retrying.")
+            throw DocumentToolFailure(String(localized: "This input needs a confirmed local copy. Use the existing download workflow before retrying."))
         }
     }
     static func stamp(_ s: stat) -> OCRFingerprint {
@@ -100,7 +100,7 @@ final class DocumentOutput {
         var ps = stat(), occupied = stat()
         guard fstat(p, &ps) == 0 else { Darwin.close(p); throw DocumentReadFile.posix() }
         guard fstatat(p, name, &occupied, AT_SYMLINK_NOFOLLOW) != 0, errno == ENOENT else {
-            Darwin.close(p); throw DocumentToolFailure("The output name already exists or is unavailable. Choose a new name; existing items are kept.")
+            Darwin.close(p); throw DocumentToolFailure(String(localized: "The output name already exists or is unavailable. Choose a new name; existing items are kept."))
         }
         let stageName = ".VieFinder-Document-" + UUID().uuidString
         guard mkdirat(p, stageName, 0o700) == 0 else { Darwin.close(p); throw DocumentReadFile.posix() }
@@ -144,7 +144,7 @@ final class DocumentOutput {
               p.st_dev == parentStamp.st_dev, p.st_ino == parentStamp.st_ino,
               fstatat(parent, stage.lastPathComponent, &s, AT_SYMLINK_NOFOLLOW) == 0,
               s.st_mode & S_IFMT == S_IFDIR, s.st_dev == stageStamp.st_dev, s.st_ino == stageStamp.st_ino else {
-            throw DocumentToolFailure("The output directory changed. No derivative was committed.")
+            throw DocumentToolFailure(String(localized: "The output directory changed. No derivative was committed."))
         }
         guard renameatx_np(directory, "output", parent, url.lastPathComponent, UInt32(RENAME_EXCL)) == 0 else { throw DocumentReadFile.posix() }
         return url
@@ -152,7 +152,7 @@ final class DocumentOutput {
     static func name(_ name: String) throws {
         guard !name.isEmpty, name != ".", name != "..", name.utf8.count <= 240,
               name.rangeOfCharacter(from: .controlCharacters) == nil, !name.contains("/"), !name.contains("\\"), !name.contains(":") else {
-            throw DocumentToolFailure("Use a new output name of 1–240 UTF-8 bytes without slashes, colons or control characters.")
+            throw DocumentToolFailure(String(localized: "Use a new output name of 1–240 UTF-8 bytes without slashes, colons or control characters."))
         }
     }
 }

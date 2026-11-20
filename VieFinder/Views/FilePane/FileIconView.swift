@@ -95,15 +95,15 @@ struct FileIconView: NSViewRepresentable {
             }
             let menu = NSMenu(); menu.autoenablesItems = false
             for (title, tag, enabled) in [
-                ("Open", 0, operations.isAvailable && browser.selection.count == 1),
-                ("Quick Look", 1, operations.isAvailable && !browser.selection.isEmpty),
-                ("Copy", 2, operations.canTransfer && !browser.selection.isEmpty),
-                ("Cut", 3, operations.canMoveTransfer), ("Paste", 4, operations.canPasteTransfer),
-                ("Rename…", 5, operations.canRemoveSelection && browser.selection.count == 1),
-                ("Duplicate", 6, operations.canDuplicateSelection), ("Copy To…", 7, operations.canTransfer && !browser.selection.isEmpty),
-                ("Move To…", 8, operations.canMoveTransfer), ("New Folder…", 9, operations.canWriteCurrentFolder),
-                ("Move to Trash…", 10, operations.canRemoveSelection), ("Download from iCloud", 11, browser.canDownloadSelection),
-                ("Copy as Evidence…", 12, operations.canCopyAsEvidence), ("Mark as Evidence Source", 13, operations.canMarkEvidence)
+                (String(localized: "Open"), 0, operations.isAvailable && browser.selection.count == 1),
+                (String(localized: "Quick Look"), 1, operations.isAvailable && !browser.selection.isEmpty),
+                (String(localized: "Copy"), 2, operations.canTransfer && !browser.selection.isEmpty),
+                (String(localized: "Cut"), 3, operations.canMoveTransfer), (String(localized: "Paste"), 4, operations.canPasteTransfer),
+                (String(localized: "Rename…"), 5, operations.canRemoveSelection && browser.selection.count == 1),
+                (String(localized: "Duplicate"), 6, operations.canDuplicateSelection), (String(localized: "Copy To…"), 7, operations.canTransfer && !browser.selection.isEmpty),
+                (String(localized: "Move To…"), 8, operations.canMoveTransfer), (String(localized: "New Folder…"), 9, operations.canWriteCurrentFolder),
+                (String(localized: "Move to Trash…"), 10, operations.canRemoveSelection), (String(localized: "Download from iCloud"), 11, browser.canDownloadSelection),
+                (String(localized: "Copy as Evidence…"), 12, operations.canCopyAsEvidence), (String(localized: "Mark as Evidence Source"), 13, operations.canMarkEvidence)
             ] {
                 let item = menu.addItem(withTitle: title, action: #selector(performMenu(_:)), keyEquivalent: "")
                 item.tag = tag; item.target = self; item.isEnabled = enabled
@@ -141,14 +141,14 @@ struct FileIconView: NSViewRepresentable {
             guard let value = proposed(info) else { clearDrop(); return [] }
             if plan == value, let ready { return ready == .copy ? .copy : .move }
             if plan != value {
-                clearDrop(); plan = value; operations.dropPreview = "Checking drop destination…"
+                clearDrop(); plan = value; operations.dropPreview = String(localized: "Checking drop destination…")
                 planTask = Task { [weak self] in
                     guard let self else { return }
                     do {
                         let action = try await operations.previewDrop(value.sources, to: value.destination, forceCopy: value.copy)
                         guard !Task.isCancelled, plan == value else { return }
-                        ready = action; operations.dropPreview = "\(action.rawValue) \(value.sources.count) items to \(value.destination.lastPathComponent)"
-                    } catch { if !Task.isCancelled { operations.dropPreview = "Cannot drop here: " + error.localizedDescription } }
+                        ready = action; operations.dropPreview = String(localized: "\(action.localizedTitle) \(value.sources.count) items to \(value.destination.lastPathComponent)")
+                    } catch { if !Task.isCancelled { operations.dropPreview = String(localized: "Cannot drop here: ") + error.localizedDescription } }
                 }
             }
             return []
@@ -226,7 +226,7 @@ private final class FileIconItem: NSCollectionViewItem {
         imageView?.image = NSImage(systemSymbolName: protected ? "lock.doc" : file.isBrowsableDirectory ? "folder.fill" : "doc", accessibilityDescription: nil)?
             .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 42, weight: .regular))
         imageView?.contentTintColor = file.isBrowsableDirectory ? .controlAccentColor : .secondaryLabelColor
-        view.setAccessibilityLabel(file.name); view.toolTip = file.url.path + (protected ? " — EVIDENCE — READ ONLY" : "")
+        view.setAccessibilityLabel(file.name); view.toolTip = file.url.path + (protected ? String(localized: " — EVIDENCE — READ ONLY") : "")
         updateSelection()
     }
     private func updateSelection() {

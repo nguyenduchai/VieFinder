@@ -10,7 +10,7 @@ struct DocumentToolsView: View {
                 Spacer()
                 Button("Done", action: close).keyboardShortcut(.cancelAction).disabled(!model.canEdit).accessibilityIdentifier("closeDocumentTools")
             }
-            Picker("Tool", selection: $model.tab) { ForEach(DocumentToolTab.allCases) { Text($0.rawValue).tag($0) } }
+            Picker("Tool", selection: $model.tab) { ForEach(DocumentToolTab.allCases) { Text($0.localizedTitle).tag($0) } }
                 .pickerStyle(.segmented).disabled(!model.canEdit).accessibilityIdentifier("documentToolTab")
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
@@ -18,7 +18,7 @@ struct DocumentToolsView: View {
                     Divider()
                     HStack {
                         Button("Choose Output Folder…") { Task { await model.chooseOutput() } }.accessibilityIdentifier("chooseDocumentOutput")
-                        Text(model.outputFolder?.path ?? "Choose an output folder before creating a derivative.").font(.caption).textSelection(.enabled).accessibilityIdentifier("documentOutputFolder")
+                        Text(model.outputFolder?.path ?? String(localized: "Choose an output folder before creating a derivative.")).font(.caption).textSelection(.enabled).accessibilityIdentifier("documentOutputFolder")
                     }.disabled(!model.canEdit)
                     if model.isBusy { HStack { ProgressView().controlSize(.small); Button("Cancel") { model.cancel() }.accessibilityIdentifier("cancelDocumentOperation") } }
                     if let failure = model.failure { Text(failure).foregroundStyle(.secondary).textSelection(.enabled).accessibilityIdentifier("documentToolError") }
@@ -67,7 +67,7 @@ struct DocumentToolsView: View {
     private var archiveControls: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text(model.archiveURL?.lastPathComponent ?? "Choose a ZIP, TAR or GZIP archive").accessibilityIdentifier("documentArchiveSource")
+                Text(model.archiveURL?.lastPathComponent ?? String(localized: "Choose a ZIP, TAR or GZIP archive")).accessibilityIdentifier("documentArchiveSource")
                 Spacer()
                 Button("Choose Archive…") { Task { await model.addFiles(archive: true) } }.accessibilityIdentifier("chooseDocumentArchive")
                 Button("Browse Archive") { model.browseArchive() }.disabled(model.archiveURL == nil).accessibilityIdentifier("browseDocumentArchive")
@@ -80,8 +80,8 @@ struct DocumentToolsView: View {
             }
             Table(model.archiveRows, selection: $model.archiveSelection) {
                 TableColumn("Name") { member in Label(member.path.split(separator: "/").last.map(String.init) ?? member.path, systemImage: member.isDirectory ? "folder" : "doc").help(member.path) }.width(min: 220, ideal: 400)
-                TableColumn("Type") { member in Text(member.isDirectory ? "Folder" : "File") }.width(100)
-                TableColumn("Declared size") { member in Text(member.size.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) } ?? "Unavailable") }.width(160)
+                TableColumn("Type") { member in Text(member.isDirectory ? String(localized: "Folder") : String(localized: "File")) }.width(100)
+                TableColumn("Declared size") { member in Text(member.size.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) } ?? String(localized: "Unavailable")) }.width(160)
             }.frame(height: 230).accessibilityIdentifier("documentArchiveTable")
             Text("\(model.snapshot?.members.count ?? 0) actual archive entries · \(model.snapshot?.format ?? "Not browsed")").accessibilityIdentifier("archiveEntrySummary")
             HStack {

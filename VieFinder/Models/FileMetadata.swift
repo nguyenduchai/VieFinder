@@ -17,13 +17,13 @@ struct FileMetadata: Equatable, Sendable {
     var notice: String?
 
     static func general(_ item: FileItem) -> MetadataSection {
-        MetadataSection(title: "General", fields: [
-            MetadataField(name: "Filename", value: item.name),
-            MetadataField(name: "Extension", value: item.fileExtension ?? "—"),
-            MetadataField(name: "Path", value: item.url.path),
-            MetadataField(name: "Size", value: item.formattedSize),
-            MetadataField(name: "Created", value: item.creationDate?.formatted(date: .abbreviated, time: .standard) ?? "Unavailable"),
-            MetadataField(name: "Modified", value: item.modificationDate?.formatted(date: .abbreviated, time: .standard) ?? "Unavailable")
+        MetadataSection(title: String(localized: "General"), fields: [
+            MetadataField(name: String(localized: "Filename"), value: item.name),
+            MetadataField(name: String(localized: "Extension"), value: item.fileExtension ?? "—"),
+            MetadataField(name: String(localized: "Path"), value: item.url.path),
+            MetadataField(name: String(localized: "Size"), value: item.formattedSize),
+            MetadataField(name: String(localized: "Created"), value: item.creationDate?.formatted(date: .abbreviated, time: .standard) ?? String(localized: "Unavailable")),
+            MetadataField(name: String(localized: "Modified"), value: item.modificationDate?.formatted(date: .abbreviated, time: .standard) ?? String(localized: "Unavailable"))
         ])
     }
 }

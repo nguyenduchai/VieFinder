@@ -32,7 +32,7 @@ struct MainWindow: View {
         }
         .frame(minWidth: workspaces.minimumContentSize.width, minHeight: workspaces.minimumContentSize.height)
         .navigationTitle(browser.currentURL?.lastPathComponent ?? AppIdentity.displayName)
-        .navigationSubtitle("\(workspaces.activeWorkspace.name) · \(workspaces.activeWorkspace.storagePolicy.title)")
+        .navigationSubtitle("\(workspaces.activeWorkspace.displayName) · \(workspaces.activeWorkspace.storagePolicy.title)")
         .onAppear {
             viewModel.windowDidAppear()
         }
@@ -104,9 +104,9 @@ struct MainWindow: View {
                 Picker("Workspace", selection: Binding(get: { workspaces.activeWorkspaceID }, set: { id in
                     let target = workspaces; Task { await target.select(id) }
                 })) {
-                    ForEach(workspaces.workspaces) { Text($0.name).tag($0.id) }
+                    ForEach(workspaces.workspaces) { Text(verbatim: $0.displayName).tag($0.id) }
                 }.labelsHidden().frame(minWidth: 120, maxWidth: 220).disabled(!workspaces.canManage)
-                    .help(workspaces.activeWorkspace.name)
+                    .help(workspaces.activeWorkspace.displayName)
                     .accessibilityIdentifier("workspacePicker")
             }
             // Navigation lives on each pane's own row; the window toolbar keeps
@@ -126,7 +126,7 @@ struct MainWindow: View {
                 Menu {
                     ForEach(PaneLayout.allCases) { layout in Button(layout.title) { panes.setLayout(layout) } }
                     Divider()
-                    Button(panes.zoomedPaneID == nil ? "Zoom Active Pane" : "Restore Pane Layout") { panes.toggleZoom() }
+                    Button(panes.zoomedPaneID == nil ? String(localized: "Zoom Active Pane") : String(localized: "Restore Pane Layout")) { panes.toggleZoom() }
                         .disabled(panes.layout == .onePane)
                 } label: { Label("Pane Layout", systemImage: "rectangle.split.2x1") }
                     .disabled(!workspaces.canManage).accessibilityIdentifier("paneLayoutMenu")
@@ -168,12 +168,12 @@ struct MainWindow: View {
     @ViewBuilder private var notices: some View {
         VStack(spacing: 0) {
             if let issue = workspaces.loadFailure {
-                persistenceNotice("Unable to load Workspaces: \(issue)", button: "Retry Load") {
+                persistenceNotice(String(localized: "Unable to load Workspaces: \(issue)"), button: String(localized: "Retry Load")) {
                     if let reload = workspaces.library.retryLoadWindows { await reload() }
                     else { await workspaces.start() }
                 }
             } else if let issue = workspaces.saveFailure {
-                persistenceNotice("Unable to save Workspaces: \(issue)", button: "Retry Save") { _ = await workspaces.flush() }
+                persistenceNotice(String(localized: "Unable to save Workspaces: \(issue)"), button: String(localized: "Retry Save")) { _ = await workspaces.flush() }
             }
             if let issue = workspaces.accessIssue {
                 Text(issue).font(.callout).foregroundStyle(.secondary).padding(8)
@@ -218,7 +218,7 @@ struct MainWindow: View {
                 if !workspaces.drawerExpanded { drawerSummary.padding(.leading, 2) }
                 Spacer(minLength: 8)
                 Button { workspaces.drawerExpandedOverride = !workspaces.drawerExpanded } label: {
-                    Label(workspaces.drawerExpanded ? "Collapse" : "Details",
+                    Label(workspaces.drawerExpanded ? String(localized: "Collapse") : String(localized: "Details"),
                           systemImage: workspaces.drawerExpanded ? "chevron.down" : "chevron.up")
                 }
                 .fixedSize()
@@ -253,9 +253,9 @@ struct MainWindow: View {
         let transfers = workspaces.library.transfers.tasks
         let pending = transfers.filter(\.isPending).count
         let options: [String] = workspaces.drawer == .transfers
-            ? (transfers.isEmpty ? ["No transfers this session", "No transfers"]
-                                 : ["\(pending) pending · \(transfers.count) this session", "\(pending) pending"])
-            : (workspaces.shelf.entries.isEmpty ? ["Collect files from any pane, then copy or move them together", "Collect files from any pane"] : [])
+            ? (transfers.isEmpty ? [String(localized: "No transfers this session"), String(localized: "No transfers")]
+                                 : [String(localized: "\(pending) pending · \(transfers.count) this session"), String(localized: "\(pending) pending")])
+            : (workspaces.shelf.entries.isEmpty ? [String(localized: "Collect files from any pane, then copy or move them together"), String(localized: "Collect files from any pane")] : [])
         ViewThatFits(in: .horizontal) {
             ForEach(options, id: \.self) { text in
                 Text(text).lineLimit(1).fixedSize()
@@ -284,7 +284,7 @@ private struct WorkspaceNameSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(prompt.workspaceID == nil ? "New Workspace" : "Rename Workspace").font(.headline)
+            Text(prompt.workspaceID == nil ? String(localized: "New Workspace") : String(localized: "Rename Workspace")).font(.headline)
             TextField("Workspace name", text: $prompt.name).focused($focused).accessibilityIdentifier("workspaceName")
             if let error { Text(error).font(.callout).foregroundStyle(.secondary) }
             HStack {

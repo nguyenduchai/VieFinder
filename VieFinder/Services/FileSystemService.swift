@@ -36,12 +36,12 @@ actor FileSystemService: FileSystemProviding {
     }
     func contents(of url: URL, showHiddenFiles: Bool) async throws -> [FileItem] {
         guard url.isFileURL else {
-            throw BrowserFailure(title: "Unable to open folder", reason: "Enter a local folder path.", url: url)
+            throw BrowserFailure(title: String(localized: "Unable to open folder"), reason: String(localized: "Enter a local folder path."), url: url)
         }
         try Task.checkCancellation()
         let values = try url.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey, .isSymbolicLinkKey])
         guard values.isDirectory == true, values.isPackage != true, values.isSymbolicLink != true else {
-            throw BrowserFailure(title: "Unable to browse this item", reason: "Choose a folder. Packages and symbolic links are opened with their default application.", url: url)
+            throw BrowserFailure(title: String(localized: "Unable to browse this item"), reason: String(localized: "Choose a folder. Packages and symbolic links are opened with their default application."), url: url)
         }
 
         let keys: Set<URLResourceKey> = [.isDirectoryKey, .isRegularFileKey, .isPackageKey, .isSymbolicLinkKey,

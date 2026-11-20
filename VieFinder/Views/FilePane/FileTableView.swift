@@ -23,9 +23,9 @@ struct FileTableView: NSViewRepresentable {
         table.setAccessibilityIdentifier("fileTable")
         // The coordinator fits columns to the pane: metadata columns keep compact widths,
         // Name takes the rest, and metadata shrinks toward its minimum before scrolling.
-        for (name, width, minimum) in [("Name", 260.0, 160.0), ("Size", 78.0, 60.0), ("Kind", 124.0, 80.0), ("Date Modified", 142.0, 110.0)] {
+        for (name, width, minimum) in [("Name", 260.0, 130.0), ("Size", 78.0, 54.0), ("Kind", 124.0, 64.0), ("Date Modified", 142.0, 96.0)] {
             let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(name))
-            column.title = name
+            column.title = Bundle.main.localizedString(forKey: name, value: name, table: nil)
             column.isEditable = false
             column.width = width
             column.minWidth = minimum
@@ -66,7 +66,7 @@ struct FileTableView: NSViewRepresentable {
         let cloudColumn = table.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier("iCloud"))
         if hasCloudItems, cloudColumn == nil {
             let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("iCloud"))
-            column.title = "iCloud"; column.width = 136; column.minWidth = 100
+            column.title = "iCloud"; column.width = 136; column.minWidth = 80
             column.resizingMask = [.autoresizingMask, .userResizingMask]
             table.addTableColumn(column)
         } else if !hasCloudItems, let cloudColumn { table.removeTableColumn(cloudColumn) }
@@ -101,7 +101,7 @@ struct FileTableView: NSViewRepresentable {
         private var planTask: Task<Void, Never>?
         private var userSizedColumns = false
         private var fittingColumns = false
-        private static let preferredWidths: [String: CGFloat] = ["Size": 78, "Kind": 124, "Date Modified": 142, "iCloud": 136]
+        private static let preferredWidths: [String: CGFloat] = ["Size": 74, "Kind": 112, "Date Modified": 134, "iCloud": 126]
 
         @objc func clipViewDidResize(_ notification: Notification) { fitColumns() }
 
@@ -157,8 +157,8 @@ struct FileTableView: NSViewRepresentable {
             case "Name":
                 cell.textField?.stringValue = item.name
                 let protected = operations.evidence.source(containing: item.url) != nil
-                cell.imageView?.image = NSImage(systemSymbolName: protected ? "lock.fill" : item.isBrowsableDirectory ? "folder" : "doc", accessibilityDescription: protected ? "EVIDENCE — READ ONLY" : nil)
-                cell.toolTip = protected ? "EVIDENCE — READ ONLY" : nil
+                cell.imageView?.image = NSImage(systemSymbolName: protected ? "lock.fill" : item.isBrowsableDirectory ? "folder" : "doc", accessibilityDescription: protected ? String(localized: "EVIDENCE — READ ONLY") : nil)
+                cell.toolTip = protected ? String(localized: "EVIDENCE — READ ONLY") : nil
             case "Size": cell.textField?.stringValue = item.formattedSize
             case "iCloud":
                 cell.textField?.stringValue = item.cloudState?.title ?? "—"
@@ -222,20 +222,20 @@ struct FileTableView: NSViewRepresentable {
             } else if clicked < 0 { table.deselectAll(nil) }
             menu.removeAllItems()
             let actions: [(String, Selector, Bool)] = [
-                ("Open", #selector(openSelection(_:)), operations.isAvailable && browser.selection.count == 1),
-                ("Quick Look", #selector(quickLookSelection(_:)), operations.isAvailable && !browser.selection.isEmpty),
-                ("Download from iCloud", #selector(downloadSelection(_:)), browser.canDownloadSelection),
-                ("Copy", #selector(FileOperationTable.copy(_:)), operations.canTransfer && !browser.selection.isEmpty),
-                ("Cut", #selector(FileOperationTable.cut(_:)), operations.canMoveTransfer),
-                ("Paste", #selector(FileOperationTable.paste(_:)), operations.canPasteTransfer),
-                ("Rename…", #selector(renameSelection(_:)), browser.selection.count == 1 && operations.canRemoveSelection),
-                ("Duplicate", #selector(duplicateSelection(_:)), operations.canDuplicateSelection),
-                ("Copy To…", #selector(copyTo(_:)), operations.canTransfer && !browser.selection.isEmpty),
-                ("Move To…", #selector(moveTo(_:)), operations.canMoveTransfer),
-                ("New Folder…", #selector(newFolder(_:)), operations.canWriteCurrentFolder),
-                ("Move to Trash…", #selector(trashSelection(_:)), operations.canRemoveSelection),
-                ("Mark as Evidence Source", #selector(markEvidence(_:)), operations.canMarkEvidence),
-                ("Copy as Evidence…", #selector(copyAsEvidence(_:)), operations.canCopyAsEvidence)
+                (String(localized: "Open"), #selector(openSelection(_:)), operations.isAvailable && browser.selection.count == 1),
+                (String(localized: "Quick Look"), #selector(quickLookSelection(_:)), operations.isAvailable && !browser.selection.isEmpty),
+                (String(localized: "Download from iCloud"), #selector(downloadSelection(_:)), browser.canDownloadSelection),
+                (String(localized: "Copy"), #selector(FileOperationTable.copy(_:)), operations.canTransfer && !browser.selection.isEmpty),
+                (String(localized: "Cut"), #selector(FileOperationTable.cut(_:)), operations.canMoveTransfer),
+                (String(localized: "Paste"), #selector(FileOperationTable.paste(_:)), operations.canPasteTransfer),
+                (String(localized: "Rename…"), #selector(renameSelection(_:)), browser.selection.count == 1 && operations.canRemoveSelection),
+                (String(localized: "Duplicate"), #selector(duplicateSelection(_:)), operations.canDuplicateSelection),
+                (String(localized: "Copy To…"), #selector(copyTo(_:)), operations.canTransfer && !browser.selection.isEmpty),
+                (String(localized: "Move To…"), #selector(moveTo(_:)), operations.canMoveTransfer),
+                (String(localized: "New Folder…"), #selector(newFolder(_:)), operations.canWriteCurrentFolder),
+                (String(localized: "Move to Trash…"), #selector(trashSelection(_:)), operations.canRemoveSelection),
+                (String(localized: "Mark as Evidence Source"), #selector(markEvidence(_:)), operations.canMarkEvidence),
+                (String(localized: "Copy as Evidence…"), #selector(copyAsEvidence(_:)), operations.canCopyAsEvidence)
             ]
             menu.autoenablesItems = false
             for (title, action, enabled) in actions {
@@ -280,16 +280,16 @@ struct FileTableView: NSViewRepresentable {
                 planTask?.cancel()
                 pendingPlan = key
                 readyPlan = nil
-                operations.dropPreview = "Checking drop destination…"
+                operations.dropPreview = String(localized: "Checking drop destination…")
                 planTask = Task { [weak self] in
                     guard let self else { return }
                     do {
                         let action = try await operations.previewDrop(urls, to: destination, forceCopy: key.forceCopy)
                         guard !Task.isCancelled, pendingPlan == key else { return }
                         readyPlan = (key, action)
-                        operations.dropPreview = "\(action.rawValue) \(urls.count) items to \(destination.lastPathComponent)"
+                        operations.dropPreview = String(localized: "\(action.localizedTitle) \(urls.count) items to \(destination.lastPathComponent)")
                     } catch {
-                        if !Task.isCancelled { operations.dropPreview = "Cannot drop here: \(error.localizedDescription)" }
+                        if !Task.isCancelled { operations.dropPreview = String(localized: "Cannot drop here: \(error.localizedDescription)") }
                     }
                 }
             }

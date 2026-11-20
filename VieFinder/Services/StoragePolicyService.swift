@@ -85,7 +85,7 @@ actor StoragePolicyService: FileOperationsProviding {
         }
         let location = classify(directory)
         guard location != .local, !(policy == .iCloudAllowed && location == .iCloud) else { return }
-        throw BrowserFailure(title: "Storage policy blocked this operation",
-            reason: "This Workspace uses \(policy.title). The destination is a recognized cloud location. No item was written there. Choose a local destination, or explicitly change this Workspace’s Storage Policy in the Workspace menu.", url: directory)
+        throw BrowserFailure(title: String(localized: "Storage policy blocked this operation"),
+            reason: String(localized: "This Workspace uses \(policy.title). The destination is a recognized cloud location. No item was written there. Choose a local destination, or explicitly change this Workspace’s Storage Policy in the Workspace menu."), url: directory)
     }
 }

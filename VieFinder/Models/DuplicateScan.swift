@@ -54,14 +54,14 @@ enum DuplicateScanFailure: LocalizedError {
         switch self {
         case .tree(let failure):
             switch failure {
-            case .invalidRoot: "Choose a regular local folder. Symbolic links and nonlocal cloud folders cannot be scan roots."
-            case .changed: "A file or folder changed or became unavailable. Start a new duplicate scan."
-            case .depth: "Directory nesting exceeds the safe scan depth. Choose a smaller subtree."
-            case .invalidName: "A filename cannot be represented as UTF-8. The scan is incomplete; no result was published."
-            case .invalidHash: "The SHA-256 result was invalid. No duplicate result was published."
+            case .invalidRoot: String(localized: "Choose a regular local folder. Symbolic links and nonlocal cloud folders cannot be scan roots.")
+            case .changed: String(localized: "A file or folder changed or became unavailable. Start a new duplicate scan.")
+            case .depth: String(localized: "Directory nesting exceeds the safe scan depth. Choose a smaller subtree.")
+            case .invalidName: String(localized: "A filename cannot be represented as UTF-8. The scan is incomplete; no result was published.")
+            case .invalidHash: String(localized: "The SHA-256 result was invalid. No duplicate result was published.")
             }
-        case .invalidMetadata: "A file has an invalid size. The scan is incomplete; no duplicate result was published."
-        case .invalidHash: "A file did not return a valid SHA-256 and byte count. No duplicate result was published."
+        case .invalidMetadata: String(localized: "A file has an invalid size. The scan is incomplete; no duplicate result was published.")
+        case .invalidHash: String(localized: "A file did not return a valid SHA-256 and byte count. No duplicate result was published.")
         }
     }
 }

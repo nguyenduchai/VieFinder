@@ -6,7 +6,13 @@ enum FavoriteLocation: String, CaseIterable, Identifiable, Sendable {
     case downloads = "Downloads"
 
     var id: Self { self }
-    var title: String { rawValue }
+    var title: String {
+        switch self {
+        case .desktop: String(localized: "Desktop")
+        case .documents: String(localized: "Documents")
+        case .downloads: String(localized: "Downloads")
+        }
+    }
     var symbol: String {
         switch self {
         case .desktop: "desktopcomputer"

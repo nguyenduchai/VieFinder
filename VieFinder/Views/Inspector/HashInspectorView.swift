@@ -24,7 +24,7 @@ struct HashInspectorView: View {
                         }
                     }
                 } else {
-                    Text(item.canReadContent ? "Select one regular file to calculate its hash." : "Use Download from iCloud and wait for a confirmed local copy.")
+                    Text(item.canReadContent ? String(localized: "Select one regular file to calculate its hash.") : String(localized: "Use Download from iCloud and wait for a confirmed local copy."))
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 if model.isRunning {

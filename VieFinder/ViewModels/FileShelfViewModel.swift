@@ -22,7 +22,7 @@ final class FileShelfViewModel {
             let captured = try await service.capture(urls)
             try Task.checkCancellation()
             let existing = Set(entries.map(\.id)), additions = captured.filter { !existing.contains($0.id) }
-            guard entries.count + additions.count <= 1_000 else { throw FileShelfFailure("The File Shelf is limited to 1,000 references. Remove some before collecting more.") }
+            guard entries.count + additions.count <= 1_000 else { throw FileShelfFailure(String(localized: "The File Shelf is limited to 1,000 references. Remove some before collecting more.")) }
             entries += additions
         } catch { failure = error.localizedDescription }
     }

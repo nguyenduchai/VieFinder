@@ -90,7 +90,7 @@ final class FolderAccessService: WorkspaceAccessProviding {
     }
 
     private func updateRestoreIssue() {
-        persistenceIssue = failedBookmarkURLs.isEmpty ? nil : "\(failedBookmarkURLs.count) saved folder permission(s) could not be restored or renewed. Paths are retained. Choose those folders again to grant access."
+        persistenceIssue = failedBookmarkURLs.isEmpty ? nil : String(localized: "\(failedBookmarkURLs.count) saved folder permission(s) could not be restored or renewed. Paths are retained. Choose those folders again to grant access.")
     }
 
     func restoredURL(for url: URL) -> URL {
@@ -107,8 +107,8 @@ final class FolderAccessService: WorkspaceAccessProviding {
     }
 
     func chooseFolder(startingAt url: URL?, window: NSWindow?) async -> URL? {
-        await selectFolder(startingAt: url, title: "Open Folder", prompt: "Open",
-                           message: "Choose a folder to browse and manage. File changes require an explicit command.", window: window)
+        await selectFolder(startingAt: url, title: String(localized: "Open Folder"), prompt: String(localized: "Open"),
+                           message: String(localized: "Choose a folder to browse and manage. File changes require an explicit command."), window: window)
     }
 
     func chooseDestination(startingAt url: URL?, move: Bool) async -> URL? {
@@ -116,8 +116,8 @@ final class FolderAccessService: WorkspaceAccessProviding {
     }
 
     func chooseDestination(startingAt url: URL?, move: Bool, window: NSWindow?) async -> URL? {
-        await selectFolder(startingAt: url, title: move ? "Move Items" : "Copy Items", prompt: "Choose",
-                           message: "Choose the destination folder for the selected items.", window: window)
+        await selectFolder(startingAt: url, title: move ? String(localized: "Move Items") : String(localized: "Copy Items"), prompt: "Choose",
+                           message: String(localized: "Choose the destination folder for the selected items."), window: window)
     }
 
     private func selectFolder(startingAt url: URL?, title: String, prompt: String, message: String, window: NSWindow?) async -> URL? {
@@ -149,7 +149,7 @@ final class FolderAccessService: WorkspaceAccessProviding {
             failedBookmarkURLs = failedBookmarkURLs.filter { !$0.standardizedFileURL.pathComponents.starts(with: selectedComponents) }
             updateRestoreIssue()
         } catch {
-            persistenceIssue = "This folder is available for this session, but its permission could not be saved: \(error.localizedDescription) Choose it again after reopening."
+            persistenceIssue = String(localized: "This folder is available for this session, but its permission could not be saved: \(error.localizedDescription) Choose it again after reopening.")
         }
         didChange?()
         return selected.standardizedFileURL

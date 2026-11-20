@@ -35,7 +35,7 @@ struct InspectorView: View {
                     if model.isLoading { ProgressView("Reading metadata…").controlSize(.small) }
                     if let notice = metadata.notice { Text(notice).font(.callout).foregroundStyle(.secondary).textSelection(.enabled) }
                 } else {
-                    Text(model.selectionCount > 1 ? "\(model.selectionCount) items selected. Select one item to inspect its metadata." : "Select an item in the active pane to inspect it.")
+                    Text(model.selectionCount > 1 ? String(localized: "\(model.selectionCount) items selected. Select one item to inspect its metadata.") : String(localized: "Select an item in the active pane to inspect it."))
                         .foregroundStyle(.secondary)
                 }
             }.padding(12).frame(maxWidth: .infinity, alignment: .leading)

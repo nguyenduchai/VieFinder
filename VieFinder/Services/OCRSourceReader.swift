@@ -14,12 +14,12 @@ final class OCRSourceReader {
     init(_ url: URL, expected: OCRSource? = nil,
          availability: (URL) throws -> CloudFileState? = OCRSourceReader.cloudState) throws {
         try Task.checkCancellation()
-        guard url.isFileURL, url.path.hasPrefix("/"), !url.lastPathComponent.isEmpty else { throw OCRFailure("Choose a regular local document.") }
+        guard url.isFileURL, url.path.hasPrefix("/"), !url.lastPathComponent.isEmpty else { throw OCRFailure(String(localized: "Choose a regular local document.")) }
         let url = url.standardizedFileURL
         for location in [url.deletingLastPathComponent(), url] {
             let state = try availability(location)
             guard state == nil || state == .availableLocally || state == .downloadedNeedsUpdate else {
-                throw OCRFailure("OCR requires a confirmed local copy. Use the browser's explicit availability/download workflow first.")
+                throw OCRFailure(String(localized: "OCR requires a confirmed local copy. Use the browser's explicit availability/download workflow first."))
             }
         }
         let parent = Darwin.open(url.deletingLastPathComponent().path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
@@ -27,15 +27,15 @@ final class OCRSourceReader {
         do {
             var folder = stat(), entry = stat()
             guard fstat(parent, &folder) == 0, fstatat(parent, url.lastPathComponent, &entry, AT_SYMLINK_NOFOLLOW) == 0 else { throw Self.posix() }
-            guard entry.st_mode & S_IFMT == S_IFREG, entry.st_size >= 0 else { throw OCRFailure("OCR does not follow symbolic links or read folders/special files.") }
-            guard entry.st_size <= OCRLimits.inputBytes else { throw OCRFailure("This document exceeds the 512 MiB OCR input limit. Choose a smaller document.") }
+            guard entry.st_mode & S_IFMT == S_IFREG, entry.st_size >= 0 else { throw OCRFailure(String(localized: "OCR does not follow symbolic links or read folders/special files.")) }
+            guard entry.st_size <= OCRLimits.inputBytes else { throw OCRFailure(String(localized: "This document exceeds the 512 MiB OCR input limit. Choose a smaller document.")) }
             let source = OCRSource(url: url, parentDevice: folder.st_dev, parentInode: folder.st_ino, fingerprint: Self.fingerprint(entry))
-            guard expected == nil || expected == source else { throw OCRFailure("The indexed source changed or moved. OCR it again before using its text.") }
+            guard expected == nil || expected == source else { throw OCRFailure(String(localized: "The indexed source changed or moved. OCR it again before using its text.")) }
             let fd = openat(parent, url.lastPathComponent, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
             guard fd >= 0 else { throw Self.posix() }
             var opened = stat()
             guard fstat(fd, &opened) == 0, opened.st_mode & S_IFMT == S_IFREG, Self.fingerprint(opened) == source.fingerprint else {
-                close(fd); throw OCRFailure("The document changed while it was opened.")
+                close(fd); throw OCRFailure(String(localized: "The document changed while it was opened."))
             }
             self.parent = parent; descriptor = fd; self.source = source
         } catch { close(parent); throw error }
@@ -54,7 +54,7 @@ final class OCRSourceReader {
               folder.st_mode & S_IFMT == S_IFDIR, folder.st_dev == source.parentDevice, folder.st_ino == source.parentInode,
               file.st_mode & S_IFMT == S_IFREG, entry.st_mode & S_IFMT == S_IFREG,
               Self.fingerprint(file) == source.fingerprint, Self.fingerprint(entry) == source.fingerprint,
-              !hasReadFailure else { throw OCRFailure("The document changed or became unavailable. No partial document index was saved; OCR it again.") }
+              !hasReadFailure else { throw OCRFailure(String(localized: "The document changed or became unavailable. No partial document index was saved; OCR it again.")) }
     }
     func provider() throws -> CGDataProvider {
         let retained = Unmanaged.passRetained(self)
@@ -66,7 +66,7 @@ final class OCRSourceReader {
                 if let info { Unmanaged<OCRSourceReader>.fromOpaque(info).release() }
             })
         guard let provider = CGDataProvider(directInfo: retained.toOpaque(), size: source.fingerprint.size, callbacks: &callbacks) else {
-            retained.release(); throw OCRFailure("Unable to create a read-only document provider.")
+            retained.release(); throw OCRFailure(String(localized: "Unable to create a read-only document provider."))
         }
         return provider
     }

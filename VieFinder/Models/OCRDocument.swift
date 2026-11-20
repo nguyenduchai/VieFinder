@@ -55,14 +55,14 @@ struct OCRDocument: Codable, Equatable, Sendable {
         guard version == 1, self.workspaceID == workspaceID, source.isValid,
               recognizedAt.timeIntervalSinceReferenceDate.isFinite, visionRevision > 0,
               !languages.isEmpty, languages.count <= 100, languages.allSatisfy({ !$0.isEmpty && $0.count <= 64 }),
-              (1...OCRLimits.pages).contains(pages.count) else { throw OCRFailure("The local OCR index is invalid or unsupported. Clear this Workspace's index and explicitly OCR its documents again.") }
+              (1...OCRLimits.pages).contains(pages.count) else { throw OCRFailure(String(localized: "The local OCR index is invalid or unsupported. Clear this Workspace's index and explicitly OCR its documents again.")) }
         var total = 0
         for (offset, page) in pages.enumerated() {
             let count = page.text.utf8.count
             guard page.number == offset + 1, count <= OCRLimits.pageTextBytes,
-                  page.meanLineConfidence.map({ $0.isFinite && (0...1).contains($0) }) ?? true else { throw OCRFailure("The OCR page mapping or text is invalid.") }
+                  page.meanLineConfidence.map({ $0.isFinite && (0...1).contains($0) }) ?? true else { throw OCRFailure(String(localized: "The OCR page mapping or text is invalid.")) }
             total += count
-            guard total <= OCRLimits.documentTextBytes else { throw OCRFailure("The recognized text exceeds the per-document index limit.") }
+            guard total <= OCRLimits.documentTextBytes else { throw OCRFailure(String(localized: "The recognized text exceeds the per-document index limit.")) }
         }
     }
 }
@@ -100,7 +100,7 @@ struct OCRJob: Identifiable, Sendable {
     let language: String
     var state: OCRJobState = .queued
     var progress: OCRProgress?
-    var detail = "Waiting for Start OCR."
+    var detail = String(localized: "Waiting for Start OCR.")
 }
 struct OCRFailure: LocalizedError, Sendable {
     let errorDescription: String?

@@ -2,6 +2,10 @@
 
 Native macOS file browser, implemented in Swift and SwiftUI. The product was renamed from CaseFinder to **VieFinder** on 2026-11-19; earlier records in `PROGRESS.md`, `MASTER_SPEC.md` and `docs/` keep the old name. The bundle identifier stays `com.local.casefinder` so existing Workspaces, folder grants, Evidence Sources, OCR indexes and settings in the app's sandbox container keep working. The app icon is an Icon Composer document (`VieFinder/AppIcon.icon`): Xcode builds the Liquid Glass icon for macOS 26+ and a standard `.icns` fallback for earlier systems. **Phases 0–16 are complete, including Advanced Document Tools.** See [PROGRESS.md](PROGRESS.md) for verified status and [MASTER_SPEC.md](MASTER_SPEC.md) for the full roadmap.
 
+## Languages
+
+VieFinder ships in **English** and **Vietnamese**. Source strings are English; every interface string, menu, dialog and error message has a Vietnamese translation in `VieFinder/Localizable.xcstrings`. The app follows the macOS language (System Settings › General › Language & Region, including the per-app language list). **Settings › General › Interface language** can override it for VieFinder only (Same as macOS / English / Tiếng Việt); the choice applies the next time VieFinder opens. System-provided text such as file kinds and standard menu items follows the same language. Exported verification reports (TXT/CSV), log messages and on-disk names such as the Keep Both “ copy” suffix stay in English so records remain stable. The default Workspace created before localization keeps its stored name and is shown as “Workspace” / “Hồ sơ”. Tests run with the scheme language set to English.
+
 ## Requirements
 
 - macOS 14.0 or later.
@@ -96,7 +100,7 @@ One app-wide queue schedules transfers; legacy destructive commands, Copy as Evi
 
 ## iCloud Drive and mounted volumes
 
-The sidebar's **Storage** section lists mounted internal/external volumes and network shares already mounted by macOS. Volume names and classifications come from system metadata. USB drives, SSDs, hard disks and cards appear when mounted; the app does not guess hardware transport from a name. Mount/unmount/rename events update every window. **Refresh Storage** retries discovery. Choosing a source uses the same native permission panel and saved bookmarks as other folders.
+The sidebar has collapsible **Workspaces** (＋ creates one), **Favorites**, **Evidence Sources** (every protected source, with a lock), **Locations** and **Saved Searches** sections, and a storage-policy chip at the bottom that changes the active Workspace's policy. **Locations** lists iCloud Drive and volumes already mounted by macOS, each with a thin capacity bar and free space from system metadata (contents are never scanned); removable volumes show an Eject button. Volume names and classifications come from system metadata. USB drives, SSDs, hard disks and cards appear when mounted; the app does not guess hardware transport from a name. Mount/unmount/rename events update every window. The refresh button on the Locations header retries discovery. Choosing a source uses the same native permission panel and saved bookmarks as other folders.
 
 **iCloud Drive** is available from Storage and Go. It opens the system folder panel at an account-relative location hint unless that location already has a grant. If the hint is unavailable, choose iCloud Drive in the panel; account and service availability belong to macOS. Cancelling keeps the current folder. The app has no custom sync engine or app iCloud container entitlement.
 
@@ -126,7 +130,7 @@ Keep build products outside cloud/File Provider-managed source folders: injected
 
 ## Settings and local diagnostics
 
-Settings (`⌘,`) uses the approved native **Theo nhóm** sidebar: Chung, Hiển thị, Thao tác tệp, Lưu trữ, Tìm kiếm & OCR, Phím tắt and Chẩn đoán. Defaults apply to new Workspaces/tabs; saved presentation and policies remain authoritative. Appearance is app-local, session restoration can be disabled while retaining the catalog, and Central Search can open either existing provider without starting work. Optional ordinary regular-file Copy/Duplicate verification uses the selected hash algorithm; Copy as Evidence retains SHA-256. The index manager explicitly confirms removal of one Workspace's private OCR data while keeping sources. See [Settings](docs/settings.md) and [ADR-020](docs/adr/ADR-020-grouped-settings-and-captured-defaults.md).
+Settings (`⌘,`) uses a native grouped sidebar: General (including Interface language), Appearance, File Operations, Storage, Search & OCR, Shortcuts and Diagnostics; with Vietnamese these read Chung, Giao diện, Thao tác tệp, Lưu trữ, Tìm kiếm & OCR, Phím tắt and Chẩn đoán. Defaults apply to new Workspaces/tabs; saved presentation and policies remain authoritative. Appearance is app-local, session restoration can be disabled while retaining the catalog, and Central Search can open either existing provider without starting work. Optional ordinary regular-file Copy/Duplicate verification uses the selected hash algorithm; Copy as Evidence retains SHA-256. The index manager explicitly confirms removal of one Workspace's private OCR data while keeping sources. See [Settings](docs/settings.md) and [ADR-020](docs/adr/ADR-020-grouped-settings-and-captured-defaults.md).
 
 **Chẩn đoán → Mức ghi log** retains Debug, Info (default), Error and Off and the original preference key. All choices persist in sandboxed local preferences. Debug UI tests use disposable UUID-scoped preferences alongside their isolated Workspace store.
 

@@ -59,10 +59,10 @@ struct PaneContainerView: View {
                                 } label: {
                                     Label(tab.title, systemImage: "folder").lineLimit(1).frame(minWidth: 60, maxWidth: 150, alignment: .leading)
                                         .contentShape(Rectangle())
-                                }.buttonStyle(.borderless).help(tab.browser.savedState.url?.path ?? "New Tab")
+                                }.buttonStyle(.borderless).help(tab.browser.savedState.url?.path ?? String(localized: "New Tab"))
                                     .accessibilityIdentifier("paneTab-\(tab.id)")
                                 Button { Task { await container.closeTab(tab.id, in: pane) } } label: { Image(systemName: "xmark").font(.caption2) }
-                                    .buttonStyle(.borderless).accessibilityLabel("Close " + tab.title)
+                                    .buttonStyle(.borderless).accessibilityLabel(String(localized: "Close \(tab.title)"))
                             }.padding(.horizontal, 7).padding(.vertical, 5)
                                 .background(tab.id == pane.activeTabID ? Color.accentColor.opacity(0.15) : Color.clear, in: RoundedRectangle(cornerRadius: 4))
                         }
@@ -92,8 +92,8 @@ struct PaneContainerView: View {
                         .frame(width: 24, height: 24).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(active ? "Pane \(pane.number) receives commands" : "Make Pane \(pane.number) active")
-                .accessibilityLabel(active ? "Pane \(pane.number), Active" : "Pane \(pane.number)")
+                .help(active ? String(localized: "Pane \(pane.number) receives commands") : String(localized: "Make Pane \(pane.number) active"))
+                .accessibilityLabel(active ? String(localized: "Pane \(pane.number), Active") : String(localized: "Pane \(pane.number)"))
                 .accessibilityIdentifier("activatePane\(pane.number)")
             }
             Button { container.activate(pane); Task { await browser.goBack() } } label: { Image(systemName: "chevron.left").frame(width: 24, height: 24).contentShape(Rectangle()) }

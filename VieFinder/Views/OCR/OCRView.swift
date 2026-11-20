@@ -31,7 +31,7 @@ struct OCRView: View {
             if model.inputs.count > 100 { Text("Select at most 100 documents per queue command.").font(.caption).foregroundStyle(.secondary) }
             Table(model.jobs) {
                 TableColumn("Document") { job in Text(job.url.lastPathComponent).help(job.url.path) }.width(min: 160, ideal: 240)
-                TableColumn("Status") { job in Text(job.state.rawValue) }.width(90)
+                TableColumn("Status") { job in Text(job.state.localizedTitle) }.width(90)
                 TableColumn("Progress / Result") { job in Text(job.detail).help(job.detail) }.width(min: 220, ideal: 400)
                 TableColumn("Actions") { job in
                     HStack {

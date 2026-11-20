@@ -18,9 +18,9 @@ final class OperationApplicationDelegate: NSObject, NSApplicationDelegate {
         guard let library = windows?.library else { return .terminateNow }
         if library.hasPendingInteraction {
             let alert = NSAlert()
-            alert.messageText = library.operationSession.isBusy ? "A file operation is still running" : "A window is still working"
-            alert.informativeText = "Finish loading, the operation, or its pending dialog in every window before quitting. Completed items are retained."
-            alert.addButton(withTitle: "Continue")
+            alert.messageText = library.operationSession.isBusy ? String(localized: "A file operation is still running") : String(localized: "A window is still working")
+            alert.informativeText = String(localized: "Finish loading, the operation, or its pending dialog in every window before quitting. Completed items are retained.")
+            alert.addButton(withTitle: String(localized: "Continue"))
             alert.runModal()
             return .terminateCancel
         }
@@ -32,10 +32,10 @@ final class OperationApplicationDelegate: NSObject, NSApplicationDelegate {
             var shouldQuit = saved
             if !saved {
                 let alert = NSAlert()
-                alert.messageText = "Workspace changes could not be saved"
-                alert.informativeText = library.saveFailure ?? "Continue to retry saving, or quit and lose the latest Workspace changes. Documents are not deleted."
-                alert.addButton(withTitle: "Continue")
-                alert.addButton(withTitle: "Quit Without Saving")
+                alert.messageText = String(localized: "Workspace changes could not be saved")
+                alert.informativeText = library.saveFailure ?? String(localized: "Continue to retry saving, or quit and lose the latest Workspace changes. Documents are not deleted.")
+                alert.addButton(withTitle: String(localized: "Continue"))
+                alert.addButton(withTitle: String(localized: "Quit Without Saving"))
                 shouldQuit = alert.runModal() == .alertSecondButtonReturn
             }
             if !shouldQuit { library.isTerminating = false }

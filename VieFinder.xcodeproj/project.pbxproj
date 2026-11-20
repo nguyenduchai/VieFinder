@@ -761,6 +761,16 @@
 			isa = PBXBuildFile;
 			fileRef = D1C0FFEE00000000AA1C0001 /* VieFinder/AppIcon.icon */;
 		};
+		D1C0FFEE00000000AA1C0011 /* VieFinder/Localizable.xcstrings */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.json.xcstrings;
+			path = Localizable.xcstrings;
+			sourceTree = "<group>";
+		};
+		D1C0FFEE00000000AA1C0012 /* Localizable.xcstrings in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = D1C0FFEE00000000AA1C0011 /* VieFinder/Localizable.xcstrings */;
+		};
 		6C6DD02E00C54BB5F4960B92 /* VieFinder */ = {
 			isa = PBXGroup;
 			children = (
@@ -773,6 +783,7 @@
 				B56A84687D956223E9DF967C /* VieFinder/Utilities */,
 				0599D6B82E24071346E612C2 /* VieFinder/Tests */,
 				D1C0FFEE00000000AA1C0001 /* VieFinder/AppIcon.icon */,
+				D1C0FFEE00000000AA1C0011 /* VieFinder/Localizable.xcstrings */,
 			);
 			path = "VieFinder";
 			sourceTree = "<group>";
@@ -1195,6 +1206,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D1C0FFEE00000000AA1C0002 /* AppIcon.icon in Resources */,
+				D1C0FFEE00000000AA1C0012 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1463,6 +1475,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				CODE_SIGN_ENTITLEMENTS = VieFinder/App/VieFinder.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -1476,7 +1489,7 @@
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.local.casefinder;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Debug;
 		};
@@ -1484,6 +1497,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				CODE_SIGN_ENTITLEMENTS = VieFinder/App/VieFinder.entitlements;
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
 				CODE_SIGN_STYLE = Automatic;
@@ -1498,7 +1512,7 @@
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.local.casefinder;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Release;
 		};
@@ -1600,6 +1614,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				vi,
 				Base,
 			);
 			mainGroup = 44CB005EE2E65D9CC817B0A0 /* Root */;

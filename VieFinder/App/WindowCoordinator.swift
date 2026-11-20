@@ -181,7 +181,7 @@ private final class BrowserWindowController: NSWindowController, NSWindowDelegat
         withObservationTracking {
             let workspace = model.activeWorkspace
             let folder = model.panes.activePane.browser.currentURL?.lastPathComponent
-            window?.title = workspace.name == "Workspace" ? folder ?? AppIdentity.displayName : "\(workspace.name) — \(folder ?? AppIdentity.displayName)"
+            window?.title = workspace.hasDefaultName ? folder ?? AppIdentity.displayName : String(localized: "\(workspace.name) — \(folder ?? AppIdentity.displayName)")
             if let window, window.contentMinSize != model.minimumContentSize {
                 window.contentMinSize = model.minimumContentSize
                 // Growing content must not place controls under the Dock or off
@@ -203,7 +203,7 @@ private final class BrowserWindowController: NSWindowController, NSWindowDelegat
     @objc func toggleQuickLook(_ sender: Any?) {
         guard model.canPreview else { return }
         guard model.previewItems.allSatisfy(\.canReadContent) else {
-            model.panes.activePane.browser.failure = BrowserFailure(title: "Quick Look needs confirmed local availability", reason: "Wait for iCloud status to update, or use Download from iCloud, then preview again when every selected item is available locally.", url: nil)
+            model.panes.activePane.browser.failure = BrowserFailure(title: String(localized: "Quick Look needs confirmed local availability"), reason: String(localized: "Wait for iCloud status to update, or use Download from iCloud, then preview again when every selected item is available locally."), url: nil)
             return
         }
         guard let panel = QLPreviewPanel.shared() else { return }

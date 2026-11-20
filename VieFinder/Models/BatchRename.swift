@@ -33,7 +33,7 @@ struct BatchRenameRules: Equatable, Sendable {
             case .created: date = dates?.created ?? item.creationDate
             case .modified: date = dates?.modified ?? item.modificationDate
             }
-            guard let date else { throw BatchRenameFailure("The requested date is unavailable.") }
+            guard let date else { throw BatchRenameFailure(String(localized: "The requested date is unavailable.")) }
             let formatter = DateFormatter()
             formatter.locale = Locale(identifier: "en_US_POSIX")
             formatter.calendar = Calendar(identifier: .gregorian)
@@ -44,11 +44,11 @@ struct BatchRenameRules: Equatable, Sendable {
         if useCounter {
             guard let start = Int(counterStart), let step = Int(counterStep), let width = Int(counterWidth),
                   start >= 0, step > 0, (1...12).contains(width) else {
-                throw BatchRenameFailure("Counter start must be nonnegative, step positive, and width 1–12.")
+                throw BatchRenameFailure(String(localized: "Counter start must be nonnegative, step positive, and width 1–12."))
             }
             let (offset, multiplied) = index.multipliedReportingOverflow(by: step)
             let (value, added) = start.addingReportingOverflow(offset)
-            guard !multiplied, !added else { throw BatchRenameFailure("The counter exceeds its supported range.") }
+            guard !multiplied, !added else { throw BatchRenameFailure(String(localized: "The counter exceeds its supported range.")) }
             let number = String(value)
             parts.append(String(repeating: "0", count: max(0, width - number.count)) + number)
         }

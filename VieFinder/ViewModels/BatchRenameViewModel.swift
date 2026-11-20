@@ -17,12 +17,12 @@ final class BatchRenameViewModel {
     private(set) var isBusy = false
     private(set) var isApplying = false
     private(set) var failure: String?
-    private(set) var message = "Edit the rules, then Preview. No names change until you click Apply."
+    private(set) var message = String(localized: "Edit the rules, then Preview. No names change until you click Apply.")
     var rules = BatchRenameRules() {
         didSet {
             guard rules != oldValue else { return }
             revision = UUID(); preview = nil; failure = nil
-            if !isBusy { message = "Rules changed. Preview again before Apply." }
+            if !isBusy { message = String(localized: "Rules changed. Preview again before Apply.") }
         }
     }
     var root: URL? { items.first?.url.deletingLastPathComponent() }
@@ -53,8 +53,8 @@ final class BatchRenameViewModel {
                 try Task.checkCancellation()
                 guard revision == id else { return }
                 preview = value
-                message = value.canApply ? "Review every row. Apply will rename \(value.rows.filter(\.changes).count) item(s)." : "No applicable changes. Resolve the row issues or change the rules, then Preview again."
-            } catch { if revision == id { failure = error.localizedDescription; message = "Preview incomplete. No names were changed." } }
+                message = value.canApply ? String(localized: "Review every row. Apply will rename \(value.rows.filter(\.changes).count) item(s).") : String(localized: "No applicable changes. Resolve the row issues or change the rules, then Preview again.")
+            } catch { if revision == id { failure = error.localizedDescription; message = String(localized: "Preview incomplete. No names were changed.") } }
         }
     }
 
@@ -69,16 +69,16 @@ final class BatchRenameViewModel {
     func cancel() {
         guard isBusy else { return }
         task?.cancel()
-        message = isApplying ? "Cancelling. Waiting for recovery and pane refresh…" : "Cancelling preview…"
+        message = isApplying ? String(localized: "Cancelling. Waiting for recovery and pane refresh…") : String(localized: "Cancelling preview…")
     }
     func storageDidUnmount(_ volume: URL) {
         guard let root, storageContains(volume, root) || storageContains(root, volume) else { return }
-        cancel(); preview = nil; failure = "The source volume disconnected. Review the actual names after reconnecting."
+        cancel(); preview = nil; failure = String(localized: "The source volume disconnected. Review the actual names after reconnecting.")
     }
 
     private func run(undo: Bool, preview: BatchRenamePreview?) {
         isBusy = true; isApplying = true; failure = nil
-        message = undo ? "Undoing batch…" : "Applying reviewed names…"
+        message = undo ? String(localized: "Undoing batch…") : String(localized: "Applying reviewed names…")
         let savedJournal = journal
         task = Task { [self] in
             let scoped = root?.startAccessingSecurityScopedResource() == true
@@ -94,7 +94,7 @@ final class BatchRenameViewModel {
             else { return }
             journal = outcome.journal; failure = outcome.failure; self.preview = nil
             if let error = outcome.failure { message = error }
-            else { message = undo ? "Batch undone. Original names restored." : "Batch applied. Undo is available until this sheet closes." }
+            else { message = undo ? String(localized: "Batch undone. Original names restored.") : String(localized: "Batch applied. Undo is available until this sheet closes.") }
             // Refresh uses a fresh task: cancelling Apply cannot cancel publication of actual disk state.
             let refresh = didFinish, operations = outcome.operations
             await Task { @MainActor in await refresh(operations) }.value

@@ -29,10 +29,10 @@ struct FileItem: Identifiable, Hashable, Sendable {
     }
 
     var kind: String {
-        if metadataUnavailable { return "Metadata unavailable" }
-        if isSymbolicLink { return "Symbolic Link" }
-        if isBrowsableDirectory { return "Folder" }
-        return contentType.flatMap { UTType($0)?.localizedDescription } ?? "File"
+        if metadataUnavailable { return String(localized: "Metadata unavailable") }
+        if isSymbolicLink { return String(localized: "Symbolic Link") }
+        if isBrowsableDirectory { return String(localized: "Folder") }
+        return contentType.flatMap { UTType($0)?.localizedDescription } ?? String(localized: "File")
     }
 
     var formattedSize: String {

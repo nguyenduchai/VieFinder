@@ -63,7 +63,7 @@ final class WorkspaceLibrary {
             try await evidenceGuard.authorize(operation, destination: destination)
         })
         self.operations = EvidenceFileOperationsService(service: base, guardService: evidenceGuard); self.opener = opener; self.clipboard = clipboard
-        let initial = settings.makeWorkspace(name: "Workspace")
+        let initial = settings.makeWorkspace(name: String(localized: "Workspace"))
         let window = SavedWindow(workspaceID: initial.id)
         workspaces = [initial]; windows = [window]; lastWorkspaceID = initial.id; activeWindowID = window.id
         storage.didUnmount = { [weak self] root in
@@ -136,9 +136,9 @@ final class WorkspaceLibrary {
     }
 
     func createWorkspace() -> Workspace {
-        var name = "Untitled Workspace", suffix = 2
+        var name = String(localized: "Untitled Workspace"), suffix = 2
         while workspaces.contains(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) {
-            name = "Untitled Workspace \(suffix)"; suffix += 1
+            name = String(localized: "Untitled Workspace \(suffix)"); suffix += 1
         }
         return addWorkspace(name: name)
     }
@@ -156,7 +156,7 @@ final class WorkspaceLibrary {
 
     func removeWorkspace(_ id: UUID) {
         workspaces.removeAll { $0.id == id }; containers[id] = nil
-        if workspaces.isEmpty { workspaces = [settings.makeWorkspace(name: "Workspace")] }
+        if workspaces.isEmpty { workspaces = [settings.makeWorkspace(name: String(localized: "Workspace"))] }
         if lastWorkspaceID == id { lastWorkspaceID = workspaces[0].id }
     }
 
@@ -281,14 +281,14 @@ final class WorkspaceLibrary {
 
     func saveSearch(_ value: SavedFileSearch, for id: UUID) async throws {
         guard isReady, !isTerminating, value.isValid,
-              let index = workspaces.firstIndex(where: { $0.id == id }) else { throw FileSearchFailure("The Workspace or saved query is unavailable.") }
+              let index = workspaces.firstIndex(where: { $0.id == id }) else { throw FileSearchFailure(String(localized: "The Workspace or saved query is unavailable.")) }
         guard !workspaces[index].smartFolders.contains(where: { $0.id != value.id && $0.name.caseInsensitiveCompare(value.name) == .orderedSame }) else {
-            throw FileSearchFailure("A Smart Folder with this name already exists in this Workspace.")
+            throw FileSearchFailure(String(localized: "A Smart Folder with this name already exists in this Workspace."))
         }
         if let saved = workspaces[index].smartFolders.firstIndex(where: { $0.id == value.id }) { workspaces[index].smartFolders[saved] = value }
         else { workspaces[index].smartFolders.append(value) }
         workspaces[index].modifiedAt = Date(); changed()
-        guard await flush() else { throw FileSearchFailure("The query is kept in memory but could not be saved. Retry Save before quitting. " + (saveFailure ?? "")) }
+        guard await flush() else { throw FileSearchFailure(String(localized: "The query is kept in memory but could not be saved. Retry Save before quitting. ") + (saveFailure ?? "")) }
     }
     func deleteSearch(_ searchID: UUID, from id: UUID) async {
         guard isReady, !isTerminating, !hasPendingInteraction,

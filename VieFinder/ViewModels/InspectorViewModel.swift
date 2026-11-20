@@ -30,7 +30,7 @@ final class InspectorViewModel {
         } catch is CancellationError { }
         catch {
             guard request == revision, !Task.isCancelled else { return }
-            metadata?.notice = "Unable to read metadata: \(error.localizedDescription)"
+            metadata?.notice = String(localized: "Unable to read metadata: \(error.localizedDescription)")
         }
     }
 }

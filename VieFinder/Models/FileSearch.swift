@@ -30,25 +30,25 @@ struct FileSearchQuery: Codable, Equatable, Sendable {
         guard value.filename.count <= 512, value.fileExtension.count <= 128,
               (value.filename + value.fileExtension).rangeOfCharacter(from: .controlCharacters) == nil,
               !value.fileExtension.contains("/"), !value.fileExtension.contains(":"), !value.fileExtension.contains(".") else {
-            throw FileSearchFailure("Use a literal filename and a single extension such as pdf, without control characters.")
+            throw FileSearchFailure(String(localized: "Use a literal filename and a single extension such as pdf, without control characters."))
         }
         guard minimumBytes.map({ $0 >= 0 }) ?? true, maximumBytes.map({ $0 >= 0 }) ?? true,
               minimumBytes == nil || maximumBytes == nil || (minimumBytes ?? 0) <= (maximumBytes ?? 0) else {
-            throw FileSearchFailure("Size bounds must be nonnegative bytes, with minimum no greater than maximum.")
+            throw FileSearchFailure(String(localized: "Size bounds must be nonnegative bytes, with minimum no greater than maximum."))
         }
         for date in [modifiedFromDay, modifiedThroughDay].compactMap({ $0 }) {
-            guard date.timeIntervalSinceReferenceDate.isFinite, date >= .distantPast, date <= .distantFuture else { throw FileSearchFailure("The date filter is outside the supported calendar range.") }
+            guard date.timeIntervalSinceReferenceDate.isFinite, date >= .distantPast, date <= .distantFuture else { throw FileSearchFailure(String(localized: "The date filter is outside the supported calendar range.")) }
         }
         value.modifiedFromDay = modifiedFromDay.map(Self.calendar.startOfDay)
         value.modifiedThroughDay = modifiedThroughDay.map(Self.calendar.startOfDay)
         if let from = value.modifiedFromDay, let through = value.modifiedThroughDay, from > through {
-            throw FileSearchFailure("The first modified date must not be after the last date.")
+            throw FileSearchFailure(String(localized: "The first modified date must not be after the last date."))
         }
         guard kind != .folders || (value.fileExtension.isEmpty && minimumBytes == nil && maximumBytes == nil) else {
-            throw FileSearchFailure("Folder sizes are not calculated. Clear size/extension filters to search folders.")
+            throw FileSearchFailure(String(localized: "Folder sizes are not calculated. Clear size/extension filters to search folders."))
         }
         guard !value.filename.isEmpty || !value.fileExtension.isEmpty || kind != .all || minimumBytes != nil || maximumBytes != nil || modifiedFromDay != nil || modifiedThroughDay != nil else {
-            throw FileSearchFailure("Enter a filename or at least one filter, then press Search.")
+            throw FileSearchFailure(String(localized: "Enter a filename or at least one filter, then press Search."))
         }
         return value
     }
@@ -62,7 +62,7 @@ struct FileSearchDefinition: Codable, Equatable, Sendable {
     func validate() throws {
         _ = try query.normalized()
         guard scope == .folder ? folderURL.map({ $0.isFileURL && $0.path.hasPrefix("/") }) == true : folderURL == nil else {
-            throw FileSearchFailure("The saved search scope is invalid.")
+            throw FileSearchFailure(String(localized: "The saved search scope is invalid."))
         }
     }
 }

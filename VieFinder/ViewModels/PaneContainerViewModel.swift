@@ -86,7 +86,7 @@ final class PaneContainerViewModel {
     }
 
     private func configure(_ tab: FilePaneTabViewModel, in pane: FilePaneViewModel, workspaceName: String?) {
-            tab.operations.transferOrigin = (workspaceName.map { $0 + " · " } ?? "") + "Pane \(pane.number)"
+            tab.operations.transferOrigin = (workspaceName.map { $0 + " · " } ?? "") + String(localized: "Pane \(pane.number)")
             tab.operations.transferContextAvailable = { [weak self, weak pane, weak tab] in
                 guard let self, let pane else { return false }
                 return visiblePanes.contains { $0.id == pane.id } && pane.activeTabID == tab?.id

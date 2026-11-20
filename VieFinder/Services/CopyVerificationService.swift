@@ -59,12 +59,12 @@ actor CopyVerificationService: FileOperationsProviding {
             guard try entry(source).0 == original.0, try entry(destination).0 == copied.0 else { throw HashFailure.changedDuringRead }
             guard sourceHash.byteCount == destinationHash.byteCount,
                   sourceHash.hex.lowercased() == destinationHash.hex.lowercased() else {
-                throw BrowserFailure(title: "Copy hash mismatch", reason: "Source and destination data-fork hashes differ.", url: destination)
+                throw BrowserFailure(title: String(localized: "Copy hash mismatch"), reason: String(localized: "Source and destination data-fork hashes differ."), url: destination)
             }
             return result
         } catch {
-            let failure = BrowserFailure(title: "Copy committed; verification incomplete",
-                reason: "The destination is retained and is not verified. Inspect it before Retry. " + (error is CancellationError ? "Verification was cancelled." : error.localizedDescription),
+            let failure = BrowserFailure(title: String(localized: "Copy committed; verification incomplete"),
+                reason: String(localized: "The destination is retained and is not verified. Inspect it before Retry. ") + (error is CancellationError ? String(localized: "Verification was cancelled.") : error.localizedDescription),
                 url: destination)
             throw CopyVerificationFailure(committed: result, detail: failure.localizedDescription)
         }

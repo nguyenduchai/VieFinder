@@ -54,7 +54,7 @@ struct AppCommands: Commands {
             Menu("Evidence Sources") {
                 if workspaces.library.evidence.sources.isEmpty { Text("No protected sources") }
                 ForEach(workspaces.library.evidence.sources) { source in
-                    Button("Remove Protection: " + source.url.path) { workspaces.evidenceRemoval = source }
+                    Button(String(localized: "Remove Protection: \(source.url.path)")) { workspaces.evidenceRemoval = source }
                 }
             }.disabled(locked || !workspaces.canManage)
         }

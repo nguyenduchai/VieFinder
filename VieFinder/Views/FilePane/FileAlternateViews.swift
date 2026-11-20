@@ -70,7 +70,7 @@ struct FileColumnsView: View {
                 let values = try await FileSystemService().contents(of: parent)
                 try Task.checkCancellation(); siblings = values.filter(\.isBrowsableDirectory)
             } catch is CancellationError { }
-            catch { notice = "Parent unavailable. Use the current folder or explicitly choose another location." }
+            catch { notice = String(localized: "Parent unavailable. Use the current folder or explicitly choose another location.") }
         }.accessibilityElement(children: .contain).accessibilityIdentifier("fileColumns")
     }
 }

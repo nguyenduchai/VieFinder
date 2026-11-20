@@ -15,7 +15,7 @@ final class FolderCompareViewModel {
     private(set) var comparison: FolderComparison?
     private(set) var isBusy = false
     private(set) var isChoosing = false
-    private(set) var message = "Choose two folders, then compare metadata. No contents are read until you request SHA-256."
+    private(set) var message = String(localized: "Choose two folders, then compare metadata. No contents are read until you request SHA-256.")
     private(set) var failure: String?
     private(set) var progress: FolderCompareProgress?
     var selection: Set<Data> = []
@@ -42,11 +42,11 @@ final class FolderCompareViewModel {
         request = UUID()
         if left { leftRoot = url } else { rightRoot = url }
         comparison = nil; selection = []; failure = nil; progress = nil
-        message = "Ready to compare metadata."
+        message = String(localized: "Ready to compare metadata.")
     }
     func compare() {
         guard canCompare, let leftRoot, let rightRoot else { return }
-        let id = begin("Reading folder metadata…")
+        let id = begin(String(localized: "Reading folder metadata…"))
         let service = service
         task = Task { [self] in
             let scopes = [leftRoot, rightRoot].filter { $0.startAccessingSecurityScopedResource() }
@@ -56,7 +56,7 @@ final class FolderCompareViewModel {
                 let result = try await service.compare(leftRoot, rightRoot) { [weak self] value in await self?.update(value, id: id) }
                 try Task.checkCancellation()
                 guard request == id else { return }
-                comparison = result; selection = []; message = "\(result.rows.count) entries compared by metadata. Same does not establish equal content."
+                comparison = result; selection = []; message = String(localized: "\(result.rows.count) entries compared by metadata. Same does not establish equal content.")
             } catch { publish(error, id: id) }
         }
     }
@@ -64,7 +64,7 @@ final class FolderCompareViewModel {
         guard !isBusy, !isChoosing, let snapshot = comparison else { return }
         let candidates = differences ? differenceHashRows : selectedHashRows
         guard !candidates.isEmpty else { return }
-        let id = begin("Calculating requested SHA-256 pairs…")
+        let id = begin(String(localized: "Calculating requested SHA-256 pairs…"))
         let service = service
         task = Task { [self] in
             let scopes = [snapshot.leftRoot, snapshot.rightRoot].filter { $0.startAccessingSecurityScopedResource() }
@@ -88,17 +88,17 @@ final class FolderCompareViewModel {
                     }
                 }
             }
-            if request == id { message = "\(completed) SHA-256 pairs completed. Review unavailable rows. Results describe the recorded time." }
+            if request == id { message = String(localized: "\(completed) SHA-256 pairs completed. Review unavailable rows. Results describe the recorded time.") }
         }
     }
     func cancel() {
         request = UUID(); task?.cancel(); task = nil; isBusy = false; progress = nil
-        message = "Cancelled. Completed results remain historical; unfinished pairs are not hash-verified."
+        message = String(localized: "Cancelled. Completed results remain historical; unfinished pairs are not hash-verified.")
     }
     func storageDidUnmount(_ root: URL) {
         if [leftRoot, rightRoot].compactMap({ $0 }).contains(where: { storageContains(root, $0) }) {
             cancel(); comparison = nil; selection = []
-            failure = "A comparison volume disconnected. Reconnect and run Compare Metadata explicitly."
+            failure = String(localized: "A comparison volume disconnected. Reconnect and run Compare Metadata explicitly.")
         }
     }
     private func begin(_ message: String) -> UUID {
@@ -108,7 +108,7 @@ final class FolderCompareViewModel {
     private func finish(_ id: UUID) { if request == id { isBusy = false; progress = nil; task = nil } }
     private func update(_ value: FolderCompareProgress, id: UUID) { if request == id { progress = value } }
     private func publish(_ error: any Error, id: UUID) {
-        if request == id { failure = error.localizedDescription; comparison = nil; message = "Comparison incomplete. No partial snapshot is reported as a match." }
+        if request == id { failure = error.localizedDescription; comparison = nil; message = String(localized: "Comparison incomplete. No partial snapshot is reported as a match.") }
     }
     private func checkAvailability() throws {
         if let url = [leftRoot, rightRoot].compactMap({ $0 }).compactMap(unavailable).first {

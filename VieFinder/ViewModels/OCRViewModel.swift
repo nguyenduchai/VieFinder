@@ -22,12 +22,12 @@ final class OCRViewModel {
     private(set) var isSearching = false
     private(set) var isClearing = false
     private(set) var failure: String?
-    private(set) var message = "Queue selected PDF/image documents, then press Start OCR. Nothing runs automatically."
+    private(set) var message = String(localized: "Queue selected PDF/image documents, then press Start OCR. Nothing runs automatically.")
     private(set) var result: OCRSearchResult?
     private(set) var pageText: String?
     var language = ""
     var selection: String? { didSet { if selection != oldValue { pageText = nil } } }
-    var query = "" { didSet { if query != oldValue { invalidateSearch(); message = "Query changed. Press Search Index for current matches." } } }
+    var query = "" { didSet { if query != oldValue { invalidateSearch(); message = String(localized: "Query changed. Press Search Index for current matches.") } } }
     var confirmClear = false
     var isBusy: Bool { worker != nil || isLoading || isSearching || isClearing }
     var hasQueued: Bool { jobs.contains { $0.state == .queued } }
@@ -51,7 +51,7 @@ final class OCRViewModel {
         for url in inputs where !jobs.contains(where: { $0.url == url && !$0.state.isTerminal }) {
             jobs.append(OCRJob(url: url, language: language))
         }
-        message = "Documents queued. Press Start OCR; the queue is session-only."
+        message = String(localized: "Documents queued. Press Start OCR; the queue is session-only.")
     }
     func start() {
         guard !isBusy, hasQueued else { return }
@@ -59,8 +59,8 @@ final class OCRViewModel {
     }
     func cancel(_ id: UUID) {
         guard let position = jobs.firstIndex(where: { $0.id == id }) else { return }
-        if jobs[position].state == .queued { jobs[position].state = .cancelled; jobs[position].detail = "Cancelled before OCR." }
-        else if id == currentID { jobs[position].state = .cancelling; jobs[position].detail = "Waiting for the current framework call and index write to settle…"; worker?.cancel() }
+        if jobs[position].state == .queued { jobs[position].state = .cancelled; jobs[position].detail = String(localized: "Cancelled before OCR.") }
+        else if id == currentID { jobs[position].state = .cancelling; jobs[position].detail = String(localized: "Waiting for the current framework call and index write to settle…"); worker?.cancel() }
     }
     func cancelAll() {
         runningQueue = false
@@ -70,7 +70,7 @@ final class OCRViewModel {
     func retry(_ id: UUID) {
         guard !isBusy, let position = jobs.firstIndex(where: { $0.id == id }),
               jobs[position].state == .failed || jobs[position].state == .cancelled else { return }
-        jobs[position].state = .queued; jobs[position].progress = nil; jobs[position].detail = "Retry queued. Press Start OCR for fresh source checks."
+        jobs[position].state = .queued; jobs[position].progress = nil; jobs[position].detail = String(localized: "Retry queued. Press Start OCR for fresh source checks.")
     }
     func clearFinished() { jobs.removeAll { $0.state.isTerminal } }
     func search() {
@@ -82,7 +82,7 @@ final class OCRViewModel {
                 let value = try await index.search(text, in: workspaceID)
                 try Task.checkCancellation(); guard searchRevision == id else { return }
                 result = value
-                message = "\(value.hits.count) of \(value.totalMatches) matching page(s) shown; \(value.searchedDocuments) document(s) checked. \(value.skippedDocuments) changed/unavailable document(s) excluded; reindex them explicitly."
+                message = String(localized: "\(value.hits.count) of \(value.totalMatches) matching page(s) shown; \(value.searchedDocuments) document(s) checked. \(value.skippedDocuments) changed/unavailable document(s) excluded; reindex them explicitly.")
             } catch { if searchRevision == id { failure = error.localizedDescription } }
         }
     }
@@ -120,7 +120,7 @@ final class OCRViewModel {
         confirmClear = false; isClearing = true; failure = nil; invalidateSearch()
         action = Task { [self] in
             defer { isClearing = false; action = nil }
-            do { try await index.clear(workspaceID); documents = []; message = "Local OCR index cleared. Source documents were kept." }
+            do { try await index.clear(workspaceID); documents = []; message = String(localized: "Local OCR index cleared. Source documents were kept.") }
             catch { failure = error.localizedDescription }
         }
     }
@@ -128,7 +128,7 @@ final class OCRViewModel {
         guard inputs.contains(where: { storageContains(volume, $0) }) || jobs.contains(where: { storageContains(volume, $0.url) }) ||
               documents.contains(where: { storageContains(volume, $0.source.url) }) else { return }
         for job in jobs where !job.state.isTerminal && storageContains(volume, job.url) { cancel(job.id) }
-        action?.cancel(); invalidateSearch(); failure = "A volume disconnected. Affected OCR tasks/results were cancelled; reconnect and retry explicitly."
+        action?.cancel(); invalidateSearch(); failure = String(localized: "A volume disconnected. Affected OCR tasks/results were cancelled; reconnect and retry explicitly.")
     }
     private func invalidateSearch() {
         searchRevision = UUID(); result = nil; selection = nil; pageText = nil
@@ -141,7 +141,7 @@ final class OCRViewModel {
                 let indexed = jobs.filter { $0.state == .completed }.count
                 let failed = jobs.filter { $0.state == .failed }.count
                 let cancelled = jobs.filter { $0.state == .cancelled }.count
-                message = "Queue settled: \(indexed) indexed, \(failed) failed, \(cancelled) cancelled. Search Index explicitly for current matches."
+                message = String(localized: "Queue settled: \(indexed) indexed, \(failed) failed, \(cancelled) cancelled. Search Index explicitly for current matches.")
             }
             return
         }
@@ -158,20 +158,20 @@ final class OCRViewModel {
                     await self?.update(job.id, value)
                 }
                 try Task.checkCancellation()
-                guard document.workspaceID == workspaceID, Data(document.source.url.path.utf8) == Data(job.url.standardizedFileURL.path.utf8) else { throw OCRFailure("The OCR provider returned a different source or Workspace.") }
+                guard document.workspaceID == workspaceID, Data(document.source.url.path.utf8) == Data(job.url.standardizedFileURL.path.utf8) else { throw OCRFailure(String(localized: "The OCR provider returned a different source or Workspace.")) }
                 try await index.save(document, in: workspaceID)
                 // A committed private index stays Indexed if cancellation arrived
                 // too late to interrupt its atomic write.
-                finish(job.id, state: .completed, detail: "\(document.pages.count) page(s) indexed at " + document.recognizedAt.formatted())
+                finish(job.id, state: .completed, detail: String(localized: "\(document.pages.count) page(s) indexed at ") + document.recognizedAt.formatted())
                 do { documents = try await index.documents(in: workspaceID) }
                 catch is CancellationError {} // The complete record already committed.
-                catch { failure = "The document was indexed, but the index list could not refresh: " + error.localizedDescription }
-            } catch is CancellationError { finish(job.id, state: .cancelled, detail: "Cancelled. No partial document index was published.") }
+                catch { failure = String(localized: "The document was indexed, but the index list could not refresh: ") + error.localizedDescription }
+            } catch is CancellationError { finish(job.id, state: .cancelled, detail: String(localized: "Cancelled. No partial document index was published.")) }
             catch { finish(job.id, state: .failed, detail: error.localizedDescription) }
         }
     }
     private func update(_ id: UUID, _ progress: OCRProgress) {
-        if let position = jobs.firstIndex(where: { $0.id == id }), jobs[position].state == .running { jobs[position].progress = progress; jobs[position].detail = "Page \(progress.page)/\(progress.totalPages), \(progress.completedPages) complete" }
+        if let position = jobs.firstIndex(where: { $0.id == id }), jobs[position].state == .running { jobs[position].progress = progress; jobs[position].detail = String(localized: "Page \(progress.page)/\(progress.totalPages), \(progress.completedPages) complete") }
     }
     private func finish(_ id: UUID, state: OCRJobState, detail: String) {
         if let position = jobs.firstIndex(where: { $0.id == id }) { jobs[position].state = state; jobs[position].detail = detail }

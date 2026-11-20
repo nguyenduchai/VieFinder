@@ -1,6 +1,18 @@
 import Foundation
 
-enum TransferStatus: String, Sendable { case queued, running, paused, completed, failed, cancelled }
+enum TransferStatus: String, Sendable {
+    case queued, running, paused, completed, failed, cancelled
+    var title: String {
+        switch self {
+        case .queued: String(localized: "Queued")
+        case .running: String(localized: "Running")
+        case .paused: String(localized: "Paused")
+        case .completed: String(localized: "Completed")
+        case .failed: String(localized: "Failed")
+        case .cancelled: String(localized: "Cancelled")
+        }
+    }
+}
 enum TransferOperation: String, Sendable { case copy = "Copy", move = "Move", duplicate = "Duplicate" }
 enum TransferStage: String, Sendable { case preparing = "Preparing", copying = "Copying", committing = "Committing", verifying = "Verifying copy hash" }
 
@@ -18,7 +30,7 @@ struct TransferTask: Identifiable, Sendable {
     let operation: TransferOperation
     let sources: [URL]
     let destination: URL
-    var origin = "Originating pane"
+    var origin = String(localized: "Originating pane")
     var totalBytes: Int64?
     var completedBytes: Int64 = 0
     var status: TransferStatus = .queued
@@ -26,7 +38,7 @@ struct TransferTask: Identifiable, Sendable {
     var completedAt: Date?
     var bytesPerSecond: Double = 0
     var stage: TransferStage = .preparing
-    var detail = "Waiting for an available slot"
+    var detail = String(localized: "Waiting for an available slot")
     var actualDestination: URL?
     var retryOf: UUID?
 

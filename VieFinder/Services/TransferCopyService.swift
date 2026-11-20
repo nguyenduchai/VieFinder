@@ -71,7 +71,7 @@ final class TransferCopyService {
             guard lstat(item.path, &entry) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
             let kind = entry.st_mode & S_IFMT
             guard kind == S_IFREG || kind == S_IFDIR || kind == S_IFLNK else {
-                throw BrowserFailure(title: "Unsupported transfer item", reason: "Only regular files, folders and symbolic links can be copied.", url: item)
+                throw BrowserFailure(title: String(localized: "Unsupported transfer item"), reason: String(localized: "Only regular files, folders and symbolic links can be copied."), url: item)
             }
             return (kind == S_IFREG ? max(0, entry.st_size) : 0, kind == S_IFDIR)
         }

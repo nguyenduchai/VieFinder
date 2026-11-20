@@ -104,7 +104,7 @@ struct FileBrowserView: View {
             if browser.currentURL != nil || operations.isBusy || !operations.status.isEmpty || !operations.dropPreview.isEmpty {
                 HStack {
                     if browser.currentURL != nil {
-                        Text(browser.isFiltering ? "\(browser.visibleItems.count) of \(browser.items.count) items" : "\(browser.items.count) items")
+                        Text(browser.isFiltering ? String(localized: "\(browser.visibleItems.count) of \(browser.items.count) items") : String(localized: "\(browser.items.count) items"))
                     }
                     Spacer()
                     if operations.isBusy { ProgressView().controlSize(.small) }

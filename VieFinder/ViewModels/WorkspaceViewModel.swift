@@ -192,15 +192,15 @@ final class WorkspaceViewModel {
             currentFolder: origin.browser.savedState.url, saved: relocated,
             unavailable: { [weak self] in self?.library.storage.unavailableVolume(containing: $0) },
             save: { [weak self] value in
-                guard let self, !isClosed, activeWorkspaceID == workspaceID, fileSearch != nil, !library.operationSession.isBusy else { throw FileSearchFailure("The originating Workspace is no longer available.") }
+                guard let self, !isClosed, activeWorkspaceID == workspaceID, fileSearch != nil, !library.operationSession.isBusy else { throw FileSearchFailure(String(localized: "The originating Workspace is no longer available.")) }
                 try await library.saveSearch(value, for: workspaceID)
             },
             reveal: { [weak self] hit in
-                guard let self, !isClosed, activeWorkspaceID == workspaceID, fileSearch != nil else { throw FileSearchFailure("The originating pane is no longer available.") }
+                guard let self, !isClosed, activeWorkspaceID == workspaceID, fileSearch != nil else { throw FileSearchFailure(String(localized: "The originating pane is no longer available.")) }
                 let parent = hit.url.deletingLastPathComponent().standardizedFileURL
                 await origin.browser.navigate(to: parent)
                 try Task.checkCancellation()
-                guard origin.browser.currentURL == parent, origin.browser.failure == nil else { throw FileSearchFailure("Unable to open the result's enclosing folder. Check its access and availability.") }
+                guard origin.browser.currentURL == parent, origin.browser.failure == nil else { throw FileSearchFailure(String(localized: "Unable to open the result's enclosing folder. Check its access and availability.")) }
                 origin.browser.selection = origin.browser.items.contains(where: { $0.id == hit.url }) ? [hit.url] : []
                 fileSearch = nil; indexedSearch = nil; embeddedSearch = false; panes.activate(origin, focus: true)
             })
@@ -226,12 +226,12 @@ final class WorkspaceViewModel {
             unavailable: { [weak self] in self?.library.storage.unavailableVolume(containing: $0) },
             reveal: { [weak self] source in
                 guard let self, !isClosed, activeWorkspaceID == workspaceID, origin.activeTabID == tabID, embeddedSearch else {
-                    throw OCRFailure("The originating search pane is no longer available.")
+                    throw OCRFailure(String(localized: "The originating search pane is no longer available."))
                 }
                 await origin.browser.navigate(to: source.url.deletingLastPathComponent())
                 try Task.checkCancellation()
                 guard origin.browser.failure == nil, origin.browser.currentURL?.standardizedFileURL == source.url.deletingLastPathComponent().standardizedFileURL else {
-                    throw OCRFailure("Unable to reveal this indexed source. Check access and availability.")
+                    throw OCRFailure(String(localized: "Unable to reveal this indexed source. Check access and availability."))
                 }
                 origin.browser.selection = origin.browser.items.contains { $0.id == source.url } ? [source.url] : []
                 indexedSearch = nil; fileSearch?.cancel(); fileSearch = nil; embeddedSearch = false
@@ -365,12 +365,12 @@ final class WorkspaceViewModel {
             guard let url = url?.standardizedFileURL, seen.insert(url).inserted else { return }
             result.append((url, note))
         }
-        for pane in panes.visiblePanes { add(pane.browser.currentURL, "Pane \(pane.number)") }
+        for pane in panes.visiblePanes { add(pane.browser.currentURL, String(localized: "Pane \(pane.number)")) }
         for pane in panes.visiblePanes {
             for tab in pane.tabs {
-                add(tab.browser.currentURL, "Pane \(pane.number) tab")
-                tab.browser.backHistory.reversed().forEach { add($0, "Recent") }
-                tab.browser.forwardHistory.reversed().forEach { add($0, "Recent") }
+                add(tab.browser.currentURL, String(localized: "Pane \(pane.number) tab"))
+                tab.browser.backHistory.reversed().forEach { add($0, String(localized: "Recent")) }
+                tab.browser.forwardHistory.reversed().forEach { add($0, String(localized: "Recent")) }
             }
         }
         return result
@@ -378,8 +378,8 @@ final class WorkspaceViewModel {
 
     private func quickOpenLocations() -> [QuickOpenLocation] {
         var result: [QuickOpenLocation] = workspaces.map { workspace in
-            QuickOpenLocation(target: .workspace(workspace.id), group: .workspaces, title: workspace.name,
-                              detail: workspace.id == activeWorkspaceID ? "Current Workspace" : workspace.storagePolicy.title,
+            QuickOpenLocation(target: .workspace(workspace.id), group: .workspaces, title: workspace.displayName,
+                              detail: workspace.id == activeWorkspaceID ? String(localized: "Current Workspace") : workspace.storagePolicy.title,
                               symbol: "square.grid.2x2")
         }
         let open = Set(panes.visiblePanes.flatMap { $0.tabs.compactMap { $0.browser.currentURL?.standardizedFileURL } })
@@ -390,7 +390,7 @@ final class WorkspaceViewModel {
         for pane in panes.visiblePanes {
             for (index, tab) in pane.tabs.enumerated() where tab.browser.currentURL != nil {
                 result.append(QuickOpenLocation(target: .tab(pane: pane.id, tab: tab.id), group: .tabs, title: tab.title,
-                                                detail: pane.tabs.count > 1 ? "Pane \(pane.number) · tab \(index + 1)" : "Pane \(pane.number)",
+                                                detail: pane.tabs.count > 1 ? String(localized: "Pane \(pane.number) · tab \(index + 1)") : String(localized: "Pane \(pane.number)"),
                                                 symbol: "rectangle.stack"))
             }
         }
@@ -429,12 +429,12 @@ final class WorkspaceViewModel {
         for location in FavoriteLocation.allCases {
             guard let url = panes.activePane.browser.favoriteURL(location)?.standardizedFileURL, !known.contains(url) else { continue }
             suggestions.append(FolderSuggestion(source: .favorite(location), title: location.title, path: abbreviated(url),
-                                                note: "Favorite", symbol: location.symbol))
+                                                note: String(localized: "Favorite"), symbol: location.symbol))
         }
         for volume in library.storage.volumes where !known.contains(volume.url.standardizedFileURL) {
             let protected = library.evidence.source(containing: volume.url) != nil
             suggestions.append(FolderSuggestion(source: .storage(volume.url), title: volume.name, path: volume.url.path,
-                                                note: protected ? "Volume · read only" : "Volume", symbol: "externaldrive"))
+                                                note: protected ? String(localized: "Volume · read only") : String(localized: "Volume"), symbol: "externaldrive"))
         }
         folderSuggestions = suggestions
         pendingGoTo = nil
@@ -497,11 +497,11 @@ final class WorkspaceViewModel {
         ocr = OCRViewModel(workspaceID: workspaceID, inputs: inputs, index: library.ocrIndex,
             unavailable: { [weak self] in self?.library.storage.unavailableVolume(containing: $0) },
             reveal: { [weak self] source in
-                guard let self, !isClosed, activeWorkspaceID == workspaceID, ocr != nil else { throw OCRFailure("The originating Workspace is no longer available.") }
+                guard let self, !isClosed, activeWorkspaceID == workspaceID, ocr != nil else { throw OCRFailure(String(localized: "The originating Workspace is no longer available.")) }
                 let parent = source.url.deletingLastPathComponent().standardizedFileURL
                 await origin.browser.navigate(to: parent)
                 try Task.checkCancellation()
-                guard origin.browser.currentURL == parent, origin.browser.failure == nil else { throw OCRFailure("Unable to show this source. Check its access and availability.") }
+                guard origin.browser.currentURL == parent, origin.browser.failure == nil else { throw OCRFailure(String(localized: "Unable to show this source. Check its access and availability.")) }
                 origin.browser.selection = origin.browser.items.contains { $0.id == source.url } ? [source.url] : []
                 ocr = nil; panes.activate(origin, focus: true)
             })
@@ -537,18 +537,18 @@ final class WorkspaceViewModel {
 
     func promptForName(rename: Bool) {
         guard canManage else { return }
-        var name = "Untitled Workspace", suffix = 2
+        var name = String(localized: "Untitled Workspace"), suffix = 2
         while workspaces.contains(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) {
-            name = "Untitled Workspace \(suffix)"; suffix += 1
+            name = String(localized: "Untitled Workspace \(suffix)"); suffix += 1
         }
         namePrompt = WorkspaceNamePrompt(workspaceID: rename ? activeWorkspaceID : nil, name: rename ? activeWorkspace.name : name)
     }
 
     func nameError(_ name: String, excluding id: UUID?) -> String? {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard WorkspaceArchive.validName(name) else { return "Enter a name of 1–128 characters without control characters." }
+        guard WorkspaceArchive.validName(name) else { return String(localized: "Enter a name of 1–128 characters without control characters.") }
         guard !workspaces.contains(where: { $0.id != id && $0.name.caseInsensitiveCompare(name) == .orderedSame }) else {
-            return "A Workspace with this name already exists."
+            return String(localized: "A Workspace with this name already exists.")
         }
         return nil
     }
@@ -569,7 +569,7 @@ final class WorkspaceViewModel {
         isRestoring = true
         defer { isRestoring = false }
         do { try await library.ocrIndex.clear(id) }
-        catch { ocrDeletionFailure = "The Workspace was kept because its local OCR index could not be removed: " + error.localizedDescription; deletionCandidate = nil; return }
+        catch { ocrDeletionFailure = String(localized: "The Workspace was kept because its local OCR index could not be removed: ") + error.localizedDescription; deletionCandidate = nil; return }
         library.changed(); library.removeWorkspace(id)
         if activeWorkspaceID == id {
             let replacement = workspaces.first { library.owner(of: $0.id) == nil } ?? library.createWorkspace()

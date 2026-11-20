@@ -31,8 +31,8 @@ struct TransferQueueView: View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 HStack {
-                    Text(task.operation.rawValue + " · " + (task.sources.first?.lastPathComponent ?? "Items") + " — " + task.origin).fontWeight(.medium)
-                    Text(task.status.rawValue.capitalized).foregroundStyle(.secondary)
+                    Text(task.operation.localizedTitle + " · " + (task.sources.first?.lastPathComponent ?? String(localized: "Items")) + " — " + task.origin).fontWeight(.medium)
+                    Text(task.status.title).foregroundStyle(.secondary)
                         .accessibilityIdentifier("transferStatus-" + task.id.uuidString)
                 }
                 Text((task.actualDestination ?? task.destination).path).font(.caption).foregroundStyle(.secondary)
@@ -43,10 +43,10 @@ struct TransferQueueView: View {
                     if total > 0 {
                         ProgressView(value: Double(min(task.completedBytes, total)), total: Double(total))
                     }
-                    Text("\(bytes(task.completedBytes)) / \(bytes(total)) · \(bytes(Int64(min(Double(Int64.max), task.bytesPerSecond))))/s · data bytes")
+                    Text(String(localized: "\(bytes(task.completedBytes)) / \(bytes(total)) · \(bytes(Int64(min(Double(Int64.max), task.bytesPerSecond))))/s · data bytes"))
                         .font(.caption).monospacedDigit().accessibilityIdentifier("transferBytes-" + task.id.uuidString)
                 } else {
-                    Text(task.status == .queued ? "Waiting" : "Byte count unavailable; metadata or rename work has no byte stream")
+                    Text(task.status == .queued ? String(localized: "Waiting") : String(localized: "Byte count unavailable; metadata or rename work has no byte stream"))
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Text(task.detail).font(.caption).textSelection(.enabled).id(task.detail)
@@ -58,7 +58,7 @@ struct TransferQueueView: View {
             } else if task.canRetry {
                 Button("Retry") { Task { await manager.retry(task.id) } }
                     .disabled(!manager.canRetry(task.id))
-                    .help("Show " + task.origin + " in its Workspace window and finish pending dialogs before Retry.")
+                    .help(String(localized: "Show \(task.origin) in its Workspace window and finish pending dialogs before Retry."))
                     .accessibilityIdentifier("retryTransfer-" + task.id.uuidString)
             }
         }.accessibilityElement(children: .contain)

@@ -40,21 +40,21 @@ final class HashViewModel {
             guard requestID == request, !Task.isCancelled else { return }
             result = value
         } catch is CancellationError {
-            if requestID == request { message = "Hash cancelled." }
+            if requestID == request { message = String(localized: "Hash cancelled.") }
         } catch {
             guard requestID == request, !Task.isCancelled else { return }
-            message = "Unable to calculate hash: \(error.localizedDescription)"
+            message = String(localized: "Unable to calculate hash: \(error.localizedDescription)")
         }
     }
 
     func cancel() {
-        requestID = nil; result = nil; progress = nil; message = "Hash cancelled."
+        requestID = nil; result = nil; progress = nil; message = String(localized: "Hash cancelled.")
     }
 
     func copyHash() {
         guard let result, !isRunning else { return }
         pasteboard.clearContents()
-        message = pasteboard.setString(result.hex, forType: .string) ? "Hash copied." : "Unable to copy hash. Try again."
+        message = pasteboard.setString(result.hex, forType: .string) ? String(localized: "Hash copied.") : String(localized: "Unable to copy hash. Try again.")
     }
 
     private func update(_ value: HashProgress, request: UUID) {

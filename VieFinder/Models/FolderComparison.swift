@@ -56,11 +56,11 @@ enum FolderCompareFailure: LocalizedError {
     case invalidRoot, changed, depth, invalidName, invalidHash
     var errorDescription: String? {
         switch self {
-        case .invalidRoot: "Choose two regular folders. A symbolic link or a nonlocal cloud folder cannot be a comparison root."
-        case .changed: "An entry changed or became unavailable since the scan. Run Compare Metadata again."
-        case .depth: "The directory nesting exceeds the safe comparison depth. Choose a smaller subtree."
-        case .invalidName: "A filename cannot be represented as UTF-8. The comparison is incomplete; no result was published."
-        case .invalidHash: "The hash provider did not return a valid SHA-256 value and byte count."
+        case .invalidRoot: String(localized: "Choose two regular folders. A symbolic link or a nonlocal cloud folder cannot be a comparison root.")
+        case .changed: String(localized: "An entry changed or became unavailable since the scan. Run Compare Metadata again.")
+        case .depth: String(localized: "The directory nesting exceeds the safe comparison depth. Choose a smaller subtree.")
+        case .invalidName: String(localized: "A filename cannot be represented as UTF-8. The comparison is incomplete; no result was published.")
+        case .invalidHash: String(localized: "The hash provider did not return a valid SHA-256 value and byte count.")
         }
     }
 }

@@ -18,7 +18,7 @@ actor DuplicateFinderService: DuplicateFinding {
     private func scan(_ root: URL, mode: DuplicateDetectionMode,
                       progress: @escaping @Sendable (DuplicateScanProgress) async -> Void) async throws -> DuplicateScan {
         try Task.checkCancellation()
-        await progress(DuplicateScanProgress(message: "Reading folder metadata…"))
+        await progress(DuplicateScanProgress(message: String(localized: "Reading folder metadata…")))
         let entries = try await tree.metadataSnapshot(root)
         try Task.checkCancellation()
         let regular = entries.filter { $0.kind == .file }.sorted(by: pathOrder)
@@ -43,7 +43,7 @@ actor DuplicateFinderService: DuplicateFinding {
                 try Task.checkCancellation()
                 try await tree.validateSnapshotEntry(entry, root: root)
                 let value = try await hasher.hash(root.appendingPathComponent(entry.relativePath), algorithm: .sha256) { value in
-                    await progress(DuplicateScanProgress(message: "SHA-256: " + entry.relativePath, fileIndex: index + 1, fileCount: toHash.count, hash: value))
+                    await progress(DuplicateScanProgress(message: String(localized: "SHA-256: ") + entry.relativePath, fileIndex: index + 1, fileCount: toHash.count, hash: value))
                 }
                 try Task.checkCancellation()
                 try await tree.validateSnapshotEntry(entry, root: root)

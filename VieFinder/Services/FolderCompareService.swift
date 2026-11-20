@@ -8,10 +8,10 @@ actor FolderCompareService: FolderComparing {
     init(hasher: any HashProviding = HashService()) { self.hasher = hasher }
 
     func compare(_ left: URL, _ right: URL, progress: @escaping @Sendable (FolderCompareProgress) async -> Void) async throws -> FolderComparison {
-        await progress(FolderCompareProgress(message: "Reading left folder metadata…"))
+        await progress(FolderCompareProgress(message: String(localized: "Reading left folder metadata…")))
         let a = try scan(left)
         try Task.checkCancellation()
-        await progress(FolderCompareProgress(message: "Reading right folder metadata…", entries: a.count))
+        await progress(FolderCompareProgress(message: String(localized: "Reading right folder metadata…"), entries: a.count))
         let b = try scan(right)
         try Task.checkCancellation()
         let keys = Set(a.keys).union(b.keys)
@@ -21,14 +21,14 @@ actor FolderCompareService: FolderComparing {
             let l = a[key], r = b[key]
             let status: FolderCompareStatus
             let detail: String
-            if l == nil { status = .onlyRight; detail = "Present only in the right snapshot." }
-            else if r == nil { status = .onlyLeft; detail = "Present only in the left snapshot." }
-            else if l?.kind != r?.kind { status = .different; detail = "Entry types differ." }
-            else if l?.kind == .directory { status = .same; detail = "Both are folders; inspect their child rows. No recursive content-identity claim." }
-            else if l?.kind != .file { status = .unavailable; detail = "Symbolic links and special items are listed but not followed or content-compared." }
+            if l == nil { status = .onlyRight; detail = String(localized: "Present only in the right snapshot.") }
+            else if r == nil { status = .onlyLeft; detail = String(localized: "Present only in the left snapshot.") }
+            else if l?.kind != r?.kind { status = .different; detail = String(localized: "Entry types differ.") }
+            else if l?.kind == .directory { status = .same; detail = String(localized: "Both are folders; inspect their child rows. No recursive content-identity claim.") }
+            else if l?.kind != .file { status = .unavailable; detail = String(localized: "Symbolic links and special items are listed but not followed or content-compared.") }
             else if l?.size == r?.size && l?.stamp.modifiedSeconds == r?.stamp.modifiedSeconds && l?.stamp.modifiedNanoseconds == r?.stamp.modifiedNanoseconds {
-                status = .same; detail = "Size and modification time match. Content has not been hashed."
-            } else { status = .different; detail = "Size or modification time differs. Content has not been hashed." }
+                status = .same; detail = String(localized: "Size and modification time match. Content has not been hashed.")
+            } else { status = .different; detail = String(localized: "Size or modification time differs. Content has not been hashed.") }
             rows.append(FolderCompareRow(relativePath: l?.relativePath ?? r?.relativePath ?? "", left: l, right: r, metadataStatus: status, status: status, detail: detail))
         }
         rows.sort {
@@ -43,10 +43,10 @@ actor FolderCompareService: FolderComparing {
         guard let l = row.left, let r = row.right, row.canHash else { throw HashFailure.regularFileRequired }
         try validate(l, root: comparison.leftRoot); try validate(r, root: comparison.rightRoot)
         let a = try await hasher.hash(comparison.leftRoot.appendingPathComponent(row.relativePath), algorithm: .sha256) { value in
-            await progress(FolderCompareProgress(message: "SHA-256 left: " + row.relativePath, hash: value))
+            await progress(FolderCompareProgress(message: String(localized: "SHA-256 left: ") + row.relativePath, hash: value))
         }
         let b = try await hasher.hash(comparison.rightRoot.appendingPathComponent(row.relativePath), algorithm: .sha256) { value in
-            await progress(FolderCompareProgress(message: "SHA-256 right: " + row.relativePath, hash: value))
+            await progress(FolderCompareProgress(message: String(localized: "SHA-256 right: ") + row.relativePath, hash: value))
         }
         try Task.checkCancellation()
         try validate(l, root: comparison.leftRoot); try validate(r, root: comparison.rightRoot)
@@ -57,7 +57,7 @@ actor FolderCompareService: FolderComparing {
         var result = row
         result.leftSHA256 = a.hex; result.rightSHA256 = b.hex; result.hashedAt = Date()
         result.status = a.hex == b.hex ? .same : .different
-        result.detail = a.hex == b.hex ? "SHA-256 content matches at the recorded time; metadata may differ." : "SHA-256 content differs at the recorded time."
+        result.detail = a.hex == b.hex ? String(localized: "SHA-256 content matches at the recorded time; metadata may differ.") : String(localized: "SHA-256 content differs at the recorded time.")
         return result
     }
 

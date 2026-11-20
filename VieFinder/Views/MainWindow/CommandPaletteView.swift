@@ -143,8 +143,8 @@ struct GoToFolderView: View {
             .frame(height: 300).accessibilityIdentifier("goToFolderSuggestions")
             .overlay {
                 if matches.isEmpty {
-                    Text(trimmed.isEmpty ? "No folders visited yet. Type a path." :
-                            "No suggestion. Return opens the typed path; macOS asks for access if VieFinder has none yet.")
+                    Text(trimmed.isEmpty ? String(localized: "No folders visited yet. Type a path.") :
+                            String(localized: "No suggestion. Return opens the typed path; macOS asks for access if VieFinder has none yet."))
                         .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center).padding().allowsHitTesting(false)
                 }
             }

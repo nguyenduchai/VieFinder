@@ -7,7 +7,7 @@ enum HashAlgorithm: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .sha256: "SHA-256"
         case .sha512: "SHA-512"
-        case .md5: "MD5 (compatibility)"
+        case .md5: String(localized: "MD5 (compatibility)")
         }
     }
 }
@@ -29,9 +29,9 @@ enum HashFailure: LocalizedError, Equatable {
     case regularFileRequired, localCopyRequired, changedDuringRead
     var errorDescription: String? {
         switch self {
-        case .regularFileRequired: "Select one regular file. Folders, packages, symbolic links and special files cannot be hashed."
-        case .localCopyRequired: "Hash requires a confirmed local copy. Use Download from iCloud, wait for availability, then try again."
-        case .changedDuringRead: "The file changed or was replaced while being read. No hash was retained. Refresh and calculate again."
+        case .regularFileRequired: String(localized: "Select one regular file. Folders, packages, symbolic links and special files cannot be hashed.")
+        case .localCopyRequired: String(localized: "Hash requires a confirmed local copy. Use Download from iCloud, wait for availability, then try again.")
+        case .changedDuringRead: String(localized: "The file changed or was replaced while being read. No hash was retained. Refresh and calculate again.")
         }
     }
 }

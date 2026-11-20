@@ -4,7 +4,7 @@ enum BrowserViewMode: String, Codable, CaseIterable, Identifiable, Sendable {
     case list, icons, columns, gallery
     var id: Self { self }
     var title: String {
-        switch self { case .list: "List"; case .icons: "Icons"; case .columns: "Columns"; case .gallery: "Gallery" }
+        switch self { case .list: String(localized: "List"); case .icons: String(localized: "Icons"); case .columns: String(localized: "Columns"); case .gallery: String(localized: "Gallery") }
     }
     var symbol: String {
         switch self { case .list: "list.bullet"; case .icons: "square.grid.2x2"; case .columns: "rectangle.split.3x1"; case .gallery: "photo.on.rectangle" }

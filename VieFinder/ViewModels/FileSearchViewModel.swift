@@ -22,7 +22,7 @@ struct FileSearchForm: Equatable {
         func bytes(_ text: String) throws -> Int64? {
             let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
             if text.isEmpty { return nil }
-            guard text.allSatisfy({ $0.isASCII && $0.isNumber }), let value = Int64(text) else { throw FileSearchFailure("Enter whole nonnegative byte counts, or leave the size field empty.") }
+            guard text.allSatisfy({ $0.isASCII && $0.isNumber }), let value = Int64(text) else { throw FileSearchFailure(String(localized: "Enter whole nonnegative byte counts, or leave the size field empty.")) }
             return value
         }
         return try FileSearchQuery(filename: filename, fileExtension: fileExtension, kind: kind,
@@ -50,7 +50,7 @@ final class FileSearchViewModel {
     private(set) var isSaving = false
     private(set) var failure: String?
     private(set) var progress: FileSearchProgress?
-    private(set) var message = "Enter a filename or filters, then press Search. File contents are never read."
+    private(set) var message = String(localized: "Enter a filename or filters, then press Search. File contents are never read.")
     private(set) var savedID: UUID?
     var savedName = ""
     var selection: Data?
@@ -72,13 +72,13 @@ final class FileSearchViewModel {
         scope = saved?.definition.scope ?? .workspace; form = FileSearchForm(query: saved?.definition.query ?? FileSearchQuery())
         savedID = saved?.id; savedName = saved?.name ?? ""; self.unavailable = unavailable
         saveAction = save; revealAction = reveal
-        if saved != nil { message = "Saved query loaded. Press Search to read current metadata; no results were restored." }
+        if saved != nil { message = String(localized: "Saved query loaded. Press Search to read current metadata; no results were restored.") }
     }
 
     func search() {
         guard canSearch, let definition = try? definition() else { return }
         let roots = roots, id = UUID(); revision = id; cancellationRequested = false
-        snapshot = nil; selection = nil; failure = nil; progress = nil; isBusy = true; message = "Reading filename metadata…"
+        snapshot = nil; selection = nil; failure = nil; progress = nil; isBusy = true; message = String(localized: "Reading filename metadata…")
         task = Task { [self] in
             let scoped = roots.filter { $0.startAccessingSecurityScopedResource() }
             defer { scoped.forEach { $0.stopAccessingSecurityScopedResource() }; finish() }
@@ -87,8 +87,8 @@ final class FileSearchViewModel {
                 let value = try await service.search(FileSearchRequest(roots: roots, query: definition.query)) { [weak self] value in await self?.update(value, id: id) }
                 try Task.checkCancellation(); guard revision == id else { return }
                 snapshot = value
-                message = "\(value.hits.count) result(s) from \(value.roots.count) folder root(s), \(value.entriesScanned) metadata entries. Recorded: " + value.completedAt.formatted()
-            } catch { if revision == id { failure = error.localizedDescription; message = "Search incomplete. No partial results were published." } }
+                message = String(localized: "\(value.hits.count) result(s) from \(value.roots.count) folder root(s), \(value.entriesScanned) metadata entries. Recorded: ") + value.completedAt.formatted()
+            } catch { if revision == id { failure = error.localizedDescription; message = String(localized: "Search incomplete. No partial results were published.") } }
         }
     }
     func save() {
@@ -98,7 +98,7 @@ final class FileSearchViewModel {
         isSaving = true; failure = nil
         Task { [self] in
             defer { isSaving = false }
-            do { try await saveAction(value); savedID = value.id; pendingSaveID = nil; savedName = value.name; message = "Smart Folder saved. Only the query is stored; run it explicitly for current results." }
+            do { try await saveAction(value); savedID = value.id; pendingSaveID = nil; savedName = value.name; message = String(localized: "Smart Folder saved. Only the query is stored; run it explicitly for current results.") }
             catch { failure = error.localizedDescription }
         }
     }
@@ -119,12 +119,12 @@ final class FileSearchViewModel {
         guard !isSaving else { return }
         revision = UUID(); task?.cancel(); cancellationRequested = isBusy
         snapshot = nil; selection = nil; progress = nil
-        message = isBusy ? "Cancelling. Waiting for the current metadata read to settle…" : "Cancelled. No results retained."
+        message = isBusy ? String(localized: "Cancelling. Waiting for the current metadata read to settle…") : String(localized: "Cancelled. No results retained.")
     }
     func storageDidUnmount(_ volume: URL) {
         guard roots.contains(where: { storageContains(volume, $0) || storageContains($0, volume) }) else { return }
         snapshot = nil; selection = nil; progress = nil
-        cancel(); failure = "A search volume disconnected. Reconnect, then run Search explicitly."
+        cancel(); failure = String(localized: "A search volume disconnected. Reconnect, then run Search explicitly.")
     }
     private func definition() throws -> FileSearchDefinition {
         let value = try FileSearchDefinition(scope: scope, folderURL: scope == .folder ? folderRoot : nil, query: form.query())
@@ -132,11 +132,11 @@ final class FileSearchViewModel {
     }
     private func invalidate() {
         revision = UUID(); task?.cancel(); snapshot = nil; selection = nil; progress = nil; failure = nil
-        message = "Query changed. Press Search for current results."
+        message = String(localized: "Query changed. Press Search for current results.")
     }
     private func update(_ value: FileSearchProgress, id: UUID) { if revision == id { progress = value } }
     private func finish() {
         isBusy = false; task = nil; progress = nil
-        if cancellationRequested { message = "Cancelled. No partial results were published."; cancellationRequested = false }
+        if cancellationRequested { message = String(localized: "Cancelled. No partial results were published."); cancellationRequested = false }
     }
 }

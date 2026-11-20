@@ -10,7 +10,7 @@ final class FilePaneTabViewModel: Identifiable {
     var didChange: (@MainActor () -> Void)?
     var viewMode: BrowserViewMode = .list { didSet { if oldValue != viewMode { didChange?() } } }
     var needsLoad = false
-    var title: String { browser.savedState.url.map { $0.lastPathComponent.isEmpty ? $0.path : $0.lastPathComponent } ?? "New Tab" }
+    var title: String { browser.savedState.url.map { $0.lastPathComponent.isEmpty ? $0.path : $0.lastPathComponent } ?? String(localized: "New Tab") }
     var savedState: SavedBrowserTab {
         let state = browser.savedState
         return SavedBrowserTab(id: id, url: state.url, backHistory: state.backHistory, forwardHistory: state.forwardHistory, viewMode: viewMode, showHiddenFiles: browser.showHiddenFiles)

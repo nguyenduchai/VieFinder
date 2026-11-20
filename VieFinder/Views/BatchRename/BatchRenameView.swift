@@ -10,7 +10,7 @@ struct BatchRenameView: View {
                 Spacer()
                 Button("Done", action: dismiss).disabled(model.isBusy).keyboardShortcut(.cancelAction).accessibilityIdentifier("closeBatchRename")
             }
-            Text("\(model.count) selected · " + (model.root?.path ?? ""))
+            Text(String(localized: "\(model.count) selected · ") + (model.root?.path ?? ""))
                 .lineLimit(1).truncationMode(.middle).help(model.root?.path ?? "").accessibilityIdentifier("batchRenameRoot")
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
                 GridRow {
@@ -36,7 +36,7 @@ struct BatchRenameView: View {
                         TextField("Width", text: $model.rules.counterWidth).labelsHidden().frame(minWidth: 35).accessibilityIdentifier("renameCounterWidth")
                     }
                     Picker("Date (UTC)", selection: $model.rules.dateSource) {
-                        ForEach(RenameDateSource.allCases) { Text($0.rawValue).tag($0) }
+                        ForEach(RenameDateSource.allCases) { Text($0.localizedTitle).tag($0) }
                     }.accessibilityIdentifier("renameDate")
                 }
             }.disabled(!model.canEdit)
@@ -60,7 +60,7 @@ struct BatchRenameView: View {
                 Table(model.preview?.rows ?? []) {
                     TableColumn("Original name") { row in Text(row.original).help(row.original).textSelection(.enabled) }.width(min: 220, ideal: 280)
                     TableColumn("New name") { row in Text(row.proposed).help(row.proposed).textSelection(.enabled) }.width(min: 220, ideal: 280)
-                    TableColumn("Review") { row in Text(row.issue ?? (row.changes ? "Ready" : "Unchanged")).help(row.issue ?? "") }
+                    TableColumn("Review") { row in Text(row.issue ?? (row.changes ? String(localized: "Ready") : String(localized: "Unchanged"))).help(row.issue ?? "") }
                 }.frame(minHeight: 130).accessibilityIdentifier("batchRenameTable")
             }
             Text(model.message).font(.callout).foregroundStyle(.secondary).textSelection(.enabled).id(model.message).accessibilityIdentifier("batchRenameMessage")

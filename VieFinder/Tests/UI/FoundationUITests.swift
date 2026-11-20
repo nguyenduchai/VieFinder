@@ -112,30 +112,30 @@ final class SettingsUITests: XCTestCase {
                 XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "settingsSection-" + section).firstMatch.exists)
             }
             select("appearance", app)
-            let dark = app.radioButtons["Tối"]
+            let dark = app.radioButtons["Dark"]
             XCTAssertTrue(dark.waitForExistence(timeout: 5)); dark.click()
             assertChecked(dark, true)
             select("operations", app)
             XCTAssertTrue(app.checkBoxes["verifyRegularCopies"].exists)
-            XCTAssertTrue(app.staticTexts["Luôn xác nhận"].exists)
+            XCTAssertTrue(app.staticTexts["Always confirm"].exists)
             attach(app, "Settings-Operations-Dark")
             app.menuBars.menuBarItems["File"].click()
             XCTAssertFalse(app.menuItems["New Folder…"].isEnabled)
             app.typeKey(.escape, modifierFlags: [])
-            select("appearance", app); app.radioButtons["Hệ thống"].click()
+            select("appearance", app); app.radioButtons["System"].click()
         }
     }
 
     func testDefaultsPersistAndOnlyNewWorkspacesAdoptThem() {
         withApplication { app in
             openSettings(app)
-            choose("defaultWorkspaceLayout", "Đối chiếu · 4 pane", app)
+            choose("defaultWorkspaceLayout", "Review · 4 panes", app)
             app.checkBoxes["defaultInspectorVisible"].click(); app.checkBoxes["defaultShelfVisible"].click()
             select("appearance", app)
-            choose("defaultBrowserViewMode", "Biểu tượng", app)
+            choose("defaultBrowserViewMode", "Icons", app)
             app.checkBoxes["defaultShowHiddenFiles"].click()
             select("storage", app); choose("defaultStoragePolicy", "Unrestricted", app)
-            select("search", app); choose("defaultSearchMode", "Văn bản & OCR đã lập chỉ mục", app)
+            select("search", app); choose("defaultSearchMode", "Indexed text & OCR", app)
             app.typeKey("w", modifierFlags: .command)
             XCTAssertTrue(pane(2, app).exists && !pane(3, app).exists)
             XCTAssertTrue(app.scrollViews["fileInspector"].exists && app.buttons["hideShelf"].exists)
@@ -149,10 +149,10 @@ final class SettingsUITests: XCTestCase {
             app.typeKey("q", modifierFlags: .command); XCTAssertTrue(app.wait(for: .notRunning, timeout: 15))
             app.launch(); app.activate(); XCTAssertTrue(pane(4, app).waitForExistence(timeout: 15))
             openSettings(app)
-            XCTAssertEqual(app.popUpButtons["defaultWorkspaceLayout"].value as? String, "Đối chiếu · 4 pane")
+            XCTAssertEqual(app.popUpButtons["defaultWorkspaceLayout"].value as? String, "Review · 4 panes")
             assertChecked(app.checkBoxes["defaultInspectorVisible"], false)
             select("appearance", app)
-            XCTAssertEqual(app.popUpButtons["defaultBrowserViewMode"].value as? String, "Biểu tượng")
+            XCTAssertEqual(app.popUpButtons["defaultBrowserViewMode"].value as? String, "Icons")
             assertChecked(app.checkBoxes["defaultShowHiddenFiles"], true)
             app.typeKey("w", modifierFlags: .command)
             let old = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'workspace-' AND label == 'Workspace'")).firstMatch

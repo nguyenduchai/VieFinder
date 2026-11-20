@@ -5,7 +5,36 @@ import CoreFoundation
 enum ApplicationAppearance: String, CaseIterable, Identifiable, Sendable {
     case system, light, dark
     var id: Self { self }
-    var title: String { switch self { case .system: "Hệ thống"; case .light: "Sáng"; case .dark: "Tối" } }
+    var title: String {
+        switch self {
+        case .system: String(localized: "System")
+        case .light: String(localized: "Light")
+        case .dark: String(localized: "Dark")
+        }
+    }
+}
+
+/// Interface language. "System" follows macOS (System Settings › General › Language & Region);
+/// the other choices override it for VieFinder only, starting the next time it opens.
+enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
+    case system, english, vietnamese
+    var id: Self { self }
+    private static let key = "AppleLanguages"
+    var code: String? {
+        switch self { case .system: nil; case .english: "en"; case .vietnamese: "vi" }
+    }
+    static var current: AppLanguage {
+        let stored = UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "")?[key] as? [String]
+        switch stored?.first?.prefix(2) {
+        case "en": return .english
+        case "vi": return .vietnamese
+        default: return .system
+        }
+    }
+    func apply() {
+        if let code { UserDefaults.standard.set([code], forKey: Self.key) }
+        else { UserDefaults.standard.removeObject(forKey: Self.key) }
+    }
 }
 
 enum SettingsSection: String, CaseIterable, Identifiable {
@@ -13,13 +42,13 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     var id: Self { self }
     var title: String {
         switch self {
-        case .general: "Chung"
-        case .appearance: "Hiển thị"
-        case .operations: "Thao tác tệp"
-        case .storage: "Lưu trữ"
-        case .search: "Tìm kiếm & OCR"
-        case .shortcuts: "Phím tắt"
-        case .diagnostics: "Chẩn đoán"
+        case .general: String(localized: "General")
+        case .appearance: String(localized: "Appearance")
+        case .operations: String(localized: "File Operations")
+        case .storage: String(localized: "Storage")
+        case .search: String(localized: "Search & OCR")
+        case .shortcuts: String(localized: "Shortcuts")
+        case .diagnostics: String(localized: "Diagnostics")
         }
     }
     var symbol: String {

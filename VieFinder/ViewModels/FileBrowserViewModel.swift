@@ -131,8 +131,8 @@ final class FileBrowserViewModel {
                 if evidence?.source(containing: url) != nil { throw EvidenceError.readOnly(url) }
                 try await cloud.requestDownload(at: url)
             }
-            cloudMessage = "Download requested. macOS manages progress; open the item again when it is available locally."
-        } catch { failure = BrowserFailure(title: "Unable to request iCloud download", reason: error.localizedDescription, url: urls.first) }
+            cloudMessage = String(localized: "Download requested. macOS manages progress; open the item again when it is available locally.")
+        } catch { failure = BrowserFailure(title: String(localized: "Unable to request iCloud download"), reason: error.localizedDescription, url: urls.first) }
         await refreshCloudStates()
     }
 
@@ -173,7 +173,7 @@ final class FileBrowserViewModel {
     }
 
     static func volumeFailure(_ root: URL, at url: URL?) -> BrowserFailure {
-        BrowserFailure(title: "Volume disconnected", reason: "\(root.lastPathComponent) is no longer mounted. Reconnect it, refresh Storage, then Retry. The saved path is retained; file operations must be started again explicitly.", url: url)
+        BrowserFailure(title: String(localized: "Volume disconnected"), reason: String(localized: "\(root.lastPathComponent) is no longer mounted. Reconnect it, refresh Storage, then Retry. The saved path is retained; file operations must be started again explicitly."), url: url)
     }
 
     func submitPath() async {
@@ -185,7 +185,7 @@ final class FileBrowserViewModel {
         if path.hasPrefix("/") { url = URL(fileURLWithPath: path, isDirectory: true) }
         else if let parsed = URL(string: path), parsed.isFileURL { url = parsed }
         else {
-            failure = BrowserFailure(title: "Invalid folder path", reason: "Enter an absolute folder path, ~/path, or a file URL.", url: nil)
+            failure = BrowserFailure(title: String(localized: "Invalid folder path"), reason: String(localized: "Enter an absolute folder path, ~/path, or a file URL."), url: nil)
             return
         }
         await navigate(to: url)
@@ -240,7 +240,7 @@ final class FileBrowserViewModel {
         if item.isBrowsableDirectory { await navigate(to: item.url) }
         else {
             do { try opener.open(item.url) }
-            catch { failure = BrowserFailure(title: "Unable to open \(item.name)", reason: error.localizedDescription, url: item.url) }
+            catch { failure = BrowserFailure(title: String(localized: "Unable to open \(item.name)"), reason: error.localizedDescription, url: item.url) }
         }
     }
 
@@ -317,7 +317,7 @@ final class FileBrowserViewModel {
         } catch {
             guard revision == request else { return }
             failedListingURL = target
-            failure = BrowserFailure(title: "Unable to open \(target.lastPathComponent.isEmpty ? target.path : target.lastPathComponent)", reason: "\(error.localizedDescription) You can choose the folder again to grant access, or check that it still exists.", url: target)
+            failure = BrowserFailure(title: String(localized: "Unable to open \(target.lastPathComponent.isEmpty ? target.path : target.lastPathComponent)"), reason: String(localized: "\(error.localizedDescription) You can choose the folder again to grant access, or check that it still exists."), url: target)
         }
     }
 }

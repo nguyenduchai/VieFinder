@@ -1,6 +1,8 @@
 import SwiftUI
+import AppKit
 
 /// Native grouped Settings. Preferences and index IO remain in the service layer.
+/// Source strings are English; translations live in Localizable.xcstrings.
 struct SettingsView: View {
     @Bindable var viewModel: SettingsViewModel
 
@@ -29,7 +31,7 @@ struct SettingsView: View {
                 }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
             Divider()
-            Text("Thay đổi được lưu trên máy Mac này.").font(.caption).foregroundStyle(.secondary)
+            Text("Changes are saved on this Mac.").font(.caption).foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.vertical, 10)
         }.frame(width: 760, height: 730).accessibilityIdentifier("caseFinderSettings")
             .sheet(isPresented: $viewModel.showsIndexManager) { indexManager }
@@ -38,46 +40,63 @@ struct SettingsView: View {
     private var general: some View {
         Group {
             Section {
-                Toggle("Khôi phục phiên gần nhất", isOn: $viewModel.restorePreviousSession)
-                    .accessibilityIdentifier("restorePreviousSession")
-                hint("Bật: mở lại cửa sổ và Workspace đã lưu. Tắt: lần mở ứng dụng tiếp theo tạo một Workspace trống; các Workspace cũ vẫn được giữ trong danh sách.")
-            } header: { Text("Khi mở VieFinder") }
+                Picker("Interface language", selection: $viewModel.appLanguage) {
+                    Text("Same as macOS").tag(AppLanguage.system)
+                    Text(verbatim: "English").tag(AppLanguage.english)
+                    Text(verbatim: "Tiếng Việt").tag(AppLanguage.vietnamese)
+                }.accessibilityIdentifier("appLanguage")
+                if viewModel.appLanguage != viewModel.launchLanguage {
+                    HStack {
+                        hint("The new language applies the next time VieFinder opens.")
+                        Spacer()
+                        Button("Quit VieFinder") { NSApp.terminate(nil) }
+                            .accessibilityIdentifier("quitToApplyLanguage")
+                    }
+                } else {
+                    hint("“Same as macOS” follows System Settings › General › Language & Region.")
+                }
+            } header: { Text("Language") }
             Section {
-                Picker("Bố cục mặc định", selection: $viewModel.defaultLayout) {
-                    Text("Hồ sơ & tài liệu · 2 pane").tag(PaneLayout.verticalSplit)
-                    Text("Một pane").tag(PaneLayout.onePane)
-                    Text("Hai pane trên / dưới").tag(PaneLayout.horizontalSplit)
-                    Text("Đối chiếu · 4 pane").tag(PaneLayout.quad)
+                Toggle("Restore previous session", isOn: $viewModel.restorePreviousSession)
+                    .accessibilityIdentifier("restorePreviousSession")
+                hint("On: reopens saved windows and Workspaces. Off: the next launch creates an empty Workspace; earlier Workspaces stay in the list.")
+            } header: { Text("When VieFinder Opens") }
+            Section {
+                Picker("Default layout", selection: $viewModel.defaultLayout) {
+                    Text("Case & documents · 2 panes").tag(PaneLayout.verticalSplit)
+                    Text("One pane").tag(PaneLayout.onePane)
+                    Text("Two panes, top and bottom").tag(PaneLayout.horizontalSplit)
+                    Text("Review · 4 panes").tag(PaneLayout.quad)
                 }.accessibilityIdentifier("defaultWorkspaceLayout")
                 layoutPreview
-                Toggle("Hiện Inspector", isOn: $viewModel.defaultInspectorVisible).accessibilityIdentifier("defaultInspectorVisible")
-                Toggle("Hiện Khay tệp · File Shelf", isOn: $viewModel.defaultShelfVisible).accessibilityIdentifier("defaultShelfVisible")
-            } header: { Text("Workspace mới") } footer: {
-                Text("Chỉ áp dụng khi tạo Workspace mới. Workspace đã lưu giữ nguyên bố cục, tab và chính sách riêng.")
+                Toggle("Show Inspector", isOn: $viewModel.defaultInspectorVisible).accessibilityIdentifier("defaultInspectorVisible")
+                Toggle("Show File Shelf", isOn: $viewModel.defaultShelfVisible).accessibilityIdentifier("defaultShelfVisible")
+            } header: { Text("New Workspaces") } footer: {
+                Text("Applies only when a Workspace is created. Saved Workspaces keep their own layout, tabs and policy.")
             }
         }
     }
 
     private var appearance: some View {
         Group {
-            Section("Giao diện") {
-                Picker("Chế độ", selection: $viewModel.appearance) {
+            Section("Appearance") {
+                Picker("Mode", selection: $viewModel.appearance) {
                     ForEach(ApplicationAppearance.allCases) { Text($0.title).tag($0) }
                 }.pickerStyle(.segmented).accessibilityIdentifier("applicationAppearance")
             }
             Section {
-                Picker("Kiểu xem mặc định", selection: $viewModel.defaultViewMode) {
-                    Text("Danh sách").tag(BrowserViewMode.list)
-                    Text("Biểu tượng").tag(BrowserViewMode.icons)
-                    Text("Cột").tag(BrowserViewMode.columns)
-                    Text("Bộ sưu tập").tag(BrowserViewMode.gallery)
+                Picker("Default view", selection: $viewModel.defaultViewMode) {
+                    Text("List").tag(BrowserViewMode.list)
+                    Text("Icons").tag(BrowserViewMode.icons)
+                    Text("Columns").tag(BrowserViewMode.columns)
+                    Text("Gallery").tag(BrowserViewMode.gallery)
                 }.accessibilityIdentifier("defaultBrowserViewMode")
-                Toggle("Hiện tệp ẩn", isOn: $viewModel.defaultShowHiddenFiles).accessibilityIdentifier("defaultShowHiddenFiles")
-                hint("Bao gồm tệp có tên bắt đầu bằng dấu chấm. Tab mới nhận mặc định này; tab đã lưu giữ kiểu xem và tùy chọn tệp ẩn riêng.")
-            } header: { Text("Tab mới") }
-            Section("Xem trước tệp") {
-                LabeledContent("Quick Look & Inspector", value: "Hiện có")
-                hint("Xem tệp đã có trên máy. Chọn Download from iCloud khi cần tải tệp; macOS quản lý việc tải và đồng bộ.")
+                Toggle("Show hidden files", isOn: $viewModel.defaultShowHiddenFiles).accessibilityIdentifier("defaultShowHiddenFiles")
+                hint("Includes files whose names start with a dot. New tabs use this default; saved tabs keep their own view and hidden-file setting.")
+            } header: { Text("New Tabs") }
+            Section("File Preview") {
+                LabeledContent("Quick Look & Inspector") { Text("Available") }
+                hint("Previews files already on this Mac. Choose Download from iCloud when a file must be downloaded; macOS manages downloading and syncing.")
             }
         }
     }
@@ -85,25 +104,25 @@ struct SettingsView: View {
     private var operations: some View {
         Group {
             Section {
-                Toggle("Đối chiếu hash sau sao chép thường", isOn: $viewModel.verifyRegularCopies).accessibilityIdentifier("verifyRegularCopies")
-                hint("Đọc lại tệp thường khi Copy hoặc Duplicate. Thư mục, gói và liên kết giữ quy trình sao chép hiện có; nội dung cây thư mục không được xác minh bằng tùy chọn này.")
-                Picker("Thuật toán hash mặc định", selection: $viewModel.defaultHashAlgorithm) {
+                Toggle("Verify hashes after regular copies", isOn: $viewModel.verifyRegularCopies).accessibilityIdentifier("verifyRegularCopies")
+                hint("Rereads regular files after Copy or Duplicate. Folders, packages and links keep the existing copy process; folder contents are not verified by this option.")
+                Picker("Default hash algorithm", selection: $viewModel.defaultHashAlgorithm) {
                     ForEach(HashAlgorithm.allCases) { Text($0.title).tag($0) }
                 }.accessibilityIdentifier("defaultHashAlgorithm")
                 if viewModel.defaultHashAlgorithm == .md5 {
-                    hint("MD5 chỉ dành cho đối chiếu tương thích. Dùng SHA-256 cho kiểm tra toàn vẹn chính.")
+                    hint("MD5 is for compatibility checks only. Use SHA-256 for primary integrity checks.")
                 }
-                hint("Áp dụng cho phần Hash mới mở và tác vụ sao chép mới gửi vào hàng đợi. Copy as Evidence luôn dùng quy trình SHA-256 riêng.")
-            } header: { Text("Sao chép & Hash") }
-            Section("Quy tắc đang áp dụng") {
-                LabeledContent("Đưa vào Thùng rác", value: "Luôn xác nhận")
-                LabeledContent("Xung đột tên tệp", value: "Xem lại từng thao tác")
-                LabeledContent("Transfer Queue", value: "Tối đa \(viewModel.maximumConcurrentTransfers) tác vụ độc lập")
+                hint("Applies to newly opened Hash panels and newly queued copies. Copy as Evidence always uses its own SHA-256 process.")
+            } header: { Text("Copy & Hash") }
+            Section("Rules in Effect") {
+                LabeledContent("Move to Trash") { Text("Always confirm") }
+                LabeledContent("Name conflicts") { Text("Review each operation") }
+                LabeledContent("Transfer Queue") { Text("Up to \(viewModel.maximumConcurrentTransfers) independent tasks") }
             }
-            Section("Nguồn chứng cứ") {
-                Label("Bảo vệ theo từng nguồn", systemImage: "lock.shield")
-                hint("Evidence chặn Rename, Delete, Move nguồn và ghi vào nguồn trong VieFinder. Đánh dấu bằng Mark Current Folder as Evidence Source; gỡ từng nguồn trong File → Evidence Sources, có xác nhận.")
-                hint("Đây là bảo vệ ở cấp ứng dụng; các ứng dụng khác và hệ thống vẫn hoạt động theo quyền macOS.")
+            Section("Evidence Sources") {
+                Label("Protection per source", systemImage: "lock.shield")
+                hint("Evidence protection blocks Rename, Delete, Move and writes into the source within VieFinder. Mark a source with File › Mark Current Folder as Evidence Source; remove protection per source in File › Evidence Sources, with confirmation.")
+                hint("This protection works at the app level; other apps and the system still follow macOS permissions.")
             }
         }
     }
@@ -111,40 +130,40 @@ struct SettingsView: View {
     private var storage: some View {
         Group {
             Section {
-                Picker("Workspace mới", selection: $viewModel.defaultStoragePolicy) {
+                Picker("New Workspaces", selection: $viewModel.defaultStoragePolicy) {
                     ForEach(StoragePolicy.allCases) { Text($0.title).tag($0) }
                 }.accessibilityIdentifier("defaultStoragePolicy")
                 hint(storageExplanation)
-            } header: { Text("Chính sách lưu trữ mặc định") } footer: {
-                Text("Workspace đã lưu tiếp tục dùng chính sách riêng. Đổi chính sách của Workspace đang dùng tại Workspace → Storage Policy.")
+            } header: { Text("Default Storage Policy") } footer: {
+                Text("Saved Workspaces keep their own policy. Change the current Workspace's policy from the sidebar or Workspace › Storage Policy.")
             }
-            Section("Quyền truy cập & iCloud") {
-                Label("Cấp quyền theo thư mục", systemImage: "folder.badge.person.crop")
-                hint("Chọn Open Folder… và xác nhận thư mục trong hộp thoại macOS. Quyền ghi được kiểm tra khi thực hiện thao tác; chính sách lưu trữ không tự cấp quyền.")
-                Label("iCloud & ổ ngoài", systemImage: "externaldrive")
-                hint("iCloud do macOS đồng bộ. Dùng Download from iCloud để yêu cầu tải tệp. Ổ ngoài được truy cập qua quyền bạn cấp; có thể cần chọn lại khi mất kết nối.")
+            Section("Access & iCloud") {
+                Label("Access granted per folder", systemImage: "folder.badge.person.crop")
+                hint("Choose Open Folder… and confirm the folder in the macOS dialog. Write access is checked when an operation runs; a storage policy never grants access by itself.")
+                Label("iCloud & external disks", systemImage: "externaldrive")
+                hint("macOS syncs iCloud. Use Download from iCloud to request a download. External disks are accessed through the access you grant; you may need to choose them again after they disconnect.")
             }
         }
     }
 
     private var search: some View {
         Group {
-            Section("Tìm kiếm tập trung · ⌃⌘F") {
-                Picker("Chế độ mở mặc định", selection: $viewModel.defaultSearchMode) {
-                    Text("Tên & thông tin tệp").tag(WorkspaceSearchMode.filenames)
-                    Text("Văn bản & OCR đã lập chỉ mục").tag(WorkspaceSearchMode.indexedText)
+            Section("Workspace Search · ⌃⌘F") {
+                Picker("Default mode", selection: $viewModel.defaultSearchMode) {
+                    Text("Names & file info").tag(WorkspaceSearchMode.filenames)
+                    Text("Indexed text & OCR").tag(WorkspaceSearchMode.indexedText)
                 }.accessibilityIdentifier("defaultSearchMode")
-                hint("Chế độ văn bản đọc chỉ mục cục bộ của Workspace. Mở tìm kiếm chỉ chuẩn bị công cụ; bấm Search để chạy.")
+                hint("Text mode reads the Workspace's local index. Opening search only prepares it; click Search to run.")
             }
-            Section("Nhận dạng văn bản") {
-                Label("OCR trên máy Mac", systemImage: "text.viewfinder")
-                hint("Bạn chọn tài liệu và ngôn ngữ trong OCR & Indexed Text trước khi chạy. Văn bản nhận dạng lưu riêng, giữ nguyên tài liệu nguồn.")
+            Section("Text Recognition") {
+                Label("OCR on this Mac", systemImage: "text.viewfinder")
+                hint("Choose documents and languages in OCR & Indexed Text before running. Recognized text is stored separately; source documents stay unchanged.")
                 HStack {
-                    Text("Chỉ mục theo Workspace")
+                    Text("Indexes per Workspace")
                     Spacer()
-                    Button("Quản lý…") { viewModel.openIndexManager() }
+                    Button("Manage…") { viewModel.openIndexManager() }
                         .disabled(!viewModel.canOpenIndexManager)
-                        .help("Hoàn tất các thao tác hoặc hộp thoại đang mở để quản lý chỉ mục.")
+                        .help("Finish open operations or dialogs to manage indexes.")
                         .accessibilityIdentifier("manageOCRIndexes")
                 }
             }
@@ -153,29 +172,31 @@ struct SettingsView: View {
 
     private var shortcuts: some View {
         Section {
-            shortcut("Tìm kiếm tập trung", "⌃ ⌘ F")
-            shortcut("Tìm tên tệp nâng cao", "⌘ F")
-            shortcut("Bảng lệnh", "⌃ ⌘ P")
-            shortcut("Mở tab trong pane", "⌘ T")
-            shortcut("Đóng tab trong pane", "⌃ ⌘ W")
-            shortcut("Hiện / ẩn Inspector", "⌘ I")
-            shortcut("Phóng pane / khôi phục", "⇧ ⌘ ↵")
-            shortcut("Bố cục bốn pane", "⌘ 4")
-            shortcut("Chuyển pane kế tiếp", "⌃ ⇥")
-        } header: { Text("Các lệnh hiện có") } footer: { Text("Phím tắt hiển thị để tra cứu. Tên lệnh tương ứng nằm trong menu của ứng dụng.") }
+            shortcut("Workspace Search", "⌃ ⌘ F")
+            shortcut("Advanced Filename Search", "⌘ F")
+            shortcut("Quick Open & Commands", "⌃ ⌘ P")
+            shortcut("Go to Folder", "⇧ ⌘ G")
+            shortcut("Filter Current Folder", "⌥ ⌘ F")
+            shortcut("New Pane Tab", "⌘ T")
+            shortcut("Close Pane Tab", "⌃ ⌘ W")
+            shortcut("Show / Hide Inspector", "⌘ I")
+            shortcut("Zoom / Restore Pane", "⇧ ⌘ ↵")
+            shortcut("Four-pane layout", "⌘ 4")
+            shortcut("Next pane", "⌃ ⇥")
+        } header: { Text("Available Commands") } footer: { Text("Shortcuts are listed for reference. The matching commands are in the app's menus.") }
     }
 
     private var diagnostics: some View {
         Group {
-            Section("Nhật ký cục bộ") {
-                Picker("Mức ghi log", selection: $viewModel.loggingLevel) {
+            Section("Local Log") {
+                Picker("Logging level", selection: $viewModel.loggingLevel) {
                     ForEach(LoggingLevel.allCases) { Text($0.title).tag($0) }
                 }.accessibilityIdentifier("loggingLevelPicker")
-                hint("Chẩn đoán được lưu trên máy Mac này qua Apple Unified Logging. Off dừng ghi log chẩn đoán mới; nhật ký thao tác và chứng cứ được quản lý bởi từng quy trình.")
+                hint("Diagnostics stay on this Mac in Apple Unified Logging. Off stops new diagnostic logging; operation and evidence records are managed by each process.")
             }
-            Section("Quyền riêng tư") {
-                Label("Xử lý cục bộ", systemImage: "laptopcomputer")
-                hint("OCR, hash và công cụ tài liệu chạy trên máy. VieFinder không tự gửi log hoặc nội dung tài liệu đi.")
+            Section("Privacy") {
+                Label("Local processing", systemImage: "laptopcomputer")
+                hint("OCR, hashing and document tools run on this Mac. VieFinder never sends logs or document contents anywhere on its own.")
             }
         }
     }
@@ -198,55 +219,61 @@ struct SettingsView: View {
                 }
                 if viewModel.defaultInspectorVisible { sample("Inspector").frame(width: 100) }
             }
-            if viewModel.defaultShelfVisible { sample("Khay tệp · File Shelf").frame(height: 23) }
+            if viewModel.defaultShelfVisible { sample("File Shelf").frame(height: 23) }
         }.frame(height: 110).padding(.vertical, 4).accessibilityElement(children: .ignore)
-            .accessibilityLabel("Xem trước bố cục")
-            .accessibilityValue("\(viewModel.defaultLayout.paneCount) pane; Inspector \(viewModel.defaultInspectorVisible ? "bật" : "tắt"); Khay tệp \(viewModel.defaultShelfVisible ? "bật" : "tắt")")
+            .accessibilityLabel("Layout preview")
+            .accessibilityValue(layoutPreviewValue)
             .accessibilityIdentifier("settingsLayoutPreview")
     }
-    private func sample(_ title: String) -> some View {
+    private var layoutPreviewValue: String {
+        let panes = viewModel.defaultLayout.paneCount
+        let inspector = viewModel.defaultInspectorVisible ? String(localized: "on") : String(localized: "off")
+        let shelf = viewModel.defaultShelfVisible ? String(localized: "on") : String(localized: "off")
+        return String(localized: "Panes: \(panes); Inspector \(inspector); File Shelf \(shelf)")
+    }
+    private func sample(_ title: LocalizedStringKey) -> some View {
         Text(title).font(.caption).foregroundStyle(.secondary).padding(6)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 4))
     }
-    private var storageExplanation: String {
+    private var storageExplanation: LocalizedStringKey {
         switch viewModel.defaultStoragePolicy {
-        case .localOnly: "Cho phép ghi vào thư mục cục bộ và ổ ngoài. Chặn ghi vào vị trí cloud đã nhận diện."
-        case .iCloudAllowed: "Cho phép ghi vào thư mục cục bộ, ổ ngoài và iCloud. Chặn ghi vào cloud khác đã nhận diện."
-        case .unrestricted: "Cho phép ghi vào các vị trí được macOS cấp quyền. Quy tắc bảo vệ Evidence tiếp tục được áp dụng."
+        case .localOnly: "Allows writes to local folders and external disks. Blocks writes to recognized cloud locations."
+        case .iCloudAllowed: "Allows writes to local folders, external disks and iCloud. Blocks other recognized cloud locations."
+        case .unrestricted: "Allows writes to any location macOS permits. Evidence protection still applies."
         }
     }
-    private func hint(_ text: String) -> some View {
+    private func hint(_ text: LocalizedStringKey) -> some View {
         Text(text).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
     }
-    private func shortcut(_ title: String, _ keys: String) -> some View {
-        LabeledContent { Text(keys).monospaced() } label: { Text(title) }
+    private func shortcut(_ title: LocalizedStringKey, _ keys: String) -> some View {
+        LabeledContent { Text(verbatim: keys).monospaced() } label: { Text(title) }
     }
 
     private var indexManager: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Chỉ mục OCR").font(.title2)
+            Text("OCR Indexes").font(.title2)
             Picker("Workspace", selection: $viewModel.selectedIndexWorkspaceID) {
-                ForEach(viewModel.workspaces) { Text($0.name).tag(Optional($0.id)) }
+                ForEach(viewModel.workspaces) { Text(verbatim: $0.name).tag(Optional($0.id)) }
             }.disabled(viewModel.isClearingIndex || viewModel.showsIndexClearConfirmation)
                 .accessibilityIdentifier("settingsIndexWorkspace")
-            if viewModel.isLoadingIndex { ProgressView("Đang đọc chỉ mục…").controlSize(.small) }
+            if viewModel.isLoadingIndex { ProgressView("Reading index…").controlSize(.small) }
             else {
-                Text("\(viewModel.indexedDocuments.count) tài liệu · \(viewModel.indexedDocuments.reduce(0) { $0 + $1.pageCount }) trang / khung ảnh")
+                Text("Documents: \(viewModel.indexedDocuments.count) · Pages / image frames: \(viewModel.indexedDocuments.reduce(0) { $0 + $1.pageCount })")
                     .accessibilityIdentifier("settingsIndexSummary")
             }
             List(viewModel.indexedDocuments, id: \.source.key) { document in
-                LabeledContent(document.source.url.lastPathComponent, value: "\(document.pageCount) trang")
+                LabeledContent { Text("Pages: \(document.pageCount)") } label: { Text(verbatim: document.source.url.lastPathComponent) }
             }.accessibilityIdentifier("settingsIndexDocuments")
             if let message = viewModel.indexMessage {
                 Text(message).font(.callout).textSelection(.enabled).accessibilityIdentifier("settingsIndexMessage")
             }
-            hint("Xóa chỉ mục chỉ xóa văn bản và ánh xạ OCR cục bộ của Workspace được chọn. Tài liệu nguồn được giữ nguyên; có thể lập chỉ mục lại từ công cụ OCR.")
+            hint("Clearing an index removes only the local OCR text and mappings of the selected Workspace. Source documents stay unchanged and can be indexed again from the OCR tool.")
             HStack {
-                Button("Xóa chỉ mục…", role: .destructive) { viewModel.requestIndexClear() }
+                Button("Clear Index…", role: .destructive) { viewModel.requestIndexClear() }
                     .disabled(!viewModel.canManageIndex).accessibilityIdentifier("settingsClearIndex")
                 Spacer()
-                Button("Xong") { viewModel.showsIndexManager = false }
+                Button("Done") { viewModel.showsIndexManager = false }
                     .disabled(viewModel.isClearingIndex || viewModel.showsIndexClearConfirmation)
                     .keyboardShortcut(.cancelAction).accessibilityIdentifier("settingsIndexDone")
             }
@@ -257,11 +284,11 @@ struct SettingsView: View {
             .onChange(of: viewModel.showsIndexClearConfirmation) { _, shown in
                 if !shown { viewModel.cancelIndexClear() }
             }
-            .alert("Xóa chỉ mục OCR?", isPresented: $viewModel.showsIndexClearConfirmation) {
-                Button("Hủy", role: .cancel) { viewModel.cancelIndexClear() }
-                Button("Xóa chỉ mục", role: .destructive) { viewModel.confirmIndexClear() }
+            .alert("Clear OCR Index?", isPresented: $viewModel.showsIndexClearConfirmation) {
+                Button("Cancel", role: .cancel) { viewModel.cancelIndexClear() }
+                Button("Clear Index", role: .destructive) { viewModel.confirmIndexClear() }
             } message: {
-                Text("Xóa văn bản OCR đã lưu của “\(viewModel.indexClearCandidate?.name ?? "")”. Tài liệu nguồn được giữ nguyên.")
+                Text("Removes the saved OCR text of “\(viewModel.indexClearCandidate?.name ?? "")”. Source documents stay unchanged.")
             }
     }
 }

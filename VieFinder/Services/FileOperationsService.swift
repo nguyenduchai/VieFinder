@@ -14,7 +14,7 @@ actor FileOperationsService: FileOperationsProviding {
         var result: NSURL?
         try FileManager.default.trashItem(at: url, resultingItemURL: &result)
         guard let result else {
-            throw BrowserFailure(title: "Trash location unavailable", reason: "The system did not return the trashed item's location.", url: url)
+            throw BrowserFailure(title: String(localized: "Trash location unavailable"), reason: String(localized: "The system did not return the trashed item's location."), url: url)
         }
         return result as URL
     }, authorize: @escaping MutationAuthorizer = { _, _ in }) { self.trash = trash; self.authorize = authorize }
@@ -42,8 +42,8 @@ actor FileOperationsService: FileOperationsProviding {
         try await authorize(operation, nil)
         let source = operation.source?.standardizedFileURL
         if let source {
-            guard source.isFileURL, source.path != "/" else { throw failure("Select an item inside a folder.", at: source) }
-            guard try stamp(source) != nil else { throw failure("The source no longer exists.", at: source) }
+            guard source.isFileURL, source.path != "/" else { throw failure(String(localized: "Select an item inside a folder."), at: source) }
+            guard try stamp(source) != nil else { throw failure(String(localized: "The source no longer exists."), at: source) }
         }
         if case .trash = operation, let source {
             return .completed(destination: try trash(source), replacedItemInTrash: nil)
@@ -63,7 +63,7 @@ actor FileOperationsService: FileOperationsProviding {
             try FilenameConflictResolver.validate(name)
             try validateDirectory(directory)
             destination = directory.appendingPathComponent(name)
-        case .trash: throw failure("Select an item to move to Trash.", at: source)
+        case .trash: throw failure(String(localized: "Select an item to move to Trash."), at: source)
         }
         destination = destination.standardizedFileURL
         try validateDirectory(destination.deletingLastPathComponent())
@@ -75,7 +75,7 @@ actor FileOperationsService: FileOperationsProviding {
             if attributes[.type] as? FileAttributeType == .typeDirectory {
                 let origin = source.resolvingSymlinksInPath().pathComponents
                 let parent = destination.deletingLastPathComponent().resolvingSymlinksInPath().pathComponents
-                guard !parent.starts(with: origin) else { throw failure("A folder cannot be placed inside itself.", at: destination) }
+                guard !parent.starts(with: origin) else { throw failure(String(localized: "A folder cannot be placed inside itself."), at: destination) }
             }
         }
         if unique || choice == .keepBoth { destination = try uniqueDestination(destination) }
@@ -117,10 +117,10 @@ actor FileOperationsService: FileOperationsProviding {
         func finishCopiedMove() throws {
             guard copiedMove, let source else { return }
             guard try stamp(source) == sourceStamp else {
-                throw failure("The copy was committed at \(destination.path), but the source changed and was retained. Inspect both before retrying.", at: source)
+                throw failure(String(localized: "The copy was committed at \(destination.path), but the source changed and was retained. Inspect both before retrying."), at: source)
             }
             do { try manager.removeItem(at: source) }
-            catch { throw failure("The copy was committed at \(destination.path), but the source could not be removed and was retained. Inspect both before retrying. \(error.localizedDescription)", at: source) }
+            catch { throw failure(String(localized: "The copy was committed at \(destination.path), but the source could not be removed and was retained. Inspect both before retrying. \(error.localizedDescription)"), at: source) }
         }
         var preserveStage = false
         defer { if !preserveStage { try? manager.removeItem(at: stage) } }
@@ -145,7 +145,7 @@ actor FileOperationsService: FileOperationsProviding {
             try Task.checkCancellation()
             try await authorize(operation, destination)
             if let existing {
-                guard try stamp(destination) == existing else { throw failure("The destination changed while preparing this operation. Try again to review the new item.", at: destination) }
+                guard try stamp(destination) == existing else { throw failure(String(localized: "The destination changed while preparing this operation. Try again to review the new item."), at: destination) }
                 try rename(payload, to: destination, flags: UInt32(RENAME_SWAP))
                 let oldItem: URL
                 do {
@@ -155,7 +155,7 @@ actor FileOperationsService: FileOperationsProviding {
                     do { try rename(payload, to: destination, flags: UInt32(RENAME_SWAP)) }
                     catch {
                         preserveStage = true
-                        throw failure("Replacement could not be rolled back. Both items are retained. Inspect \(destination.path) and recovery folder \(stage.path).", at: destination)
+                        throw failure(String(localized: "Replacement could not be rolled back. Both items are retained. Inspect \(destination.path) and recovery folder \(stage.path)."), at: destination)
                     }
                     throw error
                 }
@@ -173,11 +173,11 @@ actor FileOperationsService: FileOperationsProviding {
             if ownsOriginal, !preserveStage, let source, try stamp(payload) != nil {
                 // Never remove a moved original as temporary-file cleanup.
                 do {
-                    guard try stamp(source) == nil else { throw failure("The original name is occupied.", at: source) }
+                    guard try stamp(source) == nil else { throw failure(String(localized: "The original name is occupied."), at: source) }
                     try manager.moveItem(at: payload, to: source)
                 } catch {
                     preserveStage = true
-                    throw failure("The move failed. Data is retained at \(payload.path); the original location is \(source.path). Recover this item before retrying. \(error.localizedDescription)", at: payload)
+                    throw failure(String(localized: "The move failed. Data is retained at \(payload.path); the original location is \(source.path). Recover this item before retrying. \(error.localizedDescription)"), at: payload)
                 }
             }
             throw error
@@ -185,10 +185,10 @@ actor FileOperationsService: FileOperationsProviding {
     }
 
     private func validateDirectory(_ url: URL) throws {
-        guard url.isFileURL else { throw failure("Choose a local folder.", at: url) }
+        guard url.isFileURL else { throw failure(String(localized: "Choose a local folder."), at: url) }
         let values = try url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey, .isPackageKey])
         guard values.isDirectory == true, values.isSymbolicLink != true, values.isPackage != true else {
-            throw failure("Choose a regular folder as the destination.", at: url)
+            throw failure(String(localized: "Choose a regular folder as the destination."), at: url)
         }
     }
 
@@ -223,6 +223,6 @@ actor FileOperationsService: FileOperationsProviding {
     }
 
     private func failure(_ reason: String, at url: URL?) -> BrowserFailure {
-        BrowserFailure(title: "Unable to complete file operation", reason: reason, url: url)
+        BrowserFailure(title: String(localized: "Unable to complete file operation"), reason: reason, url: url)
     }
 }

@@ -11,7 +11,7 @@ actor FileSearchService: FileSearching {
         let roots = try distinctRoots(request.roots)
         let lower = query.modifiedFromDay
         let upper = query.modifiedThroughDay.flatMap { FileSearchQuery.calendar.date(byAdding: .day, value: 1, to: $0) }
-        guard query.modifiedThroughDay == nil || upper != nil else { throw FileSearchFailure("The last modified date is outside the supported range.") }
+        guard query.modifiedThroughDay == nil || upper != nil else { throw FileSearchFailure(String(localized: "The last modified date is outside the supported range.")) }
         var hits: [Data: FileSearchHit] = [:], count = 0
         for (index, root) in roots.enumerated() {
             try Task.checkCancellation()
@@ -19,7 +19,7 @@ actor FileSearchService: FileSearching {
             let entries: [CompareEntry]
             do { entries = try await tree.metadataSnapshot(root) }
             catch is CancellationError { throw CancellationError() }
-            catch { throw FileSearchFailure("Search incomplete at \(root.path): \(error.localizedDescription) No partial results were published. Check access/availability, then search again.") }
+            catch { throw FileSearchFailure(String(localized: "Search incomplete at \(root.path): \(error.localizedDescription) No partial results were published. Check access/availability, then search again.")) }
             for entry in entries {
                 try Task.checkCancellation(); count += 1
                 if matches(entry, query: query, lower: lower, upper: upper) {
@@ -37,12 +37,12 @@ actor FileSearchService: FileSearching {
 
     func validate(_ hit: FileSearchHit) async throws {
         do { try await tree.validateSnapshotEntry(hit.entry, root: hit.root) }
-        catch { throw FileSearchFailure("The result changed or is unavailable. Search again before showing it in a pane. " + error.localizedDescription) }
+        catch { throw FileSearchFailure(String(localized: "The result changed or is unavailable. Search again before showing it in a pane. ") + error.localizedDescription) }
     }
 
     private func distinctRoots(_ input: [URL]) throws -> [URL] {
         guard !input.isEmpty, input.allSatisfy({ $0.isFileURL && $0.path.hasPrefix("/") }) else {
-            throw FileSearchFailure("Open a folder in a Workspace pane first. Search uses only those folder roots and their existing permissions.")
+            throw FileSearchFailure(String(localized: "Open a folder in a Workspace pane first. Search uses only those folder roots and their existing permissions."))
         }
         let normalized: [URL] = input.map { $0.standardizedFileURL }
         let sorted: [URL] = normalized.sorted { a, b in

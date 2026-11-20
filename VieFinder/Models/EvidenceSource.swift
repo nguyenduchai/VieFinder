@@ -40,11 +40,11 @@ enum EvidenceError: LocalizedError {
     case readOnly(URL), regularFilesOnly, changedSource, invalidHash, missingDestination
     var errorDescription: String? {
         switch self {
-        case let .readOnly(url): "EVIDENCE — READ ONLY: this action would change a protected source or its containing folder: \(url.path). Choose an unprotected destination."
-        case .regularFilesOnly: "Copy as Evidence requires regular local files. Folders, packages, links and special files are not given a verification claim."
-        case .changedSource: "The source changed during verification. The copy is not verified. Retain it for review and repeat from a stable source."
-        case .invalidHash: "The hash provider returned an invalid SHA-256 result. Verification failed."
-        case .missingDestination: "The copy service did not return its actual destination. Verification failed."
+        case let .readOnly(url): String(localized: "EVIDENCE — READ ONLY: this action would change a protected source or its containing folder: \(url.path). Choose an unprotected destination.")
+        case .regularFilesOnly: String(localized: "Copy as Evidence requires regular local files. Folders, packages, links and special files are not given a verification claim.")
+        case .changedSource: String(localized: "The source changed during verification. The copy is not verified. Retain it for review and repeat from a stable source.")
+        case .invalidHash: String(localized: "The hash provider returned an invalid SHA-256 result. Verification failed.")
+        case .missingDestination: String(localized: "The copy service did not return its actual destination. Verification failed.")
         }
     }
 }

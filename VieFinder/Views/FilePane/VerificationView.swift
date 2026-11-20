@@ -7,7 +7,7 @@ struct VerificationView: View {
         VStack(alignment: .leading, spacing: 8) {
             if let stage = operations.verificationStage {
                 HStack {
-                    Text(stage.rawValue).font(.headline)
+                    Text(stage.localizedTitle).font(.headline)
                     Spacer()
                     Button("Cancel Verification") { operations.cancelVerification() }
                         .accessibilityIdentifier("cancelVerification")
@@ -23,15 +23,15 @@ struct VerificationView: View {
                         VStack(alignment: .leading, spacing: 10) {
                             ForEach(operations.verificationRecords) { record in
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Label(record.status.rawValue + " — " + record.source.lastPathComponent,
+                                    Label(record.status.localizedTitle + " — " + record.source.lastPathComponent,
                                           systemImage: record.status == .verified ? "checkmark.shield" : "exclamationmark.triangle")
                                         .font(.headline).accessibilityIdentifier("verificationResult")
                                     Text(record.detail)
                                     Text("Source: \(record.source.path)")
                                     Text("Recorded \(record.verifiedAt.formatted(date: .abbreviated, time: .standard))")
                                     Text("Destination\(record.copyCommitted ? "" : " (requested; no confirmed copy)"): \(record.destination.path)")
-                                    Text("Source SHA-256: \(record.sourceHash ?? "Unavailable")")
-                                    Text("Destination SHA-256: \(record.destinationHash ?? "Unavailable")")
+                                    Text("Source SHA-256: \(record.sourceHash ?? String(localized: "Unavailable"))")
+                                    Text("Destination SHA-256: \(record.destinationHash ?? String(localized: "Unavailable"))")
                                 }.font(.caption).textSelection(.enabled)
                             }
                         }.frame(maxWidth: .infinity, alignment: .leading)

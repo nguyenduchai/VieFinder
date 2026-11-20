@@ -54,8 +54,8 @@ private struct FileConflictSheet: View {
                 .font(.headline)
             Text(conflict.destination.deletingLastPathComponent().path).textSelection(.enabled)
             Text(conflict.canReplace
-                 ? "Replace puts the previous item in Trash. Restore it by dragging it out in Finder. A replaced folder is replaced in full; its contents are not merged."
-                 : "Source and destination refer to the same item. Choose Keep Both to create a separate copy.")
+                 ? String(localized: "Replace puts the previous item in Trash. Restore it by dragging it out in Finder. A replaced folder is replaced in full; its contents are not merged.")
+                 : String(localized: "Source and destination refer to the same item. Choose Keep Both to create a separate copy."))
             Toggle("Apply to all conflicts in this operation", isOn: $applyToAll)
             HStack {
                 Button("Cancel", role: .cancel) { choose(.cancel) }.keyboardShortcut(.cancelAction)

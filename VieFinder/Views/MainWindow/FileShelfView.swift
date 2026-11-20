@@ -28,7 +28,7 @@ struct FileShelfView: View {
                 Button("Move to Active Pane…") { workspaces.reviewShelf(move: true) }
                     .disabled(!workspaces.canMoveShelf).accessibilityIdentifier("moveShelfToPane")
                 if let destination = workspaces.panes.activePane.browser.currentURL {
-                    Text("Destination: " + destination.path).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                    Text(String(localized: "Destination: ") + destination.path).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                         .help(destination.path).accessibilityIdentifier("shelfDestination")
                 } else { Text("Open a destination folder in a pane.").font(.caption).foregroundStyle(.secondary) }
                 if shelf.isBusy { ProgressView().controlSize(.small) }
@@ -44,7 +44,7 @@ struct FileShelfReviewView: View {
     let confirm: () -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(review.move ? "Review Shelf Move" : "Review Shelf Copy").font(.title2)
+            Text(review.move ? String(localized: "Review Shelf Move") : String(localized: "Review Shelf Copy")).font(.title2)
             Text("\(review.entries.count) item(s) to \(review.destination.path)").textSelection(.enabled)
             ScrollView {
                 VStack(alignment: .leading, spacing: 6) {
@@ -54,7 +54,7 @@ struct FileShelfReviewView: View {
             Text("Each source is checked again before its transfer and every retry. Existing name conflicts require a decision; Keep Both remains the default. Removing a reference never deletes its source.")
                 .font(.callout).foregroundStyle(.secondary)
             HStack { Spacer(); Button("Cancel", action: cancel).keyboardShortcut(.cancelAction)
-                Button(review.move ? "Move Reviewed Items" : "Copy Reviewed Items", action: confirm)
+                Button(review.move ? String(localized: "Move Reviewed Items") : String(localized: "Copy Reviewed Items"), action: confirm)
                     .accessibilityIdentifier("confirmShelfTransfer")
             }
         }.padding(20).frame(width: 580).accessibilityElement(children: .contain).accessibilityIdentifier("shelfReview")

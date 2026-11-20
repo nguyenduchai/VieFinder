@@ -42,7 +42,7 @@ final class TransferManager {
 
     /// Acquire scopes before any background preparation. A scope remains owned
     /// through waiting, conflict, cancellation, commit and listing refresh.
-    func enqueue(_ operations: [FileOperation], service: any FileOperationsProviding, origin: String = "Originating pane",
+    func enqueue(_ operations: [FileOperation], service: any FileOperationsProviding, origin: String = String(localized: "Originating pane"),
                  validate: @escaping @MainActor (FileOperation) throws -> Void = { _ in },
                  canPresent: @escaping @MainActor () -> Bool = { true },
                  conflict: @escaping @MainActor (FileConflict) async -> ConflictDecision,
@@ -82,7 +82,7 @@ final class TransferManager {
     func cancel(_ id: UUID) {
         guard let index = index(id), tasks[index].isPending, let request = requests[id] else { return }
         request.monitor.cancel()
-        tasks[index].detail = "Cancelling; waiting for safe cleanup"
+        tasks[index].detail = String(localized: "Cancelling; waiting for safe cleanup")
         if conflictOwner == id { request.cancelConflict() }
         if let worker = workers[id] { worker.cancel() }
         else {
@@ -111,7 +111,7 @@ final class TransferManager {
     func storageDidUnmount(_ root: URL) {
         for task in tasks where task.isPending {
             guard let request = requests[task.id], (request.operation.storageURLs + request.paths).contains(where: { storageContains(root, $0) }) else { continue }
-            interruptionReasons[task.id] = "Volume disconnected. Work stopped safely; reconnect, inspect both locations and explicitly Retry."
+            interruptionReasons[task.id] = String(localized: "Volume disconnected. Work stopped safely; reconnect, inspect both locations and explicitly Retry.")
             cancel(task.id)
         }
     }
@@ -125,7 +125,7 @@ final class TransferManager {
             }
             guard !blocked else { continue }
             running.insert(task.id)
-            if let i = index(task.id) { tasks[i].status = .running; tasks[i].startedAt = Date(); tasks[i].detail = "Preparing" }
+            if let i = index(task.id) { tasks[i].status = .running; tasks[i].startedAt = Date(); tasks[i].detail = String(localized: "Preparing") }
             workers[task.id] = Task { await execute(task.id, request) }
         }
         releaseIfIdle()
@@ -178,7 +178,7 @@ final class TransferManager {
         }
         try Task.checkCancellation()
         conflictOwner = id
-        if let i = index(id) { tasks[i].detail = "Waiting for conflict decision" }
+        if let i = index(id) { tasks[i].detail = String(localized: "Waiting for conflict decision") }
         defer { conflictOwner = nil }
         return await withTaskCancellationHandler { await request.conflict(item) } onCancel: {
             Task { @MainActor in request.cancelConflict() }
@@ -195,13 +195,13 @@ final class TransferManager {
         tasks[i].completedAt = Date(); tasks[i].bytesPerSecond = 0
         if case let .completed(destination, _) = result { tasks[i].actualDestination = destination }
         if let failure { tasks[i].status = .failed; tasks[i].detail = failure }
-        else if cancelled { tasks[i].status = .cancelled; tasks[i].detail = interruptionReasons[id] ?? "Cancelled; any committed item is retained" }
+        else if cancelled { tasks[i].status = .cancelled; tasks[i].detail = interruptionReasons[id] ?? String(localized: "Cancelled; any committed item is retained") }
         else {
             tasks[i].status = .completed
             if case let .completed(destination, _) = result {
                 tasks[i].actualDestination = destination
-                tasks[i].detail = request.monitor.snapshot().stage == .verifying ? "Completed; copy hash matched" : "Completed"
-            } else { tasks[i].detail = "Skipped; destination kept" }
+                tasks[i].detail = request.monitor.snapshot().stage == .verifying ? String(localized: "Completed; copy hash matched") : String(localized: "Completed")
+            } else { tasks[i].detail = String(localized: "Skipped; destination kept") }
         }
         running.remove(id); workers[id] = nil
         for (key, waiter) in waiters where !waiter.0.contains(where: { id in tasks.contains { $0.id == id && $0.isPending } }) {
@@ -213,7 +213,7 @@ final class TransferManager {
         guard let i = index(id) else { return }
         tasks[i].totalBytes = value.totalBytes; tasks[i].completedBytes = value.completedBytes
         tasks[i].bytesPerSecond = speed; tasks[i].stage = value.stage
-        if tasks[i].detail != "Waiting for conflict decision", requests[id]?.monitor.isCancelled != true { tasks[i].detail = value.stage.rawValue }
+        if tasks[i].detail != String(localized: "Waiting for conflict decision"), requests[id]?.monitor.isCancelled != true { tasks[i].detail = value.stage.rawValue }
     }
     private func releaseIfIdle() {
         if isActive, preparing == 0, running.isEmpty, !tasks.contains(where: \.isPending) { isActive = false; session.end() }

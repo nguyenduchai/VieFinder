@@ -8,16 +8,19 @@ protocol VolumeProviding: Sendable {
 actor MountedVolumeService: VolumeProviding {
     func mountedVolumes() async throws -> [StorageVolume] {
         let keys: Set<URLResourceKey> = [.volumeLocalizedNameKey, .volumeIsInternalKey, .volumeIsLocalKey,
-                                        .volumeIsRemovableKey, .volumeIsEjectableKey]
+                                        .volumeIsRemovableKey, .volumeIsEjectableKey, .volumeTotalCapacityKey,
+                                        .volumeAvailableCapacityKey, .volumeAvailableCapacityForImportantUsageKey]
         guard let urls = FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: Array(keys), options: [.skipHiddenVolumes]) else {
-            throw BrowserFailure(title: "Storage unavailable", reason: "macOS could not list mounted volumes. Try refreshing Storage.", url: nil)
+            throw BrowserFailure(title: String(localized: "Storage unavailable"), reason: String(localized: "macOS could not list mounted volumes. Try refreshing Storage."), url: nil)
         }
         return try urls.map { url in
             try Task.checkCancellation()
             let values = try? url.resourceValues(forKeys: keys)
+            let available = values?.volumeAvailableCapacityForImportantUsage ?? values?.volumeAvailableCapacity.map(Int64.init)
             return StorageVolume(url: url.standardizedFileURL, name: values?.volumeLocalizedName ?? (url.lastPathComponent.isEmpty ? url.path : url.lastPathComponent),
                                  isInternal: values?.volumeIsInternal, isLocal: values?.volumeIsLocal,
-                                 isRemovable: values?.volumeIsRemovable, isEjectable: values?.volumeIsEjectable)
+                                 isRemovable: values?.volumeIsRemovable, isEjectable: values?.volumeIsEjectable,
+                                 totalCapacity: values?.volumeTotalCapacity.map(Int64.init), availableCapacity: available)
         }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 }
@@ -61,6 +64,16 @@ final class VolumeService {
         } catch {
             if request == revision { failure = error.localizedDescription }
         }
+    }
+
+    /// Asks macOS to unmount and eject a removable volume. Failures are reported, never retried silently.
+    func eject(_ volume: StorageVolume) async {
+        let url = volume.url
+        let result: String? = await Task.detached {
+            do { try NSWorkspace.shared.unmountAndEjectDevice(at: url); return nil }
+            catch { return error.localizedDescription }
+        }.value
+        if let result { failure = result } else { await refresh() }
     }
 
     func unavailableVolume(containing url: URL) -> URL? { unavailableRoots.first { storageContains($0, url) } }

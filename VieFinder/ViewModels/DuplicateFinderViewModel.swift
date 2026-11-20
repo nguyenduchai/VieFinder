@@ -17,11 +17,11 @@ final class DuplicateFinderViewModel {
     private(set) var isChoosing = false
     private(set) var progress: DuplicateScanProgress?
     private(set) var failure: String?
-    private(set) var message = "Choose a folder. Candidates use name and size without reading contents; Exact reads SHA-256 only when you start."
+    private(set) var message = String(localized: "Choose a folder. Candidates use name and size without reading contents; Exact reads SHA-256 only when you start.")
     var selection: Set<Data> = []
     var mode: DuplicateDetectionMode = .candidates {
         didSet {
-            if mode != oldValue { cancel(); clear(); message = "Mode changed. Start an explicit scan." }
+            if mode != oldValue { cancel(); clear(); message = String(localized: "Mode changed. Start an explicit scan.") }
         }
     }
     var canFind: Bool { root != nil && !isBusy && !isChoosing }
@@ -38,12 +38,12 @@ final class DuplicateFinderViewModel {
     }
     func setRoot(_ url: URL) {
         guard !isBusy else { return }
-        request = UUID(); root = url; clear(); message = "Ready. Choose a mode and start the scan."
+        request = UUID(); root = url; clear(); message = String(localized: "Ready. Choose a mode and start the scan.")
     }
     func find() {
         guard canFind, let root else { return }
         request = UUID(); let id = request, mode = mode, service = service
-        clear(); isBusy = true; message = mode == .candidates ? "Reading candidate metadata…" : "Exact SHA-256 scan requested…"
+        clear(); isBusy = true; message = mode == .candidates ? String(localized: "Reading candidate metadata…") : String(localized: "Exact SHA-256 scan requested…")
         task = Task { [self] in
             let scoped = root.startAccessingSecurityScopedResource()
             defer { if scoped { root.stopAccessingSecurityScopedResource() }; finish(id) }
@@ -54,21 +54,21 @@ final class DuplicateFinderViewModel {
                 guard request == id else { return }
                 result = value; rows = value.rows; selection = []
                 message = value.mode == .candidates
-                    ? "Candidate groups: \(value.groups.count). Equal names and sizes do not establish equal contents."
-                    : "SHA-256 groups: \(value.groups.count) at the recorded time. Review files manually; no files were selected automatically."
+                    ? String(localized: "Candidate groups: \(value.groups.count). Equal names and sizes do not establish equal contents.")
+                    : String(localized: "SHA-256 groups: \(value.groups.count) at the recorded time. Review files manually; no files were selected automatically.")
             } catch {
                 guard request == id else { return }
-                failure = error.localizedDescription; message = "Scan incomplete. No partial duplicate result was published."
+                failure = error.localizedDescription; message = String(localized: "Scan incomplete. No partial duplicate result was published.")
             }
         }
     }
     func cancel() {
         request = UUID(); task?.cancel(); task = nil; isBusy = false; progress = nil
-        message = "Cancelled. No partial duplicate result was published."
+        message = String(localized: "Cancelled. No partial duplicate result was published.")
     }
     func storageDidUnmount(_ volume: URL) {
         guard let root, storageContains(volume, root) || storageContains(root, volume) else { return }
-        cancel(); clear(); failure = "The scan volume disconnected. Reconnect and start a new scan explicitly."
+        cancel(); clear(); failure = String(localized: "The scan volume disconnected. Reconnect and start a new scan explicitly.")
     }
     private func clear() { result = nil; rows = []; selection = []; progress = nil; failure = nil }
     private func update(_ value: DuplicateScanProgress, id: UUID) { if request == id { progress = value } }
