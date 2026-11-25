@@ -33,6 +33,13 @@ final class SettingsViewModel {
     var defaultHashAlgorithm: HashAlgorithm { get { settings.defaultHashAlgorithm } set { settings.defaultHashAlgorithm = newValue } }
     var defaultStoragePolicy: StoragePolicy { get { settings.defaultStoragePolicy } set { settings.defaultStoragePolicy = newValue } }
     var defaultSearchMode: WorkspaceSearchMode { get { settings.defaultSearchMode } set { settings.defaultSearchMode = newValue } }
+    var activityRetentionDays: Int {
+        get { settings.activityRetentionDays }
+        set { settings.activityRetentionDays = newValue; library?.activity.retentionDays = newValue }
+    }
+    var activityEntryCount: Int { library?.activity.entries.count ?? 0 }
+    var showsActivityClearConfirmation = false
+    func clearActivityLog() { library?.activity.clear(); showsActivityClearConfirmation = false }
     /// The interface language chosen in Settings; it applies the next time VieFinder opens.
     var appLanguage: AppLanguage = AppLanguage.current { didSet { appLanguage.apply() } }
     let launchLanguage = AppLanguage.current

@@ -17,6 +17,9 @@ final class BatchRenameViewModel {
     private(set) var isBusy = false
     private(set) var isApplying = false
     private(set) var failure: String?
+    var activity: ActivityJournal?
+    var activityWorkspaceID: UUID?
+    private var activityEntryID: UUID?
     private(set) var message = String(localized: "Edit the rules, then Preview. No names change until you click Apply.")
     var rules = BatchRenameRules() {
         didSet {
@@ -93,6 +96,7 @@ final class BatchRenameViewModel {
             else if let preview { outcome = await service.apply(preview) }
             else { return }
             journal = outcome.journal; failure = outcome.failure; self.preview = nil
+            recordActivity(undo: undo, before: savedJournal, preview: preview, outcome: outcome)
             if let error = outcome.failure { message = error }
             else { message = undo ? String(localized: "Batch undone. Original names restored.") : String(localized: "Batch applied. Undo is available until this sheet closes.") }
             // Refresh uses a fresh task: cancelling Apply cannot cancel publication of actual disk state.
@@ -100,6 +104,32 @@ final class BatchRenameViewModel {
             await Task { @MainActor in await refresh(operations) }.value
         }
     }
+    /// Mirrors Apply and the sheet's own Undo in the Activity Log while folder access is held.
+    private func recordActivity(undo: Bool, before: BatchRenameJournal?, preview: BatchRenamePreview?, outcome: BatchRenameOutcome) {
+        guard let activity, let activityWorkspaceID else { return }
+        if undo {
+            guard let before, let id = activityEntryID, let target = activity.entry(id) else { return }
+            let left = Set(outcome.journal?.entries.map(\.id) ?? [])
+            let restored = before.entries.filter { !left.contains($0.id) }.map { applied in
+                let url = before.root.appendingPathComponent(applied.original)
+                return ActivityItem(change: .relocated, original: before.root.appendingPathComponent(applied.renamed), result: url, stamp: ActivityStamp.read(url))
+            }
+            activity.recordReversal(of: target, items: restored, blocked: [], failure: outcome.failure)
+            return
+        }
+        guard let preview else { return }
+        let applied = outcome.journal?.entries ?? []
+        let items = applied.map { change in
+            let url = preview.root.appendingPathComponent(change.renamed)
+            return ActivityItem(change: .relocated, original: preview.root.appendingPathComponent(change.original), result: url,
+                                stamp: change.stamp == nil ? nil : ActivityStamp.read(url))
+        }
+        let requested = preview.rows.filter(\.changes).count
+        let entry = activity.record(ActivityEntry(workspaceID: activityWorkspaceID, kind: .batchRename, items: items,
+            requested: requested, completed: items.count, failure: outcome.failure, sourceFolder: preview.root))
+        activityEntryID = entry.id
+    }
+
     private func checkVolume() throws {
         if let root, let missing = unavailable(root) { throw FileBrowserViewModel.volumeFailure(missing, at: root) }
     }

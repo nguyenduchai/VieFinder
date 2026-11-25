@@ -271,6 +271,26 @@
         }
       }
     },
+    "%lld days": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ngày"
+          }
+        }
+      }
+    },
+    "%lld entries": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld mục"
+          }
+        }
+      }
+    },
     "%lld entries compared by metadata. Same does not establish equal content.": {
       "localizations": {
         "vi": {
@@ -351,12 +371,68 @@
         }
       }
     },
+    "%lld items were left as they are. Details are in the Activity Log.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld mục được giữ nguyên. Chi tiết có trong Nhật ký thao tác."
+          }
+        }
+      }
+    },
+    "%lld more in the CSV export": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Còn %lld mục nữa trong tệp CSV xuất ra"
+          }
+        }
+      }
+    },
+    "%lld not changed": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld mục không đổi"
+          }
+        }
+      }
+    },
+    "%lld not verified": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld mục chưa xác minh"
+          }
+        }
+      }
+    },
     "%lld of %lld": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld / %lld"
+          }
+        }
+      }
+    },
+    "%lld of %lld changed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld of %2$lld changed"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã đổi %1$lld/%2$lld"
           }
         }
       }
@@ -537,6 +613,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld°"
+          }
+        }
+      }
+    },
+    "30 Days": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 ngày"
+          }
+        }
+      }
+    },
+    "7 Days": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 ngày"
           }
         }
       }
@@ -841,6 +937,46 @@
         }
       }
     },
+    "Activity": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhật ký"
+          }
+        }
+      }
+    },
+    "Activity Log": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhật ký thao tác"
+          }
+        }
+      }
+    },
+    "Activity Log · ⌥⌘L": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhật ký thao tác · ⌥⌘L"
+          }
+        }
+      }
+    },
+    "Activity Log…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhật ký thao tác…"
+          }
+        }
+      }
+    },
     "Add PDF / Images…": {
       "localizations": {
         "vi": {
@@ -972,6 +1108,16 @@
         }
       }
     },
+    "All Workspaces": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi hồ sơ"
+          }
+        }
+      }
+    },
     "Allow VieFinder to write to %@ in every Workspace and window? This protection applies within VieFinder and is not a hardware write blocker.": {
       "localizations": {
         "vi": {
@@ -1028,6 +1174,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cho phép ghi vào thư mục cục bộ, ổ ngoài và iCloud. Chặn các vị trí đám mây khác đã nhận diện."
+          }
+        }
+      }
+    },
+    "Already undone.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã hoàn tác rồi."
           }
         }
       }
@@ -1108,6 +1264,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không dựng được một khung ảnh."
+          }
+        }
+      }
+    },
+    "An operational log for review and troubleshooting — not a legal audit trail. Verification reports are still exported separately.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhật ký vận hành để tra cứu và gỡ lỗi — không phải audit trail pháp lý. Báo cáo xác minh chứng cứ vẫn xuất riêng."
           }
         }
       }
@@ -1323,6 +1489,26 @@
         }
       }
     },
+    "Batch rename %lld items": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đổi tên hàng loạt %lld mục"
+          }
+        }
+      }
+    },
+    "Batch rename “%@”": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đổi tên hàng loạt “%@”"
+          }
+        }
+      }
+    },
     "Batch Rename…": {
       "localizations": {
         "vi": {
@@ -1349,6 +1535,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tốc độ bit (ước tính, bps)"
+          }
+        }
+      }
+    },
+    "Blocked": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bị chặn"
           }
         }
       }
@@ -1562,6 +1758,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đã huỷ trước khi ghi bản sao."
+          }
+        }
+      }
+    },
+    "Cancelled before all items were transferred.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã huỷ trước khi chuyển hết các mục."
           }
         }
       }
@@ -1798,12 +2004,42 @@
         }
       }
     },
+    "Change the filters or search text.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đổi bộ lọc hoặc từ khoá tìm kiếm."
+          }
+        }
+      }
+    },
+    "Changed after the operation (size, date or identity differ). Left as it is.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã thay đổi sau thao tác (kích thước, ngày sửa hoặc định danh khác). Giữ nguyên."
+          }
+        }
+      }
+    },
     "Changes are saved on this Mac.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Các thay đổi được lưu trên máy Mac này."
+          }
+        }
+      }
+    },
+    "Check": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểm tra"
           }
         }
       }
@@ -1844,6 +2080,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đang kiểm tra đích thả…"
+          }
+        }
+      }
+    },
+    "Checking items…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang kiểm tra các mục…"
           }
         }
       }
@@ -2118,6 +2364,26 @@
         }
       }
     },
+    "Clear Activity Log": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xoá nhật ký thao tác"
+          }
+        }
+      }
+    },
+    "Clear Activity Log…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xoá nhật ký thao tác…"
+          }
+        }
+      }
+    },
     "Clear Completed": {
       "localizations": {
         "vi": {
@@ -2184,6 +2450,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Xoá chỉ mục OCR?"
+          }
+        }
+      }
+    },
+    "Clear the Activity Log?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xoá nhật ký thao tác?"
           }
         }
       }
@@ -2449,6 +2725,26 @@
         }
       }
     },
+    "Completed with warnings · %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoàn tất có cảnh báo · %@"
+          }
+        }
+      }
+    },
+    "Completed · every hash matches": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoàn tất · mọi mã băm đều khớp"
+          }
+        }
+      }
+    },
     "Completed; copy hash matched": {
       "localizations": {
         "vi": {
@@ -2509,6 +2805,26 @@
         }
       }
     },
+    "Copy %lld items": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao chép %lld mục"
+          }
+        }
+      }
+    },
+    "Copy %lld items as Evidence": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao chép %lld mục làm chứng cứ"
+          }
+        }
+      }
+    },
     "Copy & Hash": {
       "localizations": {
         "vi": {
@@ -2529,6 +2845,16 @@
         }
       }
     },
+    "Copy as Evidence “%@”": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao chép làm chứng cứ “%@”"
+          }
+        }
+      }
+    },
     "Copy as Evidence…": {
       "localizations": {
         "vi": {
@@ -2545,6 +2871,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đã ghi bản sao; chưa xác minh xong"
+          }
+        }
+      }
+    },
+    "Copy Details": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao chép chi tiết"
           }
         }
       }
@@ -2619,6 +2955,16 @@
         }
       }
     },
+    "Copy “%@”": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao chép “%@”"
+          }
+        }
+      }
+    },
     "Copying": {
       "extractionState": "manual",
       "localizations": {
@@ -2657,6 +3003,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bộ đếm phải bắt đầu từ số không âm, bước dương và độ rộng 1–12."
+          }
+        }
+      }
+    },
+    "Create %lld folders": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạo %lld thư mục"
           }
         }
       }
@@ -2922,6 +3278,16 @@
         }
       }
     },
+    "Deleted Workspace": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hồ sơ đã xoá"
+          }
+        }
+      }
+    },
     "Desktop": {
       "localizations": {
         "vi": {
@@ -3073,6 +3439,16 @@
         }
       }
     },
+    "Done. You can review it in the Activity Log.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xong. Bạn có thể xem lại trong Nhật ký thao tác."
+          }
+        }
+      }
+    },
     "Download explicitly before previewing": {
       "localizations": {
         "vi": {
@@ -3133,6 +3509,16 @@
         }
       }
     },
+    "Duplicate %lld items": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhân bản %lld mục"
+          }
+        }
+      }
+    },
     "Duplicate Finder": {
       "localizations": {
         "vi": {
@@ -3153,6 +3539,16 @@
         }
       }
     },
+    "Duplicate “%@”": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhân bản “%@”"
+          }
+        }
+      }
+    },
     "Duration (s)": {
       "localizations": {
         "vi": {
@@ -3169,6 +3565,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ví dụ: pdf"
+          }
+        }
+      }
+    },
+    "Each item is checked first: same file identity, same size and modification date, and its original name still free.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mỗi mục được kiểm tra trước: cùng định danh tệp, cùng kích thước và ngày sửa, và tên gốc vẫn còn trống."
           }
         }
       }
@@ -3293,12 +3699,72 @@
         }
       }
     },
+    "Entries": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Số mục"
+          }
+        }
+      }
+    },
     "Entry types differ.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Loại mục khác nhau."
+          }
+        }
+      }
+    },
+    "Error": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lỗi"
+          }
+        }
+      }
+    },
+    "Every entry is removed and recorded operations can no longer be undone from VieFinder. Files are not changed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi mục sẽ bị xoá và các thao tác đã ghi không còn hoàn tác được từ VieFinder. Tệp không bị thay đổi."
+          }
+        }
+      }
+    },
+    "Every item changed or its original place is taken. Nothing will be changed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi mục đều đã thay đổi hoặc chỗ cũ đã bị chiếm. Sẽ không có gì thay đổi."
+          }
+        }
+      }
+    },
+    "Evidence copies are never undone automatically. Review them in the verification report.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản sao chứng cứ không bao giờ được hoàn tác tự động. Hãy xem trong báo cáo xác minh."
+          }
+        }
+      }
+    },
+    "Evidence Copy": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao chép chứng cứ"
           }
         }
       }
@@ -3424,12 +3890,32 @@
         }
       }
     },
+    "Export CSV…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xuất CSV…"
+          }
+        }
+      }
+    },
     "Export Selected Pages": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Xuất các trang đã chọn"
+          }
+        }
+      }
+    },
+    "Export the entries shown to a CSV file": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xuất các mục đang hiện ra tệp CSV"
           }
         }
       }
@@ -3580,6 +4066,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thao tác tệp"
+          }
+        }
+      }
+    },
+    "File operations you perform in VieFinder appear here.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các thao tác tệp bạn làm trong VieFinder sẽ hiện ở đây."
           }
         }
       }
@@ -3896,6 +4392,16 @@
         }
       }
     },
+    "From": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Từ"
+          }
+        }
+      }
+    },
     "Gallery": {
       "localizations": {
         "vi": {
@@ -4147,6 +4653,16 @@
         }
       }
     },
+    "Identity, size and date match · original place is free": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khớp định danh, kích thước, ngày sửa · chỗ cũ còn trống"
+          }
+        }
+      }
+    },
     "Image": {
       "localizations": {
         "vi": {
@@ -4259,6 +4775,16 @@
         }
       }
     },
+    "Inside an Evidence Source. VieFinder never writes there.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nằm trong nguồn chứng cứ. VieFinder không bao giờ ghi vào đó."
+          }
+        }
+      }
+    },
     "Inspector": {
       "localizations": {
         "vi": {
@@ -4319,12 +4845,42 @@
         }
       }
     },
+    "Item now → after Undo": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục hiện tại → sau khi hoàn tác"
+          }
+        }
+      }
+    },
     "Items": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Mục"
+          }
+        }
+      }
+    },
+    "Items that changed after the operation are left alone. The others are reversed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các mục đã thay đổi sau thao tác được giữ nguyên. Các mục còn lại sẽ được đưa về như cũ."
+          }
+        }
+      }
+    },
+    "Its identity was not recorded.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không ghi được định danh của mục này."
           }
         }
       }
@@ -4345,6 +4901,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Giữ cả hai"
+          }
+        }
+      }
+    },
+    "Keep entries for": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ nhật ký trong"
           }
         }
       }
@@ -4395,6 +4961,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trái"
+          }
+        }
+      }
+    },
+    "Left as is": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ nguyên"
           }
         }
       }
@@ -4830,6 +5406,26 @@
         }
       }
     },
+    "Move %lld items": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di chuyển %lld mục"
+          }
+        }
+      }
+    },
+    "Move %lld items to Trash": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuyển %lld mục vào Thùng rác"
+          }
+        }
+      }
+    },
     "Move %lld items to Trash?": {
       "localizations": {
         "vi": {
@@ -4930,6 +5526,26 @@
         }
       }
     },
+    "Move “%@”": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di chuyển “%@”"
+          }
+        }
+      }
+    },
+    "Move “%@” to Trash": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuyển “%@” vào Thùng rác"
+          }
+        }
+      }
+    },
     "Name": {
       "localizations": {
         "vi": {
@@ -4946,6 +5562,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Xung đột tên tệp"
+          }
+        }
+      }
+    },
+    "Name taken": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tên đã bị chiếm"
           }
         }
       }
@@ -4997,6 +5623,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thư mục mới"
+          }
+        }
+      }
+    },
+    "New folder “%@”": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạo thư mục “%@”"
           }
         }
       }
@@ -5141,6 +5777,16 @@
         }
       }
     },
+    "No activity yet": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có thao tác nào"
+          }
+        }
+      }
+    },
     "No applicable changes. Resolve the row issues or change the rules, then Preview again.": {
       "localizations": {
         "vi": {
@@ -5201,6 +5847,26 @@
         }
       }
     },
+    "No longer at %@.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không còn ở %@."
+          }
+        }
+      }
+    },
+    "No longer in the Trash.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không còn trong Thùng rác."
+          }
+        }
+      }
+    },
     "No Matches": {
       "localizations": {
         "vi": {
@@ -5217,6 +5883,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không có kết quả cho “%@”."
+          }
+        }
+      }
+    },
+    "No matching activity": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có thao tác nào khớp"
           }
         }
       }
@@ -5318,6 +5994,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không"
+          }
+        }
+      }
+    },
+    "Not changed": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thay đổi"
+          }
+        }
+      }
+    },
+    "Note": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghi chú"
+          }
+        }
+      }
+    },
+    "Nothing can be undone safely": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có mục nào hoàn tác an toàn được"
+          }
+        }
+      }
+    },
+    "Nothing was changed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có gì thay đổi."
           }
         }
       }
@@ -5452,6 +6168,16 @@
         }
       }
     },
+    "On this Mac only · kept %lld days": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ trên máy Mac này · giữ %lld ngày"
+          }
+        }
+      }
+    },
     "On: reopens saved windows and Workspaces. Off: the next launch creates an empty Workspace; earlier Workspaces stay in the list.": {
       "localizations": {
         "vi": {
@@ -5478,6 +6204,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Một khung"
+          }
+        }
+      }
+    },
+    "Only %lld of %lld items can be redone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Only %1$lld of %2$lld items can be redone"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ làm lại được %1$lld trong %2$lld mục"
+          }
+        }
+      }
+    },
+    "Only %lld of %lld items can be undone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Only %1$lld of %2$lld items can be undone"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ hoàn tác được %1$lld trong %2$lld mục"
           }
         }
       }
@@ -5574,6 +6332,16 @@
         }
       }
     },
+    "Open Activity Log…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở nhật ký thao tác…"
+          }
+        }
+      }
+    },
     "Open Folder": {
       "localizations": {
         "vi": {
@@ -5610,6 +6378,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mở thư mục…"
+          }
+        }
+      }
+    },
+    "Open Full Log…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở nhật ký đầy đủ…"
           }
         }
       }
@@ -5660,6 +6438,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mở trong khung %lld"
+          }
+        }
+      }
+    },
+    "Operation": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thao tác"
           }
         }
       }
@@ -5914,6 +6702,16 @@
         }
       }
     },
+    "Passed": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đạt"
+          }
+        }
+      }
+    },
     "Password protected; page count unavailable": {
       "localizations": {
         "vi": {
@@ -5991,6 +6789,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Phiên bản PDF"
+          }
+        }
+      }
+    },
+    "Performed %@.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thực hiện lúc %@."
+          }
+        }
+      }
+    },
+    "Performed %@. Every item is still as VieFinder left it.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thực hiện lúc %@. Mọi mục vẫn đúng như lúc VieFinder để lại."
           }
         }
       }
@@ -6455,6 +7273,118 @@
         }
       }
     },
+    "Records renames, moves, copies, new folders, Trash and Evidence copies, kept on this Mac only. Undo (⌘Z) can reverse the 50 most recent operations for 7 days after checking each item. It is an operational log, not a legal audit trail.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghi lại đổi tên, di chuyển, sao chép, tạo thư mục, Thùng rác và sao chép chứng cứ; chỉ lưu trên máy Mac này. Hoàn tác (⌘Z) đảo ngược được 50 thao tác gần nhất trong 7 ngày, sau khi kiểm tra từng mục. Đây là nhật ký vận hành, không phải audit trail pháp lý."
+          }
+        }
+      }
+    },
+    "Redid %lld of %lld items": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Redid %1$lld of %2$lld items"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã làm lại %1$lld trong %2$lld mục"
+          }
+        }
+      }
+    },
+    "Redo": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Làm lại"
+          }
+        }
+      }
+    },
+    "Redo %lld Items": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Làm lại %lld mục"
+          }
+        }
+      }
+    },
+    "Redo This Operation…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Làm lại thao tác này…"
+          }
+        }
+      }
+    },
+    "Redo “%@”": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Làm lại “%@”"
+          }
+        }
+      }
+    },
+    "Redo “%@”?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Làm lại “%@”?"
+          }
+        }
+      }
+    },
+    "Redo: %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Làm lại: %@"
+          }
+        }
+      }
+    },
+    "Redo: %lld of %lld items.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Redo: %1$lld of %2$lld items."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Làm lại: %1$lld/%2$lld mục."
+          }
+        }
+      }
+    },
+    "Redoing…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang làm lại…"
+          }
+        }
+      }
+    },
     "Refresh": {
       "localizations": {
         "vi": {
@@ -6585,6 +7515,16 @@
         }
       }
     },
+    "Rename %lld items": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đổi tên %lld mục"
+          }
+        }
+      }
+    },
     "Rename Workspace": {
       "localizations": {
         "vi": {
@@ -6611,6 +7551,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đổi tên “%@”"
+          }
+        }
+      }
+    },
+    "Renames, moves, copies and Trash operations in this Workspace appear here.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các lần đổi tên, di chuyển, sao chép và chuyển vào Thùng rác trong hồ sơ này sẽ hiện ở đây."
           }
         }
       }
@@ -6701,6 +7651,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Khôi phục phiên gần nhất"
+          }
+        }
+      }
+    },
+    "Restored %lld of %lld items": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Restored %1$lld of %2$lld items"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã đưa %1$lld trong %2$lld mục về như cũ"
           }
         }
       }
@@ -7036,6 +8002,16 @@
         }
       }
     },
+    "Search files and folders": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm theo tên tệp, thư mục"
+          }
+        }
+      }
+    },
     "Search incomplete at %@: %@ No partial results were published. Check access/availability, then search again.": {
       "localizations": {
         "vi": {
@@ -7166,6 +8142,16 @@
         }
       }
     },
+    "Select an entry": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn một mục"
+          }
+        }
+      }
+    },
     "Select an item in the active pane to inspect it.": {
       "localizations": {
         "vi": {
@@ -7252,6 +8238,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Các liên kết cứng đã chọn trỏ cùng một tệp. Mỗi lô chỉ đổi tên một liên kết."
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài đặt…"
           }
         }
       }
@@ -7406,6 +8402,26 @@
         }
       }
     },
+    "Show Activity": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện nhật ký thao tác"
+          }
+        }
+      }
+    },
+    "Show every recorded operation with filters, details and CSV export (⌥⌘L)": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem mọi thao tác đã ghi, kèm bộ lọc, chi tiết và xuất CSV (⌥⌘L)"
+          }
+        }
+      }
+    },
     "Show File Shelf": {
       "localizations": {
         "vi": {
@@ -7543,6 +8559,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ĐÃ BỎ QUA"
+          }
+        }
+      }
+    },
+    "Skipped": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bỏ qua"
           }
         }
       }
@@ -8159,6 +9185,16 @@
         }
       }
     },
+    "The folder is no longer empty. Left as it is.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư mục không còn trống. Giữ nguyên."
+          }
+        }
+      }
+    },
     "The hash provider did not return a valid SHA-256 value and byte count.": {
       "localizations": {
         "vi": {
@@ -8305,6 +9341,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Danh tính nguồn OCR không khớp với bản ghi chỉ mục cục bộ."
+          }
+        }
+      }
+    },
+    "The original folder %@ no longer exists.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư mục gốc %@ không còn nữa."
           }
         }
       }
@@ -8699,6 +9745,16 @@
         }
       }
     },
+    "This operation replaced an existing item. Restore it from the Trash in Finder if needed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thao tác này đã thay thế một mục có sẵn. Nếu cần, hãy khôi phục mục đó từ Thùng rác trong Finder."
+          }
+        }
+      }
+    },
     "This page exceeds the 256 KiB recognized-text limit.": {
       "localizations": {
         "vi": {
@@ -8769,6 +9825,26 @@
         }
       }
     },
+    "Time": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thời gian"
+          }
+        }
+      }
+    },
+    "To": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đến"
+          }
+        }
+      }
+    },
     "Today": {
       "extractionState": "manual",
       "localizations": {
@@ -8776,6 +9852,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hôm nay"
+          }
+        }
+      }
+    },
+    "Today · %lld operations": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hôm nay · %lld thao tác"
+          }
+        }
+      }
+    },
+    "Today · %lld operations · ⌘Z undoes “%@”": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Today · %1$lld operations · ⌘Z undoes “%2$@”"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hôm nay · %1$lld thao tác · ⌘Z hoàn tác “%2$@”"
+          }
+        }
+      }
+    },
+    "Too many items changed for automatic Undo.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quá nhiều mục thay đổi để hoàn tác tự động."
+          }
+        }
+      }
+    },
+    "Too many items to list.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quá nhiều mục để liệt kê."
           }
         }
       }
@@ -8836,6 +9958,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chuyển tệp · %lld"
+          }
+        }
+      }
+    },
+    "Trash": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thùng rác"
           }
         }
       }
@@ -8976,6 +10108,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không xoá được hồ sơ"
+          }
+        }
+      }
+    },
+    "Unable to export the Activity Log": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không xuất được nhật ký thao tác"
           }
         }
       }
@@ -9160,6 +10302,26 @@
         }
       }
     },
+    "Undo": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoàn tác"
+          }
+        }
+      }
+    },
+    "Undo %lld Items": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoàn tác %lld mục"
+          }
+        }
+      }
+    },
     "Undo Batch": {
       "localizations": {
         "vi": {
@@ -9170,12 +10332,118 @@
         }
       }
     },
+    "Undo is available for 7 days.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ hoàn tác được trong 7 ngày."
+          }
+        }
+      }
+    },
+    "Undo is available for the 50 most recent operations.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ hoàn tác được 50 thao tác gần nhất."
+          }
+        }
+      }
+    },
+    "Undo This Operation…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoàn tác thao tác này…"
+          }
+        }
+      }
+    },
+    "Undo “%@”": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoàn tác “%@”"
+          }
+        }
+      }
+    },
+    "Undo “%@”?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoàn tác “%@”?"
+          }
+        }
+      }
+    },
+    "Undo: %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoàn tác: %@"
+          }
+        }
+      }
+    },
+    "Undo: %lld of %lld items restored.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Undo: %1$lld of %2$lld items restored."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoàn tác: đã đưa %1$lld/%2$lld mục về như cũ."
+          }
+        }
+      }
+    },
     "Undoing batch…": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Đang hoàn tác lô…"
+          }
+        }
+      }
+    },
+    "Undoing…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang hoàn tác…"
+          }
+        }
+      }
+    },
+    "Undone": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã hoàn tác"
+          }
+        }
+      }
+    },
+    "Undone %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã hoàn tác lúc %@"
           }
         }
       }
@@ -9382,6 +10650,16 @@
         }
       }
     },
+    "Verified": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã xác minh"
+          }
+        }
+      }
+    },
     "Verify hashes after regular copies": {
       "localizations": {
         "vi": {
@@ -9429,6 +10707,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "VieFinder chặn thay đổi trên nguồn này. Đây là bảo vệ cấp ứng dụng, không phải thiết bị chặn ghi phần cứng."
+          }
+        }
+      }
+    },
+    "VieFinder cannot reach this item in the Trash. Use Put Back in Finder.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VieFinder không truy cập được mục này trong Thùng rác. Hãy dùng “Đặt lại” trong Finder."
+          }
+        }
+      }
+    },
+    "VieFinder never writes into an Evidence Source. Every Undo is recorded in the Activity Log.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VieFinder không bao giờ ghi vào nguồn chứng cứ. Mọi lần hoàn tác đều được ghi vào Nhật ký thao tác."
+          }
+        }
+      }
+    },
+    "VieFinder no longer has access to %@.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VieFinder không còn quyền truy cập %@."
+          }
+        }
+      }
+    },
+    "VieFinder no longer has access to this folder. Open it again, then retry.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VieFinder không còn quyền truy cập thư mục này. Hãy mở lại thư mục rồi thử lại."
           }
         }
       }
@@ -9563,6 +10881,16 @@
         }
       }
     },
+    "With warnings": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có cảnh báo"
+          }
+        }
+      }
+    },
     "Working…": {
       "localizations": {
         "vi": {
@@ -9649,6 +10977,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đang ghi mục ZIP %lld/%lld: %@"
+          }
+        }
+      }
+    },
+    "Yesterday": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hôm qua"
           }
         }
       }
@@ -9773,6 +11111,32 @@
         }
       }
     },
+    "“%@” is already taken in %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "“%1$@” is already taken in %2$@."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” đã có trong %2$@."
+          }
+        }
+      }
+    },
+    "“%@” is already taken.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” đã có rồi."
+          }
+        }
+      }
+    },
     "“%@” is not available locally. Download and refresh explicitly before renaming.": {
       "localizations": {
         "vi": {
@@ -9829,6 +11193,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "↑↓ chọn · Tab điền tiếp · Return mở · Esc huỷ"
+          }
+        }
+      }
+    },
+    "→ Trash": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "→ Thùng rác"
+          }
+        }
+      }
+    },
+    "⌘Z undoes “%@”": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘Z hoàn tác “%@”"
           }
         }
       }

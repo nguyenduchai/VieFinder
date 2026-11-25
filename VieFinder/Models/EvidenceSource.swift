@@ -26,6 +26,11 @@ final class EvidenceProtection {
     func intersects(_ url: URL) -> Bool {
         sources.contains { source in ([source.url] + source.aliases).contains { Self.contains($0, url) || Self.contains(url, $0) } }
     }
+    /// A thread-safe check for Undo planning: true for locations inside a protected source.
+    var protectionCheck: @Sendable (URL) -> Bool {
+        let roots = sources.flatMap { [$0.url] + $0.aliases }
+        return { url in roots.contains { Self.contains($0, url) } }
+    }
     nonisolated static func contains(_ root: URL, _ url: URL) -> Bool {
         // Conservative case/Unicode folding also closes alternate spellings on
         // case-insensitive volumes. It may overprotect a case-sensitive sibling.

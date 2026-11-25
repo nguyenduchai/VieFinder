@@ -41,6 +41,9 @@ final class FileOperationsViewModel {
     var didEnqueueTransfers: (@MainActor () -> Void)?
     var didFinish: (@MainActor ([FileOperation]) async -> Void)?
     var willPresentConflict: (@MainActor () -> Void)?
+    /// The Activity Log and the Workspace this pane belongs to.
+    var activity: ActivityJournal?
+    var activityWorkspaceID: UUID?
     private var conflictContinuation: CheckedContinuation<ConflictDecision, Never>?
     private(set) var isBusy = false
     private(set) var isChoosingDestination = false
@@ -238,6 +241,15 @@ final class FileOperationsViewModel {
         evidenceRememberedChoice = nil
         let verified = verificationRecords.filter { $0.status == .verified }.count
         status = String(localized: "\(verified) verified, \(verificationRecords.count - verified) not verified.")
+        if let activity, let activityWorkspaceID, !verificationRecords.isEmpty {
+            let failedRecord = verificationRecords.first { $0.status == .failed || $0.status == .cancelled }
+            activity.record(ActivityEntry(workspaceID: activityWorkspaceID, kind: .evidenceCopy, requested: sources.count,
+                completed: verificationRecords.filter(\.copyCommitted).count,
+                failure: failedRecord.map { $0.detail.isEmpty ? $0.status.localizedTitle : $0.detail },
+                sourceFolder: sources.first?.deletingLastPathComponent(), destinationFolder: destination,
+                notes: verificationRecords.filter { $0.status != .verified }.map { "\($0.source.lastPathComponent): \($0.status.localizedTitle)" },
+                verified: verified, algorithm: "SHA-256"))
+        }
         let operations = activeOperations
         await browser.refreshAfterOperations(); await didFinish?(operations)
         if let disconnectedFailure { browser.failure = disconnectedFailure }
@@ -294,6 +306,7 @@ final class FileOperationsViewModel {
         isBusy = true; browser.operationsInProgress = true
         // One conflict decision set per submitted batch. The manager serializes native sheets.
         let decisions = TransferBatchDecisions()
+        let journal = TransferBatchJournal()
         // Snapshot preferences once at submission; waiting work and Retry retain
         // their reviewed behavior even if Settings changes in another window.
         let transferService: any FileOperationsProviding
@@ -320,6 +333,15 @@ final class FileOperationsViewModel {
             transferActivities += active ? 1 : -1
             isBusy = transferActivities > 0; browser.operationsInProgress = isBusy
         }, settled: { [self] operation, result in
+            switch result {
+            case let .completed(destination, replaced)?:
+                // Read the new identity now, while the transfer still holds folder access.
+                if let item = ActivityItem.completed(operation, destination: destination, replaced: replaced) { journal.items.append(item) }
+            case .skipped?:
+                journal.skipped += 1
+                if let name = operation.displayName { journal.notes.append(name) }
+            default: break
+            }
             if consumesCut, case .completed = result, let source = operation.source { clipboard.consumed([source]) }
             await browser.refreshAfterOperations(); await didFinish?([operation])
         })
@@ -332,6 +354,9 @@ final class FileOperationsViewModel {
         let completed = rows.filter { $0.status == .completed }.count - skipped
         let cancelled = rows.contains { $0.status == .cancelled }
         status = String(localized: "\(completed) completed, \(skipped) skipped") + (cancelled ? String(localized: "; cancelled remaining items.") : failed.isEmpty ? "." : String(localized: "; stopped after an error."))
+        let skippedRows = rows.filter { $0.detail == String(localized: "Skipped; destination kept") }.count
+        recordActivity(operations, items: journal.items, skipped: max(journal.skipped, skippedRows), notes: journal.notes,
+                       failure: failed.first?.detail ?? (cancelled ? String(localized: "Cancelled before all items were transferred.") : nil))
         if let failure = failed.first {
             browser.failure = BrowserFailure(title: String(localized: "Transfer failed"), reason: failure.detail, url: failure.sources.first)
         }
@@ -349,6 +374,61 @@ final class FileOperationsViewModel {
                            consumesCut: false, manager: transfers, using: service)
     }
 
+    private func recordActivity(_ operations: [FileOperation], items: [ActivityItem], skipped: Int, notes: [String], failure: String?) {
+        guard let activity, let activityWorkspaceID,
+              let entry = ActivityEntry.batch(operations, items: items, workspaceID: activityWorkspaceID,
+                                              skipped: skipped, notes: notes, failure: failure) else { return }
+        activity.record(entry)
+    }
+
+    /// Reverses the checked steps of an Undo plan. Every step is checked again
+    /// right before it runs; a changed item or taken name is left alone. Undo never
+    /// asks to replace anything and goes through the Evidence and storage-policy checks.
+    func performUndo(_ plan: ActivityUndoPlan) async -> ActivityUndoOutcome? {
+        guard isAvailable, session.begin() else { return nil }
+        isBusy = true; browser.operationsInProgress = true; browser.failure = nil
+        status = plan.isRedo ? String(localized: "Redoing…") : String(localized: "Undoing…")
+        let isProtected = evidence.protectionCheck
+        var outcome = ActivityUndoOutcome()
+        var performed: [FileOperation] = []
+        let scopes = plan.steps.flatMap { [$0.current, $0.target ?? $0.current].map { $0.deletingLastPathComponent() } }
+            .filter { $0.startAccessingSecurityScopedResource() }
+        activeOperations = plan.runnable.flatMap(\.operations)
+        defer {
+            scopes.forEach { $0.stopAccessingSecurityScopedResource() }
+            activeOperations = []; isBusy = false; browser.operationsInProgress = false; session.end()
+        }
+        for planned in plan.steps {
+            let step = ActivityUndoPlanner.check(planned, isProtected: isProtected)
+            if let reason = step.blocked { outcome.blocked.append("\(step.current.lastPathComponent): \(reason)"); continue }
+            var finalURL: URL?
+            do {
+                for operation in step.operations {
+                    try await evidenceGuard.authorize(operation, destination: nil)
+                    let result = try await perform(operation, choice: nil, expected: nil)
+                    performed.append(operation)
+                    switch result {
+                    case let .completed(destination, _): finalURL = destination
+                    case .conflict(let item):
+                        throw BrowserFailure(title: String(localized: "Name taken"), reason: String(localized: "“\(item.destination.lastPathComponent)” is already taken."), url: item.destination)
+                    case .skipped: throw CancellationError()
+                    }
+                }
+                if let finalURL { outcome.items.append(ActivityUndoPlanner.reversal(step, finalURL: finalURL)) }
+            } catch {
+                let reason = (error as? BrowserFailure)?.reason ?? error.localizedDescription
+                outcome.blocked.append("\(step.current.lastPathComponent): \(reason)")
+                if disconnectedFailure != nil { outcome.failure = reason; break }
+            }
+        }
+        status = plan.isRedo
+            ? String(localized: "Redo: \(outcome.items.count) of \(plan.steps.count) items.")
+            : String(localized: "Undo: \(outcome.items.count) of \(plan.steps.count) items restored.")
+        await browser.refreshAfterOperations()
+        await didFinish?(performed)
+        return outcome
+    }
+
     func run(_ operations: [FileOperation], consumesCut: Bool = false) async {
         if let transfers, operations.allSatisfy({ $0.transferDescription != nil }) {
             await runTransfers(operations, consumesCut: consumesCut, manager: transfers, using: service)
@@ -363,6 +443,8 @@ final class FileOperationsViewModel {
         browser.failure = nil
         var completed = 0
         var skipped = 0
+        var journalItems: [ActivityItem] = []
+        var skippedNames: [String] = []
         var cancelled = false
         var remembered: ConflictChoice?
         var operationError: BrowserFailure?
@@ -396,10 +478,13 @@ final class FileOperationsViewModel {
                 }
                 if cancelled { break }
                 switch result {
-                case .completed:
+                case let .completed(destination, replaced):
                     completed += 1
+                    if let item = ActivityItem.completed(operation, destination: destination, replaced: replaced) { journalItems.append(item) }
                     if consumesCut, let source = operation.source { clipboard.consumed([source]) }
-                case .skipped: skipped += 1
+                case .skipped:
+                    skipped += 1
+                    if let name = operation.displayName { skippedNames.append(name) }
                 case .conflict: break
                 }
             } catch {
@@ -408,12 +493,26 @@ final class FileOperationsViewModel {
             }
         }
         if let disconnectedFailure { operationError = disconnectedFailure; cancelled = false }
+        recordActivity(operations, items: journalItems, skipped: skipped, notes: skippedNames, failure: operationError?.reason)
         status = String(localized: "\(completed) completed, \(skipped) skipped") + (cancelled ? String(localized: "; cancelled remaining items.") : operationError == nil ? "." : String(localized: "; stopped after an error."))
         // Navigation is locked for the batch. Refresh the same visible folder once.
         await browser.refreshAfterOperations()
         await didFinish?(operations)
         if let operationError { browser.failure = operationError }
     }
+}
+
+struct ActivityUndoOutcome: Sendable {
+    var items: [ActivityItem] = []
+    var blocked: [String] = []
+    var failure: String?
+}
+
+@MainActor
+private final class TransferBatchJournal {
+    var items: [ActivityItem] = []
+    var skipped = 0
+    var notes: [String] = []
 }
 
 @MainActor

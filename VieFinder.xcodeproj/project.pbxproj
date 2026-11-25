@@ -655,6 +655,65 @@
 			isa = PBXBuildFile;
 			fileRef = B6C8DFF665244662BC6802D2 /* VieFinder/Utilities/AppIdentity.swift */;
 		};
+		46BC8441833646E384FA35F5 /* VieFinder/Models/ActivityJournal.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "ActivityJournal.swift";
+			sourceTree = "<group>";
+		};
+		6E3B74DB76E3477CAF4DBB3A /* build VieFinder/Models/ActivityJournal.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 46BC8441833646E384FA35F5 /* VieFinder/Models/ActivityJournal.swift */;
+		};
+		C44E3FF156E742AD9718C5FD /* VieFinder/Services/ActivityUndoPlanner.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "ActivityUndoPlanner.swift";
+			sourceTree = "<group>";
+		};
+		CE090F960DB9422295931B57 /* build VieFinder/Services/ActivityUndoPlanner.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = C44E3FF156E742AD9718C5FD /* VieFinder/Services/ActivityUndoPlanner.swift */;
+		};
+		356D38C13ED242BFA902B79F /* VieFinder/Views/Activity */ = {
+			isa = PBXGroup;
+			children = (
+				BBB8A4913ABC4FD6B50850C0 /* VieFinder/Views/Activity/ActivityLogView.swift */,
+				8F7931A6E3B6463D90E51B3E /* VieFinder/Views/Activity/ActivityViews.swift */,
+			);
+			path = "Activity";
+			sourceTree = "<group>";
+		};
+		8F7931A6E3B6463D90E51B3E /* VieFinder/Views/Activity/ActivityViews.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "ActivityViews.swift";
+			sourceTree = "<group>";
+		};
+		B404958FCA6643D5B32C880D /* build VieFinder/Views/Activity/ActivityViews.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 8F7931A6E3B6463D90E51B3E /* VieFinder/Views/Activity/ActivityViews.swift */;
+		};
+		BBB8A4913ABC4FD6B50850C0 /* VieFinder/Views/Activity/ActivityLogView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "ActivityLogView.swift";
+			sourceTree = "<group>";
+		};
+		02FF889AB0384022AFF98133 /* build VieFinder/Views/Activity/ActivityLogView.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = BBB8A4913ABC4FD6B50850C0 /* VieFinder/Views/Activity/ActivityLogView.swift */;
+		};
+		26AB45A783E54100B9AF105F /* VieFinder/Tests/Unit/ActivityJournalTests.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "ActivityJournalTests.swift";
+			sourceTree = "<group>";
+		};
+		00C788681BA1489BA977F9E4 /* build VieFinder/Tests/Unit/ActivityJournalTests.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 26AB45A783E54100B9AF105F /* VieFinder/Tests/Unit/ActivityJournalTests.swift */;
+		};
 		C1A55E0F2D6B4A1E9F3B7C01 /* VieFinder/Utilities/GlassStyle.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -805,6 +864,7 @@
 		4ADD88747107ABC2A60D7C7E /* VieFinder/Models */ = {
 			isa = PBXGroup;
 			children = (
+				46BC8441833646E384FA35F5 /* VieFinder/Models/ActivityJournal.swift */,
 				F9B57DCED454ADC405E9F3D6 /* VieFinder/Models/BrowserPresentation.swift */,
 				EDECD7CF694C97AA56D04984 /* VieFinder/Models/FileShelf.swift */,
 				BCC5CA51E49D0AE950FA526B /* VieFinder/Models/WorkspaceCommand.swift */,
@@ -836,6 +896,7 @@
 		03D02D20E4CC6B253048E4AE /* VieFinder/Views */ = {
 			isa = PBXGroup;
 			children = (
+				356D38C13ED242BFA902B79F /* VieFinder/Views/Activity */,
 				83788529E15A1D41AF397FD0 /* DocumentTools */,
 				41ECA689D05776BCB1C51002 /* OCR */,
 				F14F14F14F14F14F14F14F14 /* Search */,
@@ -898,6 +959,7 @@
 		93A29FEBB266A4A35D9040EE /* VieFinder/Services */ = {
 			isa = PBXGroup;
 			children = (
+				C44E3FF156E742AD9718C5FD /* VieFinder/Services/ActivityUndoPlanner.swift */,
 				5353EB3F8F467A11D876D7D1 /* CopyVerificationService.swift */,
 				BFCBBE226584536800FCEC83 /* VieFinder/Services/FileShelfService.swift */,
 				52EA6D15F25BEC94831B48F0 /* VieFinder/Services/DocumentPanels.swift */,
@@ -959,6 +1021,7 @@
 		A7DA24F82572F33DEB4F70CB /* VieFinder/Tests/Unit */ = {
 			isa = PBXGroup;
 			children = (
+				26AB45A783E54100B9AF105F /* VieFinder/Tests/Unit/ActivityJournalTests.swift */,
 				905DA1257D4002F643BDB305 /* DocumentsWorkspaceTests.swift */,
 				5B73B63786DBB46BDE9575F2 /* VieFinder/Tests/Unit/DocumentToolsTests.swift */,
 				EEAF9A192C1BD6277A839231 /* VieFinder/Tests/Unit/OCRTests.swift */,
@@ -1187,6 +1250,10 @@
 				B37D596DCB69618AEBAEF0A0 /* build VieFinder/Services/SettingsService.swift */,
 				85970C0606DFAA9FB98C7F55 /* build VieFinder/Utilities/AppIdentity.swift */,
 				C1A55E0F2D6B4A1E9F3B7C02 /* build VieFinder/Utilities/GlassStyle.swift */,
+				02FF889AB0384022AFF98133 /* build VieFinder/Views/Activity/ActivityLogView.swift */,
+				B404958FCA6643D5B32C880D /* build VieFinder/Views/Activity/ActivityViews.swift */,
+				CE090F960DB9422295931B57 /* build VieFinder/Services/ActivityUndoPlanner.swift */,
+				6E3B74DB76E3477CAF4DBB3A /* build VieFinder/Models/ActivityJournal.swift */,
 				DD9E4BF4DB2D36AAB9D019B0 /* build VieFinder/ViewModels/MainWindowViewModel.swift */,
 				AD1A3664C6FC8B7225681E6A /* build VieFinder/ViewModels/SettingsViewModel.swift */,
 				769FCDBD34E41EA34FC153CD /* build VieFinder/Views/MainWindow/MainWindow.swift */,
@@ -1252,6 +1319,7 @@
 				4D58AD2B3B71DC0210FBE414 /* build VieFinder/Tests/Unit/FileSystemTests.swift */,
 				E8B118EED01C31F40B51CDA5 /* build VieFinder/Tests/Unit/FileOpeningTests.swift */,
 				97413F817A952EC8A710BB2B /* build VieFinder/Tests/Unit/FileBrowserViewModelTests.swift */,
+				00C788681BA1489BA977F9E4 /* build VieFinder/Tests/Unit/ActivityJournalTests.swift */,
 				E7C232E2A3BC0D7D57874C30 /* build VieFinder/Tests/Unit/LoggingLevelTests.swift */,
 				717CF0BEC8DF1A04447DF552 /* build VieFinder/Tests/Unit/MainWindowViewModelTests.swift */,
 				FFE1CB98F9841112FDEE81AD /* build VieFinder/Tests/Unit/SettingsTests.swift */,

@@ -33,6 +33,6 @@ enum WorkspaceSearchMode: String, CaseIterable, Identifiable {
 }
 
 enum WorkspaceDrawer: String, CaseIterable, Identifiable {
-    case shelf = "File Shelf", transfers = "Transfer Queue"
+    case shelf = "File Shelf", transfers = "Transfer Queue", activity = "Activity"
     var id: Self { self }
 }

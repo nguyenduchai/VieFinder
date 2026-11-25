@@ -119,6 +119,19 @@ struct SettingsView: View {
                 LabeledContent("Name conflicts") { Text("Review each operation") }
                 LabeledContent("Transfer Queue") { Text("Up to \(viewModel.maximumConcurrentTransfers) independent tasks") }
             }
+            Section {
+                Picker("Keep entries for", selection: $viewModel.activityRetentionDays) {
+                    ForEach(SettingsService.activityRetentionChoices, id: \.self) { Text("\($0) days").tag($0) }
+                }.accessibilityIdentifier("activityRetention")
+                LabeledContent("Entries") { Text("\(viewModel.activityEntryCount)") }
+                Button("Clear Activity Log…", role: .destructive) { viewModel.showsActivityClearConfirmation = true }
+                    .disabled(viewModel.activityEntryCount == 0)
+                    .accessibilityIdentifier("clearActivityLog")
+                hint("Records renames, moves, copies, new folders, Trash and Evidence copies, kept on this Mac only. Undo (⌘Z) can reverse the 50 most recent operations for 7 days after checking each item. It is an operational log, not a legal audit trail.")
+            } header: { Text("Activity Log · ⌥⌘L") }
+            .confirmationDialog("Clear the Activity Log?", isPresented: $viewModel.showsActivityClearConfirmation) {
+                Button("Clear Activity Log", role: .destructive) { viewModel.clearActivityLog() }
+            } message: { Text("Every entry is removed and recorded operations can no longer be undone from VieFinder. Files are not changed.") }
             Section("Evidence Sources") {
                 Label("Protection per source", systemImage: "lock.shield")
                 hint("Evidence protection blocks Rename, Delete, Move and writes into the source within VieFinder. Mark a source with File › Mark Current Folder as Evidence Source; remove protection per source in File › Evidence Sources, with confirmation.")

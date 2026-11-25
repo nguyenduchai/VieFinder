@@ -16,6 +16,12 @@ enum FileOperation: Sendable {
         }
     }
 
+    /// Name shown in the Activity Log for a skipped item.
+    var displayName: String? {
+        if case let .newFolder(_, name) = self { return name }
+        return source?.lastPathComponent
+    }
+
     var removesSource: Bool {
         switch self { case .move, .rename, .trash: true; default: false }
     }

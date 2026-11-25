@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct AppCommands: Commands {
@@ -9,6 +10,24 @@ struct AppCommands: Commands {
     private var operations: FileOperationsViewModel { panes.activePane.operations }
 
     var body: some Commands {
+        CommandGroup(replacing: .undoRedo) {
+            // Text fields keep their own Undo; otherwise ⌘Z reviews the newest file operation.
+            Button(undoTitle) {
+                if !Self.sendToTextEditor(redo: false) {
+                    if locked || workspaces.undoTarget == nil { NSSound.beep() } else { runWorkspace { await $0.reviewUndo() } }
+                }
+            }
+            .keyboardShortcut("z", modifiers: .command)
+            Button(redoTitle) {
+                if !Self.sendToTextEditor(redo: true) {
+                    if locked || workspaces.redoTarget == nil { NSSound.beep() } else { runWorkspace { await $0.reviewUndo(redo: true) } }
+                }
+            }
+            .keyboardShortcut("z", modifiers: [.command, .shift])
+            Divider()
+            Button("Activity Log…") { windows.showActivityLog() }
+                .keyboardShortcut("l", modifiers: [.command, .option])
+        }
         CommandGroup(replacing: .newItem) {
             Button("New Window") { windows.newWindow() }
                 .keyboardShortcut("n", modifiers: .command)
@@ -150,6 +169,8 @@ struct AppCommands: Commands {
                 .disabled(locked || !workspaces.canMoveShelf)
             Toggle("Show Transfer Queue", isOn: Binding(get: { workspaces.transferQueueVisible }, set: { workspaces.transferQueueVisible = $0 }))
                 .disabled(locked)
+            Toggle("Show Activity", isOn: Binding(get: { workspaces.activityVisible }, set: { workspaces.activityVisible = $0 }))
+                .disabled(locked)
             Toggle("Show Inspector", isOn: Binding(get: { workspaces.inspectorVisible }, set: { workspaces.inspectorVisible = $0 }))
                 .keyboardShortcut("i", modifiers: .command)
                 .disabled(locked || !workspaces.allowsInteraction)
@@ -208,6 +229,21 @@ struct AppCommands: Commands {
         let target = operations
         Task { await action(target) }
     }
+    private var undoTitle: String {
+        guard !locked, let entry = workspaces.undoTarget else { return String(localized: "Undo") }
+        return String(localized: "Undo “\(entry.role == .original ? entry.actionTitle : entry.title)”")
+    }
+    private var redoTitle: String {
+        guard !locked, let entry = workspaces.redoTarget else { return String(localized: "Redo") }
+        return String(localized: "Redo “\(entry.actionTitle)”")
+    }
+
+    /// While a text field or text view is being edited, Undo/Redo belong to it.
+    @MainActor private static func sendToTextEditor(redo: Bool) -> Bool {
+        guard let responder = NSApp.keyWindow?.firstResponder, responder is NSText else { return false }
+        return NSApp.sendAction(Selector(redo ? "redo:" : "undo:"), to: nil, from: nil)
+    }
+
     private func runWorkspace(_ action: @escaping @MainActor (WorkspaceViewModel) async -> Void) {
         let target = workspaces
         Task { await action(target) }

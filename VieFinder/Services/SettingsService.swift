@@ -83,6 +83,7 @@ final class SettingsService {
         static let verify = "transfers.verifyRegularCopies"
         static let hash = "hash.defaultAlgorithm"
         static let search = "search.defaultMode"
+        static let activityRetention = "activity.retentionDays"
     }
 
     private let defaults: UserDefaults
@@ -98,6 +99,9 @@ final class SettingsService {
     var verifyRegularCopies: Bool { didSet { save(verifyRegularCopies, oldValue, Key.verify) } }
     var defaultHashAlgorithm: HashAlgorithm { didSet { save(defaultHashAlgorithm.rawValue, oldValue.rawValue, Key.hash) } }
     var defaultSearchMode: WorkspaceSearchMode { didSet { save(defaultSearchMode.rawValue, oldValue.rawValue, Key.search) } }
+    /// Days the local Activity Log keeps entries.
+    var activityRetentionDays: Int { didSet { if oldValue != activityRetentionDays { defaults.set(activityRetentionDays, forKey: Key.activityRetention) } } }
+    static let activityRetentionChoices = [30, 90, 180, 365]
 
     var loggingLevel: LoggingLevel {
         didSet {
@@ -122,6 +126,8 @@ final class SettingsService {
         verifyRegularCopies = Self.boolean(defaults, Key.verify, fallback: false)
         defaultHashAlgorithm = Self.choice(defaults, Key.hash, fallback: .sha256)
         defaultSearchMode = Self.choice(defaults, Key.search, fallback: .filenames)
+        let retention = defaults.integer(forKey: Key.activityRetention)
+        activityRetentionDays = Self.activityRetentionChoices.contains(retention) ? retention : 90
     }
 
     private static func applicationDefaults() -> UserDefaults {

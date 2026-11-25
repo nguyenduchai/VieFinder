@@ -19,6 +19,7 @@ final class WorkspaceLibrary {
     let evidence: EvidenceProtection
     let evidenceGuard: EvidenceAccessGuard
     let ocrIndex: any OCRIndexing
+    let activity: ActivityJournal
     private var containers: [UUID: PaneContainerViewModel] = [:]
     private var restoringContainers: Set<UUID> = []
     private var models: [UUID: WeakWorkspaceWindow] = [:]
@@ -50,8 +51,10 @@ final class WorkspaceLibrary {
          operations: (any FileOperationsProviding)? = nil,
          storage: VolumeService = VolumeService(),
          opener: any FileOpening = FileOpeningService(), clipboard: FileClipboardService = FileClipboardService(),
-         ocrIndex: any OCRIndexing = OCRIndexStore(), settings: SettingsService = SettingsService()) {
+         ocrIndex: any OCRIndexing = OCRIndexStore(), settings: SettingsService = SettingsService(),
+         activity: ActivityJournal? = nil) {
         self.settings = settings
+        self.activity = activity ?? ActivityJournal(url: ActivityJournal.defaultURL, retentionDays: settings.activityRetentionDays)
         let session = FileOperationSession()
         operationSession = session; transfers = TransferManager(session: session)
         self.storage = storage; self.ocrIndex = ocrIndex
@@ -96,6 +99,7 @@ final class WorkspaceLibrary {
         guard !isRestoring, !isReady else { return }
         isRestoring = true; loadFailure = nil
         await storage.start()
+        await activity.load()
         do {
             if let archive = try await store.load() {
                 workspaces = archive.workspaces; lastWorkspaceID = archive.activeWorkspaceID
@@ -224,6 +228,8 @@ final class WorkspaceLibrary {
         let configure: @MainActor (FilePaneTabViewModel) -> Void = { [weak self] tab in
             tab.operations.didEnqueueTransfers = { [weak self] in self?.setTransferQueueVisible(true, for: workspace.id) }
             tab.operations.markEvidenceAction = { [weak self] url in try await self?.markEvidence(url) }
+            tab.operations.activity = self?.activity
+            tab.operations.activityWorkspaceID = workspace.id
         }
         container.didCreateTab = configure
         container.allTabs.forEach(configure)

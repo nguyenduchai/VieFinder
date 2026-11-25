@@ -12,6 +12,7 @@ final class WindowCoordinator {
     private let logging: MainWindowViewModel
     private let inactiveModel: WorkspaceViewModel
     private var controllers: [UUID: BrowserWindowController] = [:]
+    private var activityWindow: NSWindow?
     private(set) var activeModel: WorkspaceViewModel?
     private var started = false
     var commandModel: WorkspaceViewModel { activeModel ?? controllers.values.first?.model ?? inactiveModel }
@@ -88,6 +89,7 @@ final class WindowCoordinator {
         guard controllers[record.id] == nil else { show(record.id); return }
         let model = WorkspaceViewModel(library: library, window: record)
         let controller = BrowserWindowController(model: model, logging: logging, coordinator: self)
+        model.showActivityLog = { [weak self] in self?.showActivityLog() }
         controllers[record.id] = controller
         await model.start()
         controller.prepareInitialFocus()
@@ -102,6 +104,44 @@ final class WindowCoordinator {
         controllers[id]?.window?.deminiaturize(nil)
         controllers[id]?.window?.makeKeyAndOrderFront(nil)
         NSApplication.shared.activate()
+    }
+
+    /// Opens (or brings forward) the single Activity Log window.
+    func showActivityLog() {
+        if let activityWindow {
+            activityWindow.makeKeyAndOrderFront(nil); NSApplication.shared.activate(); return
+        }
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1180, height: 680),
+                              styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+                              backing: .buffered, defer: false)
+        let view = ActivityLogView(library: library, undo: { [weak self] entry in self?.reviewUndo(entry) },
+            canUndo: { [weak self] entry in self?.library.activity.canUndo(entry) ?? false },
+            window: { [weak window] in window },
+            openSettings: { NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil) })
+            .preferredColorScheme(BrowserWindowController.testColorScheme)
+        let hosting = NSHostingController(rootView: view)
+        hosting.sizingOptions = [.minSize]
+        window.contentViewController = hosting
+        window.setContentSize(NSSize(width: 1180, height: 680))
+        window.title = String(localized: "Activity Log")
+        window.isReleasedWhenClosed = false
+        window.isRestorable = false
+        window.identifier = NSUserInterfaceItemIdentifier("activityLogWindow")
+        window.tabbingMode = .disallowed
+        window.setFrameAutosaveName("VieFinderActivityLog")
+        if !window.setFrameUsingName("VieFinderActivityLog") { window.center() }
+        activityWindow = window
+        window.makeKeyAndOrderFront(nil)
+        NSApplication.shared.activate()
+    }
+
+    /// Undo from the Activity Log happens in the window that shows the entry's Workspace.
+    private func reviewUndo(_ entry: ActivityEntry) {
+        guard let owner = library.owner(of: entry.workspaceID), let model = controllers[owner.id]?.model else {
+            NSSound.beep(); return
+        }
+        show(owner.id)
+        Task { await model.reviewUndo(entry) }
     }
 
     func becameKey(_ model: WorkspaceViewModel) { activeModel = model; library.focus(model.id) }

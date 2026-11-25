@@ -29,6 +29,7 @@ struct MainWindow: View {
                         .inspectorColumnWidth(min: 240, ideal: 280, max: 420)
                 }
                 .safeAreaInset(edge: .top, spacing: 0) { notices }
+                .modifier(ActivityUndoSheetHost(workspaces: workspaces))
         }
         .frame(minWidth: workspaces.minimumContentSize.width, minHeight: workspaces.minimumContentSize.height)
         .navigationTitle(browser.currentURL?.lastPathComponent ?? AppIdentity.displayName)
@@ -203,11 +204,15 @@ struct MainWindow: View {
             HStack(spacing: 10) {
                 Picker("Bottom panel", selection: Binding(get: { workspaces.drawer }, set: { value in
                     workspaces.drawer = value
-                    if value == .shelf { workspaces.shelfVisible = true }
-                    else { workspaces.transferQueueVisible = true }
+                    switch value {
+                    case .shelf: workspaces.shelfVisible = true
+                    case .transfers: workspaces.transferQueueVisible = true
+                    case .activity: workspaces.activityVisible = true
+                    }
                 })) {
                     Text("File Shelf · \(workspaces.shelf.entries.count)").tag(WorkspaceDrawer.shelf)
                     Text("Transfers · \(workspaces.library.transfers.tasks.filter(\.isPending).count)").tag(WorkspaceDrawer.transfers)
+                    Text("Activity").tag(WorkspaceDrawer.activity)
                 }.pickerStyle(.segmented).labelsHidden().fixedSize().accessibilityIdentifier("workspaceDrawer")
                 if workspaces.drawer == .shelf {
                     Button("Add Selection") { Task { await workspaces.collectOnShelf() } }
@@ -217,6 +222,12 @@ struct MainWindow: View {
                 }
                 if !workspaces.drawerExpanded { drawerSummary.padding(.leading, 2) }
                 Spacer(minLength: 8)
+                if workspaces.drawer == .activity {
+                    Button { workspaces.showActivityLog?() } label: { Label("Open Full Log…", systemImage: "list.bullet.rectangle") }
+                        .fixedSize()
+                        .help("Show every recorded operation with filters, details and CSV export (⌥⌘L)")
+                        .accessibilityIdentifier("openActivityLog")
+                }
                 Button { workspaces.drawerExpandedOverride = !workspaces.drawerExpanded } label: {
                     Label(workspaces.drawerExpanded ? String(localized: "Collapse") : String(localized: "Details"),
                           systemImage: workspaces.drawerExpanded ? "chevron.down" : "chevron.up")
@@ -225,6 +236,8 @@ struct MainWindow: View {
                 .accessibilityIdentifier("toggleDrawerDetails")
                 if workspaces.drawer == .shelf {
                     Button("Hide") { workspaces.shelfVisible = false }.accessibilityIdentifier("hideShelf")
+                } else if workspaces.drawer == .activity {
+                    Button("Hide") { workspaces.activityVisible = false }.accessibilityIdentifier("hideActivity")
                 } else {
                     Button("Hide") {
                         workspaces.transferQueueVisible = false
@@ -238,6 +251,8 @@ struct MainWindow: View {
                 Divider()
                 if workspaces.drawer == .shelf {
                     FileShelfView(workspaces: workspaces, shelf: workspaces.shelf)
+                } else if workspaces.drawer == .activity {
+                    ActivityDrawerView(workspaces: workspaces)
                 } else {
                     TransferQueueView(manager: workspaces.library.transfers)
                 }
@@ -252,7 +267,12 @@ struct MainWindow: View {
     @ViewBuilder private var drawerSummary: some View {
         let transfers = workspaces.library.transfers.tasks
         let pending = transfers.filter(\.isPending).count
-        let options: [String] = workspaces.drawer == .transfers
+        let undo = workspaces.undoTarget
+        let todayCount = workspaces.library.activity.entries(for: workspaces.activeWorkspaceID).filter { Calendar.current.isDateInToday($0.date) }.count
+        let options: [String] = workspaces.drawer == .activity
+            ? (undo.map { [String(localized: "Today · \(todayCount) operations · ⌘Z undoes “\($0.actionTitle)”"), String(localized: "⌘Z undoes “\($0.actionTitle)”"), String(localized: "Today · \(todayCount) operations")] }
+               ?? [String(localized: "Today · \(todayCount) operations")])
+            : workspaces.drawer == .transfers
             ? (transfers.isEmpty ? [String(localized: "No transfers this session"), String(localized: "No transfers")]
                                  : [String(localized: "\(pending) pending · \(transfers.count) this session"), String(localized: "\(pending) pending")])
             : (workspaces.shelf.entries.isEmpty ? [String(localized: "Collect files from any pane, then copy or move them together"), String(localized: "Collect files from any pane")] : [])

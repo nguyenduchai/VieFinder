@@ -32,6 +32,7 @@ final class WorkspaceViewModel {
         switch drawer {
         case .shelf: !shelf.entries.isEmpty || shelf.failure != nil
         case .transfers: !library.transfers.tasks.isEmpty
+        case .activity: !library.activity.entries(for: activeWorkspaceID).isEmpty
         }
     }
     var drawerExpanded: Bool { drawerExpandedOverride ?? drawerHasContent }
@@ -52,11 +53,25 @@ final class WorkspaceViewModel {
         get { activeWorkspace.shelfVisible }
         set {
             library.setShelfVisible(newValue, for: activeWorkspaceID)
-            if !newValue, transferQueueVisible, drawer == .shelf { drawer = .transfers }
+            if !newValue, drawer == .shelf { drawer = transferQueueVisible ? .transfers : activityVisible ? .activity : .shelf }
             if newValue, drawer == .shelf { drawerExpandedOverride = true }
         }
     }
-    var drawerVisible: Bool { shelfVisible || transferQueueVisible }
+    var drawerVisible: Bool { shelfVisible || transferQueueVisible || activityVisible }
+    /// Activity tab in the lower drawer; session-only.
+    var activityVisible = false {
+        didSet {
+            guard oldValue != activityVisible else { return }
+            if activityVisible { drawer = .activity }
+            else if drawer == .activity { drawer = shelfVisible || !transferQueueVisible ? .shelf : .transfers }
+        }
+    }
+    var showActivityLog: (@MainActor () -> Void)?
+    /// The Undo/Redo review sheet.
+    var undoSheet: ActivityUndoSheet?
+    var undoTarget: ActivityEntry? { library.activity.undoTarget(for: activeWorkspaceID) }
+    var redoTarget: ActivityEntry? { library.activity.redoTarget(for: activeWorkspaceID) }
+    var canReviewUndo: Bool { canManage && !library.hasPendingInteraction && !hasPendingFileDialog && panes.activePane.operations.isAvailable }
     var minimumContentSize: CGSize {
         let width = embeddedSearch ? 1280 : (panes.layout == .verticalSplit || panes.layout == .quad ? 1000 : 800) + (inspectorVisible ? 280 : 0)
         let height = embeddedSearch ? 620 : (panes.layout == .horizontalSplit || panes.layout == .quad ? 600 : 420)
@@ -70,7 +85,7 @@ final class WorkspaceViewModel {
         get { activeWorkspace.transferQueueVisible }
         set {
             library.setTransferQueueVisible(newValue, for: activeWorkspaceID)
-            if !newValue, shelfVisible, drawer == .transfers { drawer = .shelf }
+            if !newValue, drawer == .transfers { drawer = shelfVisible ? .shelf : activityVisible ? .activity : .transfers }
             if newValue, drawer == .transfers { drawerExpandedOverride = true }
         }
     }
@@ -108,15 +123,15 @@ final class WorkspaceViewModel {
     var canManage: Bool { canModify && namePrompt == nil && deletionCandidate == nil && evidenceRemoval == nil }
     var allowsInteraction: Bool { isReady && !isRestoring && !isTerminating && !isClosed && namePrompt == nil && deletionCandidate == nil && evidenceRemoval == nil }
     var hasPendingFileDialog: Bool {
-        commandPaletteVisible || shelfReview != nil || shelf.isBusy || indexedSearch != nil || comparison != nil || duplicateFinder != nil || batchRename != nil || fileSearch != nil || searchRemoval != nil || ocr != nil || documentTools != nil || panes.allTabs.contains {
+        undoSheet != nil || commandPaletteVisible || shelfReview != nil || shelf.isBusy || indexedSearch != nil || comparison != nil || duplicateFinder != nil || batchRename != nil || fileSearch != nil || searchRemoval != nil || ocr != nil || documentTools != nil || panes.allTabs.contains {
             $0.browser.isChoosingFolder || $0.operations.isChoosingDestination || $0.operations.namePrompt != nil
                 || $0.operations.showTrashConfirmation || $0.operations.conflict != nil
         }
     }
     var canClose: Bool {
-        canCloseIgnoringWorkspaceDialogs && !commandPaletteVisible && shelfReview == nil && !shelf.isBusy && indexedSearch == nil && namePrompt == nil && deletionCandidate == nil && evidenceRemoval == nil && comparison == nil && duplicateFinder == nil && batchRename == nil && fileSearch == nil && searchRemoval == nil && ocr == nil && documentTools == nil
+        canCloseIgnoringWorkspaceDialogs && undoSheet == nil && !commandPaletteVisible && shelfReview == nil && !shelf.isBusy && indexedSearch == nil && namePrompt == nil && deletionCandidate == nil && evidenceRemoval == nil && comparison == nil && duplicateFinder == nil && batchRename == nil && fileSearch == nil && searchRemoval == nil && ocr == nil && documentTools == nil
     }
-    private var canModify: Bool { isReady && !isTerminating && !isClosed && !commandPaletteVisible && shelfReview == nil && !shelf.isBusy && indexedSearch == nil && comparison == nil && duplicateFinder == nil && batchRename == nil && fileSearch == nil && searchRemoval == nil && ocr == nil && documentTools == nil && canCloseIgnoringWorkspaceDialogs }
+    private var canModify: Bool { isReady && !isTerminating && !isClosed && undoSheet == nil && !commandPaletteVisible && shelfReview == nil && !shelf.isBusy && indexedSearch == nil && comparison == nil && duplicateFinder == nil && batchRename == nil && fileSearch == nil && searchRemoval == nil && ocr == nil && documentTools == nil && canCloseIgnoringWorkspaceDialogs }
     private var canCloseIgnoringWorkspaceDialogs: Bool {
         !isRestoring && !panes.isBusy && panes.canChangeLayout && !panes.allTabs.contains { ($0.browser.isLoading || $0.browser.isRequestingDownload) }
     }
@@ -175,7 +190,36 @@ final class WorkspaceViewModel {
                 await container.refreshOtherPanes(after: operations)
                 await container.didFinishOperations?(operations)
             })
+        batchRename?.activity = library.activity
+        batchRename?.activityWorkspaceID = activeWorkspaceID
     }
+    /// Checks every item of an entry (off the main thread) and shows the review sheet.
+    func reviewUndo(_ entry: ActivityEntry? = nil, redo: Bool = false) async {
+        guard canReviewUndo, let entry = entry ?? (redo ? redoTarget : undoTarget),
+              entry.workspaceID == activeWorkspaceID, library.activity.canUndo(entry) else { return }
+        let check = library.evidence.protectionCheck
+        undoSheet = ActivityUndoSheet(plan: nil, entry: entry)
+        let plan = await Task.detached(priority: .userInitiated) { ActivityUndoPlanner.plan(entry, isProtected: check) }.value
+        guard undoSheet?.entry.id == entry.id, undoSheet?.plan == nil else { return }
+        undoSheet?.plan = plan
+    }
+
+    func confirmUndo() async {
+        guard var sheet = undoSheet, let plan = sheet.plan, sheet.result == nil, !sheet.isRunning, !plan.runnable.isEmpty else { return }
+        sheet.isRunning = true; undoSheet = sheet
+        // The sheet blocks other work; performUndo applies its own admission checks.
+        let outcome = await panes.activePane.operations.performUndo(plan)
+        guard let outcome else { undoSheet?.isRunning = false; return }
+        let entry = library.activity.recordReversal(of: plan.entry, items: outcome.items, blocked: outcome.blocked, failure: outcome.failure)
+        undoSheet?.isRunning = false
+        undoSheet?.result = entry
+    }
+
+    func closeUndoSheet() {
+        guard undoSheet?.isRunning != true else { return }
+        undoSheet = nil
+    }
+
     func closeBatchRename() {
         guard batchRename?.isBusy != true else { return }
         batchRename = nil
