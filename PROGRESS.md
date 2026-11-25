@@ -4,7 +4,9 @@
 
 Original completion review: **2026-11-06**, Asia/Ho_Chi_Minh. The complete All-01 test run finished on **2026-11-05 at 23:12:55 +0700**. That review verified those results and the then-unchanged tested source. The later user-authorized local installation found and fixed a Phase 16 path-alias issue; the current installed revision and its separate validation are recorded under **Local Release installation** below. All-01 remains evidence for the earlier revision, not a complete UI rerun of the installation fix. The final installed-source revision subsequently passed all 52 UI functions in UI52-01; see the latest regression record below.
 
-Latest follow-up: **2026-11-12 the 26 Settings QoS warnings are analyzed; no causal CaseFinder-owned wait found. New complete QoSSettings All-01 regression PASS: 328 unit functions + 63/63 UI functions, 391 unique functions / 405 executions, 0 failed/skipped.** All 26 warnings remain on the same framework paths; they are not claimed eliminated. Release-06 remains installed at `/Applications/CaseFinder.app`, with original bytes, modes, entitlements and valid signature. Phases 0–16 and Documents Workspace remain preserved; the final audit record is at the end.
+Latest follow-up: **2026-11-25 main-window refresh, Liquid Glass, VieFinder rename and icon, new sidebar and English/Vietnamese localization implemented (ADR-021); unit target 331/331 PASS; native UI target NOT rerun since 2026-11-12.** Release b6b44f6 is installed at `/Applications/VieFinder.app`; the project moved to `~/Developer/VieFinder`. Details are in the last section.
+
+Previous follow-up: **2026-11-12 the 26 Settings QoS warnings are analyzed; no causal CaseFinder-owned wait found. New complete QoSSettings All-01 regression PASS: 328 unit functions + 63/63 UI functions, 391 unique functions / 405 executions, 0 failed/skipped.** All 26 warnings remain on the same framework paths; they are not claimed eliminated. Release-06 remains installed at `/Applications/CaseFinder.app`, with original bytes, modes, entitlements and valid signature. Phases 0–16 and Documents Workspace remain preserved; the final audit record is at the end.
 
 MASTER_SPEC.md was read completely with PROGRESS.md, the current tree, architecture and ADR-001–017 before implementation. All 158 Phase 15 files matched the prior validated manifest. The private mode-0600 baseline ZIP remains under `~/Library/Caches/CaseFinder-Phase16-20261105-01a144d2/`; its hashes are in ignored `build/phase16-validation/phase15-baseline.json`.
 
@@ -414,3 +416,40 @@ The new warning log archive and separately scoped live extraction agree on **42 
 Only **PROGRESS.md and docs/qos-runtime-analysis.md** changed. No application-code fix was warranted, so Release was not rebuilt or reinstalled; the user-authorized conditional replacement/rollback step was not needed. The installed executable remains SHA-256 **a708e8874c5fe045ff816ce105f2b070283e81e943fefad21b7f719f25dddcf8**. The original installed bundle and data snapshots are retained privately. All 64 new support files belong to existing isolated test stores; no actual Workspace/Evidence/index payload was removed or overwritten. No system security/service setting or unrelated repository history was changed.
 
 Reviewed evidence: ignored `build/qos-settings-20261112-212351/` contains commands/status, frozen inputs, exact UI inventory, baseline-26-classification.json, baseline-analysis.json, All-01 summary/tree, final-test-review.json, rerun-26-classification.json, rerun-warning-review.json and final-state-review.json. Restricted raw diagnostic archives, live extracts, image metadata, decoded/symbolicated events, original installed/data snapshots and both pinned Debug images remain in `~/Library/Caches/CaseFinder-QoSSettings-20261112-212351/`. No commit, push, new dependency or feature phase was added.
+
+## Main-window refresh, VieFinder identity and localization — 2026-11-19 to 2026-11-25
+
+**IMPLEMENTED; UI regression pending.** Approved in mockups and implemented on branch `ux/declutter-main-window` (merged into `main`), recorded in [ADR-021](docs/adr/ADR-021-main-window-refresh-liquid-glass-and-localization.md). Commits:
+
+| Commit | Scope |
+| --- | --- |
+| 0b5a23e | Initial import of the Phase 16 tree (first commit of the repository) |
+| 247567a | One navigation row per pane, toolbar without duplicate navigation, collapsible drawer, Go › Refresh |
+| 2af27f7 | Liquid Glass navigation layer on macOS 26+, standard Inspector column, window subtitle |
+| 55f3c57 | Breadcrumb over the path field, Filter Current Folder, Go to Folder, Quick Open |
+| 01aec99 | Rename CaseFinder → VieFinder (bundle identifier kept), Icon Composer app icon |
+| 6b95ac0, c014b6b | Hit targets, spacing, table column fitting, toolbar view-mode sizing, wrapped sidebar text |
+| b6b44f6 | New sidebar (sections, capacity, Eject, policy chip) and English/Vietnamese String Catalog with in-app language choice |
+
+### Validation
+
+| Check | Result |
+| --- | --- |
+| Clean Debug build-for-testing (every build started from a removed DerivedData folder) | **PASS**, 0 Swift warnings/errors |
+| Unit target | **331/331 PASS** (328 previous + 3 new filter/matching tests), scheme language English |
+| Native UI target | **NOT RUN** since the 2026-11-12 All-01 regression; tests touching moved controls and Settings text were updated but not executed |
+| Visual checks | Window, toolbar, pane rows, table, drawer, sidebar, Settings and menus captured in Debug and installed Release builds; Vietnamese and English launches compared |
+| Release | Universal arm64 + x86_64, ad-hoc signature strict-verified, original three entitlements, `en.lproj` and `vi.lproj` |
+
+### Installation and data
+
+Each install replaced `/Applications/VieFinder.app` only after moving the previous bundle to `~/Library/Application Support/CaseFinder/Install Backups/<timestamp>-before-<commit>/`; the original `/Applications/CaseFinder.app` is retained there as `…-before-VieFinder-rename`. The bundle identifier is unchanged, so the existing Workspace archive, grants and Evidence Sources were reused; the installed app restored the user's Workspace and open folders.
+
+On 2026-11-25 the repository moved from `~/Documents/Phan_Mem/VieFinder` (synced by iCloud Drive, which had created 15 conflict copies such as `MainWindow 2.swift`) to `~/Developer/VieFinder`. The conflict copies were older versions already in git and were moved to the Trash. A clean build and the unit target passed at the new location.
+
+### Open items
+
+1. Run the full native UI target and fix any regression.
+2. Exercise sidebar Eject with a physical removable volume.
+3. Review Vietnamese wording in less common dialogs (archive, PDF, OCR, batch rename).
+

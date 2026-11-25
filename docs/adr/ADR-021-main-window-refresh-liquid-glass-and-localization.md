@@ -1,0 +1,29 @@
+# ADR-021 — Main-window refresh, Liquid Glass, VieFinder identity, sidebar and localization
+
+Date: 2026-11-25. Status: accepted and implemented on branch `ux/declutter-main-window` (merged into `main`). Unit target PASS (331/331); the native UI target has **not** been rerun since the 2026-11-12 regression and must be run before this work is treated as fully validated.
+
+## Context
+
+After Phase 16 and the grouped Settings work, the user reviewed the installed application and asked for a cleaner, more native interface. Each step below was first presented as an interactive mockup (claude.ai design canvas) and approved by the user before implementation. Mockups are design input; implemented behaviour and earlier safety decisions (ADR-003/004/011/012) remain authoritative. No Phase 0–16 capability was removed, and no entitlement, network access or third-party dependency was added.
+
+## Decision
+
+**One navigation row per pane.** Each pane replaces its title, breadcrumb and path rows with a single row: numbered pane badge (shown only with two or more panes), Back, Forward, a folder menu (Open Folder, Refresh, enclosing folders), the path field and New Pane Tab. The window toolbar keeps only Workspace-wide controls (Workspace picker, view mode, layout, search, Tools, Inspector) so a command never targets an ambiguous pane. The active pane shows an accent line and a filled badge. Go › Refresh (⌘R) keeps refresh reachable from the menu.
+
+**Breadcrumb over the real path field.** The `folderPath` text field stays in place for keyboard entry and existing tests; while not editing, a breadcrumb of the last three folders covers at most 48 % of it, dropping leading folders instead of truncating names. Clicking free space or the current name edits the path; Escape cancels. Go to Folder (⇧⌘G) suggests only folders this window has visited, Favorites and mounted volumes; typed paths keep the existing access checks. Filter Current Folder (⌥⌘F) narrows the listed items by name (case/accent-insensitive), never scans subfolders, prunes selection to visible items and clears on navigation. The command palette (⌃⌘P) becomes Quick Open: Workspaces, recent folders, open tabs and Favorites, with commands below or alone after `>`.
+
+**Collapsible lower drawer.** Shelf/Transfers collapse to a one-line strip while empty and expand when the Shelf receives items or a transfer starts; Details/Collapse overrides for the session. The summary chooses the longest wording that fits and never clips a sentence.
+
+**Liquid Glass on macOS 26+.** `NavigationSplitView` is the window root; Inspector uses `.inspector`. Pane navigation capsules, the floating drawer bar and toolbar items use system glass (`glassEffect`, `GlassEffectContainer`, `safeAreaBar`) via `GlassStyle.swift`; file lists, previews and the Evidence band stay opaque. On macOS 27 the system sidebar is not inset; VieFinder follows the system rather than imitating the mockup. The deployment target stays macOS 14; earlier systems keep the opaque appearance and docked drawer.
+
+**Sizing.** Navigation controls have ≥ 24 pt hit targets and 8 pt spacing. The file table fits its pane: metadata columns keep compact widths, Name takes the remainder, metadata shrinks to minimums before horizontal scrolling, and manual column resizing stops automatic fitting for that table. The view-mode segmented control sizes to its content.
+
+**VieFinder identity.** Product, project, targets, scheme, module and user-facing strings are renamed from CaseFinder to VieFinder. The bundle identifier stays `com.local.casefinder` so the existing sandbox container (Workspaces, folder grants, Evidence Sources, OCR indexes, settings) keeps working; a future identifier change needs an explicit data-migration decision. The app icon is an Icon Composer document (`VieFinder/AppIcon.icon`) with a white glass case folder and a “V” check badge on a teal gradient, matching the VieZip family; Xcode generates an `.icns` fallback for earlier systems.
+
+**Sidebar.** Collapsible system sections: Workspaces (＋ in the header), Favorites, Evidence Sources (every protected source with a lock; shown only when one exists), Locations (iCloud Drive and mounted volumes with capacity from `URLResourceValues`, never by scanning, plus Eject for removable volumes) and Saved Searches. A footer chip shows and changes the active Workspace's storage policy. Refresh Storage moves to the Locations header.
+
+**Localization.** English source strings with a Vietnamese translation in `Localizable.xcstrings` (about 980 entries); `vi` is a known region and string extraction is enabled. The app follows the macOS language, and Settings › General › Interface language can override it for VieFinder only (writes the app-domain `AppleLanguages`; applies on next launch). Terminology: Workspace → Hồ sơ, Pane → Khung, Inspector → Thông tin, File Shelf → Khay tệp, Evidence → Chứng cứ. Enum display text uses `String(localized:)` or `RawTitled.localizedTitle`; raw values stay the stored and report values. Deliberately not localized: exported verification reports (TXT/CSV), log messages, the on-disk Keep Both “ copy” suffix, path literals used for cloud detection and table column identifiers. The default Workspace keeps its stored name and is displayed in the interface language. The test scheme runs in English.
+
+## Consequences and limits
+
+UI tests that read the path field, Settings text or moved controls were updated; the full native UI target still has to be rerun. The sidebar Eject button relies on `NSWorkspace.unmountAndEjectDevice` inside the sandbox and has not been exercised with a physical removable volume. Translation quality was reviewed in screenshots of the main window, menus and Settings but not exhaustively across every dialog. Vietnamese strings that interpolate English data (file names, paths) are expected.
