@@ -66,12 +66,6 @@ struct FileSearchDefinition: Codable, Equatable, Sendable {
         }
     }
 }
-struct SavedFileSearch: Codable, Equatable, Identifiable, Sendable {
-    var id = UUID()
-    var name: String
-    var definition: FileSearchDefinition
-    var isValid: Bool { WorkspaceArchive.validName(name) && (try? definition.validate()) != nil }
-}
 struct FileSearchRequest: Sendable {
     let roots: [URL]
     let query: FileSearchQuery

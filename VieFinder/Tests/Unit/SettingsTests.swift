@@ -4,59 +4,11 @@ import Testing
 
 @MainActor
 struct SettingsTests {
-    @Test func firstLaunchUsesInfoWithoutWritingPreferences() throws {
+    @Test func firstLaunchWritesNoPreferencesAndLogsAtTheFixedInfoThreshold() throws {
         try withDefaults { defaults in
-            let settings = SettingsService(defaults: defaults)
-            #expect(settings.loggingLevel == .info)
-            #expect(defaults.object(forKey: SettingsService.loggingLevelKey) == nil)
-        }
-    }
-
-    @Test(arguments: LoggingLevel.allCases)
-    func loggingPreferenceSurvivesServiceRecreation(level: LoggingLevel) throws {
-        try withDefaults { defaults in
-            let settings = SettingsService(defaults: defaults)
-            // Change away from the initial value so even .info exercises a write.
-            settings.loggingLevel = .off
-            settings.loggingLevel = level
-
-            let restored = SettingsService(defaults: defaults)
-            #expect(restored.loggingLevel == level)
-            #expect(defaults.string(forKey: SettingsService.loggingLevelKey) == level.rawValue)
-        }
-    }
-
-    @Test func unknownPreferenceFallsBackSafely() throws {
-        try withDefaults { defaults in
-            defaults.set("unsupported-future-level", forKey: SettingsService.loggingLevelKey)
-            #expect(SettingsService(defaults: defaults).loggingLevel == .info)
-        }
-    }
-
-    @Test func malformedPreferenceFallsBackSafely() throws {
-        try withDefaults { defaults in
-            defaults.set(["invalid"], forKey: SettingsService.loggingLevelKey)
-            #expect(SettingsService(defaults: defaults).loggingLevel == .info)
-        }
-    }
-
-    @Test func viewModelWritesThroughToTheSettingsService() throws {
-        try withDefaults { defaults in
-            let settings = SettingsService(defaults: defaults)
-            let viewModel = SettingsViewModel(settings: settings)
-            viewModel.loggingLevel = .error
-
-            #expect(settings.loggingLevel == .error)
-            #expect(SettingsService(defaults: defaults).loggingLevel == .error)
-        }
-    }
-
-    @Test func viewModelReflectsChangesFromTheSharedService() throws {
-        try withDefaults { defaults in
-            let settings = SettingsService(defaults: defaults)
-            let viewModel = SettingsViewModel(settings: settings)
-            settings.loggingLevel = .debug
-            #expect(viewModel.loggingLevel == .debug)
+            _ = SettingsService(defaults: defaults)
+            #expect(defaults.dictionaryRepresentation().keys.allSatisfy { !$0.hasPrefix("general.") && !$0.hasPrefix("workspace.") })
+            #expect(LoggingService.threshold == .info)
         }
     }
 
@@ -73,9 +25,9 @@ struct SettingsTests {
             #expect(settings.restorePreviousSession && settings.defaultInspectorVisible && settings.defaultShelfVisible)
             #expect(settings.defaultLayout == .verticalSplit && settings.defaultStoragePolicy == .localOnly)
             #expect(settings.defaultViewMode == .list && !settings.defaultShowHiddenFiles && !settings.verifyRegularCopies)
-            #expect(settings.defaultHashAlgorithm == .sha256 && settings.defaultSearchMode == .filenames && settings.appearance == .system)
+            #expect(settings.appearance == .system && settings.activityRetentionDays == 90)
             for key in [SettingsService.Key.restore, SettingsService.Key.layout, SettingsService.Key.policy, SettingsService.Key.view,
-                        SettingsService.Key.hidden, SettingsService.Key.verify, SettingsService.Key.hash, SettingsService.Key.search,
+                        SettingsService.Key.hidden, SettingsService.Key.verify, SettingsService.Key.activityRetention,
                         SettingsService.Key.inspector, SettingsService.Key.shelf, SettingsService.Key.appearance] {
                 #expect(defaults.object(forKey: key) == nil)
             }
@@ -85,25 +37,24 @@ struct SettingsTests {
     @Test func settingsRoundTripAndSharedViewModelWritesThroughEveryPreference() throws {
         try withDefaults { defaults in
             let settings = SettingsService(defaults: defaults), vm = SettingsViewModel(settings: settings)
-            vm.restorePreviousSession = false; vm.defaultLayout = .quad
+            vm.restorePreviousSession = false; vm.defaultLayout = .horizontalSplit
             vm.defaultInspectorVisible = false; vm.defaultShelfVisible = false
             vm.defaultStoragePolicy = .iCloudAllowed; vm.appearance = .dark
             vm.defaultViewMode = .icons; vm.defaultShowHiddenFiles = true
-            vm.verifyRegularCopies = true; vm.defaultHashAlgorithm = .sha512; vm.defaultSearchMode = .indexedText
+            vm.verifyRegularCopies = true
             let restored = SettingsService(defaults: defaults)
-            #expect(!restored.restorePreviousSession && restored.defaultLayout == .quad)
+            #expect(!restored.restorePreviousSession && restored.defaultLayout == .horizontalSplit)
             #expect(!restored.defaultInspectorVisible && !restored.defaultShelfVisible)
             #expect(restored.defaultStoragePolicy == .iCloudAllowed && restored.appearance == .dark)
             #expect(restored.defaultViewMode == .icons && restored.defaultShowHiddenFiles)
-            #expect(restored.verifyRegularCopies && restored.defaultHashAlgorithm == .sha512 && restored.defaultSearchMode == .indexedText)
+            #expect(restored.verifyRegularCopies)
             settings.appearance = .light; #expect(vm.appearance == .light)
         }
     }
 
     @Test func malformedAndFuturePreferencesFallBackWithoutOverwritingThem() throws {
         try withDefaults { defaults in
-            for key in [SettingsService.Key.layout, SettingsService.Key.policy, SettingsService.Key.view,
-                        SettingsService.Key.hash, SettingsService.Key.search, SettingsService.Key.appearance] {
+            for key in [SettingsService.Key.layout, SettingsService.Key.policy, SettingsService.Key.view, SettingsService.Key.appearance] {
                 defaults.set("future-value", forKey: key)
             }
             defaults.set(2, forKey: SettingsService.Key.hidden)
@@ -111,53 +62,36 @@ struct SettingsTests {
             defaults.set([true], forKey: SettingsService.Key.shelf)
             let settings = SettingsService(defaults: defaults)
             #expect(settings.defaultLayout == .verticalSplit && settings.defaultStoragePolicy == .localOnly)
-            #expect(settings.defaultViewMode == .list && settings.defaultHashAlgorithm == .sha256)
-            #expect(settings.defaultSearchMode == .filenames && settings.appearance == .system)
+            #expect(settings.defaultViewMode == .list && settings.appearance == .system)
             #expect(!settings.defaultShowHiddenFiles && settings.restorePreviousSession && settings.defaultShelfVisible)
             #expect(defaults.string(forKey: SettingsService.Key.layout) == "future-value")
             #expect(defaults.integer(forKey: SettingsService.Key.hidden) == 2)
         }
     }
 
-    @Test func newWorkspaceConsumesDefaultsAndProducesValidIndependentTabs() throws {
+    @Test func newWorkspaceConsumesDefaultsAndProducesValidPanes() throws {
         try withDefaults { defaults in
             let settings = SettingsService(defaults: defaults)
-            settings.defaultLayout = .quad; settings.defaultViewMode = .gallery; settings.defaultShowHiddenFiles = true
+            settings.defaultLayout = .horizontalSplit; settings.defaultViewMode = .columns; settings.defaultShowHiddenFiles = true
             settings.defaultStoragePolicy = .unrestricted; settings.defaultInspectorVisible = false; settings.defaultShelfVisible = false
             let workspace = settings.makeWorkspace(name: "New")
-            #expect(workspace.layout == .quad && workspace.storagePolicy == .unrestricted)
+            #expect(workspace.layout == .horizontalSplit && workspace.storagePolicy == .unrestricted)
             #expect(!workspace.inspectorVisible && !workspace.shelfVisible)
-            #expect(workspace.panes.allSatisfy { $0.tabs.count == 1 && $0.tabs[0].viewMode == .gallery && $0.tabs[0].showHiddenFiles == true && $0.activeTabID == $0.tabs[0].id })
-            #expect(Set(workspace.panes.flatMap(\.tabs).map(\.id)).count == 4)
-            try WorkspaceArchive(version: 4, workspaces: [workspace], activeWorkspaceID: workspace.id).validate()
+            #expect(workspace.panes.allSatisfy { $0.tabs.count == 1 && $0.tabs[0].viewMode == .columns && $0.tabs[0].showHiddenFiles == true && $0.activeTabID == $0.tabs[0].id })
+            #expect(Set(workspace.panes.flatMap(\.tabs).map(\.id)).count == 2)
+            try WorkspaceArchive(version: WorkspaceArchive.currentVersion, workspaces: [workspace], activeWorkspaceID: workspace.id).validate()
         }
     }
 }
 
 @MainActor
 struct SettingsIntegrationTests {
-    @Test func indexManagerUsesTheLastActiveWindowInsteadOfAnUnpresentedPlaceholder() async throws {
-        let domain = try SettingsTestDomain(); defer { domain.remove() }
-        let settings = SettingsService(defaults: domain.defaults)
-        let library = WorkspaceLibrary(store: SettingsTestStore(nil), access: SettingsTestAccess(), settings: settings)
-        await library.start()
-        let placeholder = WorkspaceViewModel(library: library, window: SavedWindow(workspaceID: UUID()))
-        let second = library.addWorkspace(name: "Active Window")
-        let window = try #require(library.makeWindow(workspaceID: second.id))
-        library.focus(window.id)
-        let model = SettingsViewModel(settings: settings, library: library)
-        model.openIndexManager()
-        #expect(model.selectedIndexWorkspaceID == second.id && model.showsIndexManager)
-        #expect(placeholder.activeWorkspaceID != model.selectedIndexWorkspaceID)
-        #expect(await library.flush())
-    }
-
     @Test func disablingRestorationPreservesTheCatalogBookmarksEvidenceAndDoesNotEnumerateOldPaths() async throws {
         let domain = try SettingsTestDomain(); defer { domain.remove() }
         let settings = SettingsService(defaults: domain.defaults)
         settings.restorePreviousSession = false; settings.defaultLayout = .onePane
         var retained = Workspace(name: "Retained")
-        retained.layout = .quad; retained.panes[0].url = URL(fileURLWithPath: "/synthetic/unavailable")
+        retained.layout = .horizontalSplit; retained.panes[0].url = URL(fileURLWithPath: "/synthetic/unavailable")
         let source = EvidenceSource(url: URL(fileURLWithPath: "/synthetic/protected"), aliases: [])
         let bookmark = FolderBookmark(originalURL: URL(fileURLWithPath: "/synthetic"), data: Data([1]))
         let archive = WorkspaceArchive(version: 4, workspaces: [retained], activeWorkspaceID: retained.id, bookmarks: [bookmark], evidenceSources: [source])
@@ -173,24 +107,23 @@ struct SettingsIntegrationTests {
         #expect(await library.flush())
     }
 
-    @Test func restoredTabsKeepTheirPresentationWhileNewTabsUseCurrentDefaults() async throws {
+    @Test func restoredPanesKeepTheirPresentationWhileNewWorkspacesUseCurrentDefaults() async throws {
         let domain = try SettingsTestDomain(); defer { domain.remove() }
         let settings = SettingsService(defaults: domain.defaults)
-        settings.defaultViewMode = .gallery; settings.defaultShowHiddenFiles = true
+        settings.defaultViewMode = .columns; settings.defaultShowHiddenFiles = true
         let library = WorkspaceLibrary(store: SettingsTestStore(nil), access: SettingsTestAccess(), files: { SettingsTestFiles() }, settings: settings)
         await library.start()
-        var saved = Workspace(name: "Saved"); saved.layout = .quad; saved.inspectorVisible = false
+        var saved = Workspace(name: "Saved"); saved.layout = .horizontalSplit; saved.inspectorVisible = false
         let old = SavedBrowserTab(viewMode: .icons)
         saved.panes[0].tabs = [old]; saved.panes[0].activeTabID = old.id
         let container = await library.container(for: saved)
-        #expect(container.layout == .quad && container.activePane.activeTab.viewMode == .icons)
+        #expect(container.layout == .horizontalSplit && container.activePane.activeTab.viewMode == .icons)
         #expect(!container.activePane.browser.showHiddenFiles)
-        container.activePane.addTab()
-        #expect(container.activePane.activeTab.viewMode == .gallery && container.activePane.browser.showHiddenFiles)
-        #expect(container.activePane.tabs[0].viewMode == .icons && !container.activePane.tabs[0].browser.showHiddenFiles)
+        // A pane saved without its own view settings uses the default view.
+        #expect(container.panes[1].activeTab.viewMode == .columns)
         let state = container.activePane.savedState
         let roundTrip = try JSONDecoder().decode(SavedPane.self, from: JSONEncoder().encode(state))
-        #expect(roundTrip.tabs[1].showHiddenFiles == true && roundTrip.tabs[0].showHiddenFiles == false)
+        #expect(roundTrip.tabs.count == 1 && roundTrip.tabs[0].viewMode == .icons && roundTrip.tabs[0].showHiddenFiles == false)
         #expect(await library.flush())
     }
 
@@ -202,61 +135,6 @@ struct SettingsIntegrationTests {
         #expect(try await service.contents(of: fixture.root).map(\.name) == ["visible.txt"])
         #expect(try await service.contents(of: fixture.root, showHiddenFiles: true).map(\.name).contains(".hidden.txt"))
         #expect(try Data(contentsOf: hidden) == Data("hidden".utf8))
-    }
-
-    @Test func centralSearchConsumesItsDefaultWithoutStartingOCROrChangingAdvancedSearch() async throws {
-        let domain = try SettingsTestDomain(); defer { domain.remove() }
-        let settings = SettingsService(defaults: domain.defaults); settings.defaultSearchMode = .indexedText
-        let library = WorkspaceLibrary(store: SettingsTestStore(nil), access: SettingsTestAccess(), files: { SettingsTestFiles() }, settings: settings)
-        await library.start()
-        let model = WorkspaceViewModel(library: library, window: library.windows[0]); await model.start()
-        model.openCentralSearch()
-        #expect(model.searchMode == .indexedText && model.indexedSearch != nil && model.indexedSearch?.isBusy == false)
-        settings.defaultSearchMode = .filenames; model.openCentralSearch()
-        #expect(model.searchMode == .indexedText) // Defaults cannot retarget an already open tool.
-        model.closeSearch(); model.openSearch()
-        #expect(model.searchMode == .filenames && model.indexedSearch == nil)
-        model.closeSearch(); #expect(await library.flush())
-    }
-
-    @Test func indexClearCapturesWorkspaceHoldsAdmissionAndOnlyClearsThatPrivateIndex() async throws {
-        let domain = try SettingsTestDomain(); defer { domain.remove() }
-        let index = SettingsTestIndex()
-        let library = WorkspaceLibrary(store: SettingsTestStore(nil), access: SettingsTestAccess(), ocrIndex: index, settings: SettingsService(defaults: domain.defaults))
-        await library.start()
-        let second = library.addWorkspace(name: "Second")
-        let vm = SettingsViewModel(settings: library.settings, library: library)
-        vm.selectedIndexWorkspaceID = library.workspaces[0].id
-        let original = try #require(vm.selectedIndexWorkspaceID)
-        vm.requestIndexClear()
-        #expect(library.operationSession.isBusy && library.hasPendingInteraction && vm.indexClearCandidate?.id == original)
-        vm.selectedIndexWorkspaceID = second.id
-        vm.confirmIndexClear(); await vm.indexClearTask?.value
-        #expect(await index.cleared == [original])
-        #expect(!library.operationSession.isBusy && !vm.isClearingIndex)
-        #expect(library.workspaces.count == 2)
-        #expect(await library.flush())
-    }
-
-    @Test func indexClearCancelAndFailureReleaseTheLeaseAndKeepRecoverableErrors() async throws {
-        let domain = try SettingsTestDomain(); defer { domain.remove() }
-        let index = SettingsTestIndex(fail: true)
-        let library = WorkspaceLibrary(store: SettingsTestStore(nil), access: SettingsTestAccess(), ocrIndex: index, settings: SettingsService(defaults: domain.defaults))
-        await library.start()
-        let vm = SettingsViewModel(settings: library.settings, library: library)
-        vm.selectedIndexWorkspaceID = library.workspaces[0].id
-        vm.requestIndexClear(); vm.cancelIndexClear()
-        let cleared = await index.cleared
-        #expect(!library.operationSession.isBusy && vm.indexClearCandidate == nil && cleared.isEmpty)
-        #expect(library.operationSession.begin())
-        #expect(!vm.canOpenIndexManager)
-        vm.openIndexManager(); #expect(!vm.showsIndexManager)
-        vm.requestIndexClear(); #expect(vm.indexClearCandidate == nil)
-        library.operationSession.end()
-        #expect(vm.canOpenIndexManager)
-        vm.requestIndexClear(); vm.confirmIndexClear(); await vm.indexClearTask?.value
-        #expect(vm.indexMessage?.hasPrefix("Unable to clear") == true && !library.operationSession.isBusy)
-        #expect(await library.flush())
     }
 }
 
@@ -291,20 +169,6 @@ private actor SettingsTestFiles: FileSystemProviding {
     var calls = 0
     func contents(of url: URL) -> [FileItem] { calls += 1; return [] }
 }
-private actor SettingsTestIndex: OCRIndexing {
-    var cleared: [UUID] = []
-    let fail: Bool
-    init(fail: Bool = false) { self.fail = fail }
-    func documents(in workspaceID: UUID) -> [OCRDocumentSummary] { [] }
-    func save(_ document: OCRDocument, in workspaceID: UUID) {}
-    func search(_ query: String, in workspaceID: UUID) -> OCRSearchResult { OCRSearchResult(hits: [], totalMatches: 0, skippedDocuments: 0, searchedDocuments: 0) }
-    func pageText(_ hit: OCRSearchHit, in workspaceID: UUID) -> String { "" }
-    func clear(_ workspaceID: UUID) throws {
-        if fail { throw CocoaError(.fileWriteNoPermission) }
-        cleared.append(workspaceID)
-    }
-}
-
 struct SettingsCopyVerificationTests {
     @MainActor
     @Test func failedQueueVerificationRetainsActualDestinationAndReleasesAdmission() async throws {

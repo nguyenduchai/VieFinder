@@ -1,15 +1,10 @@
 import Foundation
 
+/// VieFinder uses SHA-256 for every hash: the Inspector, copy verification and Evidence.
 enum HashAlgorithm: String, CaseIterable, Identifiable, Sendable {
-    case sha256, sha512, md5
+    case sha256
     var id: Self { self }
-    var title: String {
-        switch self {
-        case .sha256: "SHA-256"
-        case .sha512: "SHA-512"
-        case .md5: String(localized: "MD5 (compatibility)")
-        }
-    }
+    var title: String { "SHA-256" }
 }
 
 struct HashProgress: Equatable, Sendable {

@@ -51,8 +51,8 @@ struct MultipleWindowTests {
     @Test func editingOneWindowCannotSaveAnotherWindowsPartiallyRestoredPanes() async throws {
         let a = Workspace(name: "A"), store = WindowMemoryStore()
         var b = Workspace(name: "Restoring B")
-        b.layout = .quad; b.activePaneIndex = 3
-        for index in 0..<4 { b.panes[index].url = URL(fileURLWithPath: "/synthetic/B\(index)") }
+        b.layout = .verticalSplit; b.activePaneIndex = 1
+        for index in 0..<2 { b.panes[index].url = URL(fileURLWithPath: "/synthetic/B\(index)") }
         let windows = [SavedWindow(workspaceID: a.id), SavedWindow(workspaceID: b.id)]
         await store.replace(WorkspaceArchive(version: 2, workspaces: [a, b], activeWorkspaceID: a.id,
                                             windows: windows, activeWindowID: windows[0].id))
@@ -64,7 +64,7 @@ struct MultipleWindowTests {
         let restore = Task { await second.start() }
         for await _ in files.started.prefix(1) { }
         #expect(second.isRestoring)
-        first.panes.setLayout(.quad)
+        first.panes.setLayout(.verticalSplit)
         await first.panes.activePane.browser.navigate(to: URL(fileURLWithPath: "/synthetic/A"))
         #expect(await fixture.library.flush())
         #expect(await store.archive?.workspaces.first { $0.id == b.id } == b)
@@ -120,7 +120,7 @@ struct MultipleWindowTests {
         let next = WindowFixture(store: store)
         defer { next.release() }
         let first = await next.first(), second = try await next.another()
-        first.panes.setLayout(.quad)
+        first.panes.setLayout(.verticalSplit)
         await second.submitName(WorkspaceNamePrompt(workspaceID: second.activeWorkspaceID, name: "Retained B"))
         next.library.closeWindow(second.id)
         #expect(!(await next.library.flush()))
@@ -129,7 +129,7 @@ struct MultipleWindowTests {
         #expect(await next.library.flush())
         let saved = try #require(await store.archive)
         #expect(saved.windows.map(\.id) == [first.id])
-        #expect(saved.workspaces.first { $0.id == first.activeWorkspaceID }?.layout == .quad)
+        #expect(saved.workspaces.first { $0.id == first.activeWorkspaceID }?.layout == .verticalSplit)
         #expect(saved.workspaces.first { $0.id == second.activeWorkspaceID }?.name == "Retained B")
         #expect(next.library.saveFailure == nil)
     }
@@ -137,9 +137,9 @@ struct MultipleWindowTests {
     @Test func phaseFourArchiveMigratesWithoutChangingWorkspaceOrBookmarkState() async throws {
         let store = WindowMemoryStore()
         var a = Workspace(name: "Phase Four")
-        a.layout = .quad; a.activePaneIndex = 3; a.panes[3].url = URL(fileURLWithPath: "/synthetic/retained")
-        a.panes[3].backHistory = [URL(fileURLWithPath: "/synthetic")]
-        a.splitSizes.quadBottom = 0.64; a.storagePolicy = .iCloudAllowed
+        a.layout = .verticalSplit; a.activePaneIndex = 1; a.panes[1].url = URL(fileURLWithPath: "/synthetic/retained")
+        a.panes[1].backHistory = [URL(fileURLWithPath: "/synthetic")]
+        a.splitSizes.horizontal = 0.64; a.storagePolicy = .iCloudAllowed
         let token = FolderBookmark(originalURL: URL(fileURLWithPath: "/synthetic"), data: Data([1, 2]))
         let legacy = WorkspaceArchive(workspaces: [a], activeWorkspaceID: a.id, bookmarks: [token])
         // Actual v1 encoding, with no Phase 5 keys.
@@ -151,11 +151,11 @@ struct MultipleWindowTests {
         defer { fixture.release() }
         let model = await fixture.first()
         #expect(model.activeWorkspaceID == a.id)
-        #expect(model.panes.layout == .quad)
-        #expect(model.panes.activePane.browser.currentURL == a.panes[3].url)
+        #expect(model.panes.layout == .verticalSplit)
+        #expect(model.panes.activePane.browser.currentURL == a.panes[1].url)
         #expect(await fixture.library.flush())
         let migrated = try #require(await store.archive)
-        #expect(migrated.version == 4 && migrated.windows.count == 1)
+        #expect(migrated.version == WorkspaceArchive.currentVersion && migrated.windows.count == 1)
         var retained = try #require(migrated.workspaces.first)
         #expect(retained.panes.allSatisfy { $0.tabs.count == 1 && $0.activeTabID == $0.tabs.first?.id })
         for index in retained.panes.indices { retained.panes[index].tabs = []; retained.panes[index].activeTabID = nil }
@@ -170,14 +170,14 @@ struct MultipleWindowTests {
         defer { fixture.release() }
         let first = await fixture.first()
         let second = try await fixture.another()
-        first.panes.setLayout(.quad); first.panes.activate(first.panes.panes[3])
+        first.panes.setLayout(.verticalSplit); first.panes.activate(first.panes.panes[1])
         second.panes.setLayout(.horizontalSplit)
         let a = URL(fileURLWithPath: "/synthetic/A"), b = URL(fileURLWithPath: "/synthetic/B")
         await first.panes.activePane.browser.navigate(to: a)
         await first.panes.activePane.browser.navigate(to: a.appendingPathComponent("Child"))
         await second.panes.activePane.browser.navigate(to: b)
         first.panes.activePane.browser.selection = [a]
-        first.panes.splitSizes.quadTop = 0.62
+        first.panes.splitSizes.horizontal = 0.62
         first.sidebarVisible = false
         #expect(second.sidebarVisible)
         second.panes.splitSizes.horizontal = 0.38
@@ -187,13 +187,13 @@ struct MultipleWindowTests {
         #expect(second.panes.activePane.browser.backHistory.isEmpty)
         #expect(second.panes.activePane.browser.selection.isEmpty)
         #expect(first.activeWorkspace.storagePolicy == .localOnly)
-        #expect(first.panes.layout == .quad && second.panes.layout == .horizontalSplit)
+        #expect(first.panes.layout == .verticalSplit && second.panes.layout == .horizontalSplit)
         #expect(await fixture.library.flush())
         let archive = try #require(await fixture.store.archive)
         #expect(archive.windows.count == 2)
         #expect(archive.windows.first { $0.id == first.id }?.sidebarVisible == false)
         #expect(archive.windows.first { $0.id == second.id }?.sidebarVisible == true)
-        #expect(archive.workspaces.first { $0.id == first.activeWorkspaceID }?.splitSizes.quadTop == 0.62)
+        #expect(archive.workspaces.first { $0.id == first.activeWorkspaceID }?.splitSizes.horizontal == 0.62)
         #expect(archive.workspaces.first { $0.id == second.activeWorkspaceID }?.splitSizes.horizontal == 0.38)
     }
 
@@ -260,11 +260,11 @@ struct MultipleWindowTests {
         let firstFrame = CGRect(x: 50, y: 60, width: 1200, height: 700)
         let secondFrame = CGRect(x: 140, y: 100, width: 1000, height: 620)
         fixture.library.updateFrame(firstFrame, for: first.id); fixture.library.updateFrame(secondFrame, for: second.id)
-        first.panes.setLayout(.quad); second.panes.setLayout(.verticalSplit)
+        first.panes.setLayout(.horizontalSplit); second.panes.setLayout(.verticalSplit)
         first.sidebarVisible = false
-        await first.panes.panes[3].browser.navigate(to: URL(fileURLWithPath: "/synthetic/Four"))
+        await first.panes.panes[1].browser.navigate(to: URL(fileURLWithPath: "/synthetic/Two-B"))
         await second.panes.panes[1].browser.navigate(to: URL(fileURLWithPath: "/synthetic/Two"))
-        first.panes.activate(first.panes.panes[3]); second.panes.activate(second.panes.panes[1])
+        first.panes.activate(first.panes.panes[1]); second.panes.activate(second.panes.panes[1])
         fixture.library.closeWindow(third.id); fixture.library.focus(first.id)
         #expect(await fixture.library.flush())
         await store.replace(try #require(await fixture.store.archive))
@@ -282,7 +282,7 @@ struct MultipleWindowTests {
         #expect(next.library.activeWindowID == first.id)
         #expect(next.library.windows.first { $0.id == first.id }?.frame?.rect == firstFrame)
         #expect(next.library.windows.first { $0.id == second.id }?.frame?.rect == secondFrame)
-        #expect(restored.first { $0.id == first.id }?.panes.activePane.browser.currentURL?.path == "/synthetic/Four")
+        #expect(restored.first { $0.id == first.id }?.panes.activePane.browser.currentURL?.path == "/synthetic/Two-B")
         #expect(restored.first { $0.id == second.id }?.panes.activePane.browser.currentURL?.path == "/synthetic/Two")
         #expect(next.library.workspaces.contains { $0.id == third.activeWorkspaceID })
         #expect(await next.library.flush())
@@ -325,7 +325,7 @@ struct MultipleWindowTests {
         let second = try await next.another()
         for index in 0..<12 {
             first.panes.splitSizes.vertical = 0.3 + Double(index) / 100
-            second.panes.splitSizes.quadRows = 0.4 + Double(index) / 100
+            second.panes.splitSizes.horizontal = 0.4 + Double(index) / 100
         }
         next.library.updateFrame(CGRect(x: 90, y: 80, width: 1200, height: 700), for: first.id)
         next.library.focus(second.id)
@@ -333,7 +333,7 @@ struct MultipleWindowTests {
         #expect(await next.library.flush())
         let archive = try #require(await store.archive)
         #expect(archive.workspaces.first { $0.id == first.activeWorkspaceID }?.splitSizes.vertical == 0.3 + Double(11) / 100)
-        #expect(archive.workspaces.first { $0.id == second.activeWorkspaceID }?.splitSizes.quadRows == 0.4 + Double(11) / 100)
+        #expect(archive.workspaces.first { $0.id == second.activeWorkspaceID }?.splitSizes.horizontal == 0.4 + Double(11) / 100)
         #expect(archive.windows.count == 2 && archive.activeWindowID == second.id)
         #expect(await store.saves <= 3)
     }

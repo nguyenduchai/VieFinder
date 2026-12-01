@@ -20,20 +20,19 @@ final class FileSearchUITests: XCTestCase {
         NSPasteboard.general.clearContents(); if !clipboard.isEmpty { NSPasteboard.general.writeObjects(clipboard) }
         try await super.tearDown()
     }
-    func testWorkspaceFolderFiltersSavedQueriesRelaunchAndOriginRevealInLightMode() throws { try workflow("light") }
-    func testWorkspaceFolderFiltersSavedQueriesRelaunchAndOriginRevealInDarkMode() throws { try workflow("dark") }
-    func testEvidenceFilenameSearchAndSavedQueryNeverModifySource() throws {
+    func testWorkspaceFolderFiltersAndOriginRevealInLightMode() throws { try workflow("light") }
+    func testWorkspaceFolderFiltersAndOriginRevealInDarkMode() throws { try workflow("dark") }
+    func testEvidenceFilenameSearchNeverModifiesSource() throws {
         let root = try fixture(), app = launch("dark"), source = root.appendingPathComponent("A/Sub/Nguyễn-Account.PDF")
         let original = try attributes(source), bytes = try Data(contentsOf: source)
         open(root.appendingPathComponent("A"), app)
         command("Mark Current Folder as Evidence Source", app)
         XCTAssertTrue(app.staticTexts["evidenceReadOnly"].waitForExistence(timeout: 10))
         app.typeKey("f", modifierFlags: .command)
-        XCTAssertTrue(app.buttons["closeFileSearch"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["closeWorkspaceSearch"].waitForExistence(timeout: 10))
         edit("nguyen", app.textFields["fileSearchName"]); app.buttons["runFileSearch"].click()
         XCTAssertTrue(results(app).staticTexts["Nguyễn-Account.PDF"].waitForExistence(timeout: 15))
-        edit("Evidence filename query", app.textFields["smartFolderName"]); app.buttons["saveSmartFolder"].click(); message("Smart Folder saved", app)
-        app.buttons["closeFileSearch"].click()
+        app.buttons["closeWorkspaceSearch"].click()
         let pane = pane(1, app); pane.tables["fileTable"].staticTexts["Sub"].doubleClick()
         XCTAssertTrue(pane.tables["fileTable"].staticTexts["Nguyễn-Account.PDF"].waitForExistence(timeout: 10))
         pane.tables["fileTable"].staticTexts["Nguyễn-Account.PDF"].click()
@@ -52,7 +51,7 @@ final class FileSearchUITests: XCTestCase {
         app.typeKey("o", modifierFlags: [.command, .shift]); selectFolder(root.appendingPathComponent("B"), app)
         XCTAssertTrue(pane(2, app).staticTexts["Account.xlsx"].waitForExistence(timeout: 10))
         app.buttons["activatePane1"].click(); app.typeKey("f", modifierFlags: .command)
-        let done = app.buttons["closeFileSearch"], run = app.buttons["runFileSearch"]
+        let done = app.buttons["closeWorkspaceSearch"], run = app.buttons["runFileSearch"]
         XCTAssertTrue(done.waitForExistence(timeout: 10)); XCTAssertFalse(run.isEnabled)
         let table = results(app); XCTAssertFalse(table.staticTexts["Nguyễn-Account.PDF"].exists)
         edit("nguyen", app.textFields["fileSearchName"]); run.click()
@@ -68,36 +67,18 @@ final class FileSearchUITests: XCTestCase {
         edit("3", app.textFields["fileSearchMinimum"]); edit("3", app.textFields["fileSearchMaximum"]); run.click()
         XCTAssertTrue(table.staticTexts["Nguyễn-Account.PDF"].waitForExistence(timeout: 10)); XCTAssertFalse(table.staticTexts["Report.PDF"].exists)
         XCTAssertTrue(app.staticTexts["fileSearchSemantics"].isHittable)
-        let shot = XCTAttachment(screenshot: app.sheets.firstMatch.screenshot()); shot.name = "Phase14-Search-" + appearance; shot.lifetime = .keepAlways; add(shot)
-        edit("Account PDFs", app.textFields["smartFolderName"]); app.buttons["saveSmartFolder"].click(); message("Smart Folder saved", app)
+        let shot = XCTAttachment(screenshot: app.windows.firstMatch.screenshot()); shot.name = "Phase14-Search-" + appearance; shot.lifetime = .keepAlways; add(shot)
         edit("2", app.textFields["fileSearchMinimum"]); XCTAssertFalse(table.staticTexts["Nguyễn-Account.PDF"].exists)
-        app.buttons["saveSmartFolder"].click(); message("Smart Folder saved", app); done.click()
-        let saved = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'smartFolder-'")).firstMatch
-        XCTAssertTrue(saved.waitForExistence(timeout: 10)); let savedID = saved.identifier
-        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'smartFolder-'")).count, 1)
-        app.typeKey("q", modifierFlags: .command); XCTAssertTrue(app.wait(for: .notRunning, timeout: 15))
-        app.launch(); app.activate(); XCTAssertTrue(app.buttons[savedID].waitForExistence(timeout: 15)); XCTAssertFalse(done.exists)
-        app.buttons[savedID].click(); XCTAssertTrue(done.waitForExistence(timeout: 10)); XCTAssertFalse(results(app).staticTexts["Nguyễn-Account.PDF"].exists)
-        XCTAssertEqual(app.textFields["fileSearchName"].value as? String, "Account")
-        XCTAssertEqual(app.textFields["fileSearchMinimum"].value as? String, "2")
         let added = root.appendingPathComponent("B/Account-added.PDF"); try Data("abc".utf8).write(to: added)
         run.click(); XCTAssertTrue(results(app).staticTexts["Account-added.PDF"].waitForExistence(timeout: 10))
         results(app).staticTexts["Account-added.PDF"].click(); try FileManager.default.removeItem(at: added)
         app.buttons["revealFileSearchResult"].click(); XCTAssertTrue(app.staticTexts["fileSearchError"].waitForExistence(timeout: 10))
-        XCTAssertTrue(done.exists); XCTAssertEqual(pane(1, app).textFields["folderPath"].value as? String, root.appendingPathComponent("A").path)
+        XCTAssertTrue(done.exists) // The pane keeps its folder; Search stays open after a failed reveal.
         run.click(); XCTAssertTrue(results(app).staticTexts["Nguyễn-Account.PDF"].waitForExistence(timeout: 10))
         results(app).staticTexts["Nguyễn-Account.PDF"].click(); app.buttons["revealFileSearchResult"].click()
         expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: done); waitForExpectations(timeout: 15)
         XCTAssertEqual(pane(1, app).textFields["folderPath"].value as? String, root.appendingPathComponent("A/Sub").path)
         XCTAssertEqual(pane(2, app).textFields["folderPath"].value as? String, root.appendingPathComponent("B").path)
-        for cancel in [true, false] {
-            app.buttons[savedID].rightClick(); let item = app.menuItems["Delete Smart Folder…"]; item.click(); if item.isHittable { app.typeKey(.return, modifierFlags: []) }
-            let confirmation = app.sheets.containing(.button, identifier: "Delete Smart Folder").firstMatch
-            XCTAssertTrue(confirmation.waitForExistence(timeout: 10))
-            confirmation.buttons[cancel ? "Cancel" : "Delete Smart Folder"].click()
-            if cancel { XCTAssertTrue(app.buttons[savedID].exists) }
-        }
-        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: app.buttons[savedID]); waitForExpectations(timeout: 10)
         for (index, url) in originals.enumerated() { XCTAssertEqual(try Data(contentsOf: url), before[index].0); XCTAssertEqual(try attributes(url), before[index].1) }
     }
 

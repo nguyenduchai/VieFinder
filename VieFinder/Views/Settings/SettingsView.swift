@@ -23,9 +23,6 @@ struct SettingsView: View {
                         case .appearance: appearance
                         case .operations: operations
                         case .storage: storage
-                        case .search: search
-                        case .shortcuts: shortcuts
-                        case .diagnostics: diagnostics
                         }
                     }.formStyle(.grouped).toggleStyle(.checkbox)
                 }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -34,7 +31,6 @@ struct SettingsView: View {
             Text("Changes are saved on this Mac.").font(.caption).foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.vertical, 10)
         }.frame(width: 760, height: 730).accessibilityIdentifier("caseFinderSettings")
-            .sheet(isPresented: $viewModel.showsIndexManager) { indexManager }
     }
 
     private var general: some View {
@@ -66,13 +62,12 @@ struct SettingsView: View {
                     Text("Case & documents · 2 panes").tag(PaneLayout.verticalSplit)
                     Text("One pane").tag(PaneLayout.onePane)
                     Text("Two panes, top and bottom").tag(PaneLayout.horizontalSplit)
-                    Text("Review · 4 panes").tag(PaneLayout.quad)
                 }.accessibilityIdentifier("defaultWorkspaceLayout")
                 layoutPreview
                 Toggle("Show Inspector", isOn: $viewModel.defaultInspectorVisible).accessibilityIdentifier("defaultInspectorVisible")
                 Toggle("Show File Shelf", isOn: $viewModel.defaultShelfVisible).accessibilityIdentifier("defaultShelfVisible")
             } header: { Text("New Workspaces") } footer: {
-                Text("Applies only when a Workspace is created. Saved Workspaces keep their own layout, tabs and policy.")
+                Text("Applies only when a Workspace is created. Saved Workspaces keep their own layout and policy.")
             }
         }
     }
@@ -89,11 +84,10 @@ struct SettingsView: View {
                     Text("List").tag(BrowserViewMode.list)
                     Text("Icons").tag(BrowserViewMode.icons)
                     Text("Columns").tag(BrowserViewMode.columns)
-                    Text("Gallery").tag(BrowserViewMode.gallery)
                 }.accessibilityIdentifier("defaultBrowserViewMode")
                 Toggle("Show hidden files", isOn: $viewModel.defaultShowHiddenFiles).accessibilityIdentifier("defaultShowHiddenFiles")
-                hint("Includes files whose names start with a dot. New tabs use this default; saved tabs keep their own view and hidden-file setting.")
-            } header: { Text("New Tabs") }
+                hint("Includes files whose names start with a dot. New Workspaces use this default; each pane keeps its own view and hidden-file setting.")
+            } header: { Text("New Panes") }
             Section("File Preview") {
                 LabeledContent("Quick Look & Inspector") { Text("Available") }
                 hint("Previews files already on this Mac. Choose Download from iCloud when a file must be downloaded; macOS manages downloading and syncing.")
@@ -105,14 +99,8 @@ struct SettingsView: View {
         Group {
             Section {
                 Toggle("Verify hashes after regular copies", isOn: $viewModel.verifyRegularCopies).accessibilityIdentifier("verifyRegularCopies")
-                hint("Rereads regular files after Copy or Duplicate. Folders, packages and links keep the existing copy process; folder contents are not verified by this option.")
-                Picker("Default hash algorithm", selection: $viewModel.defaultHashAlgorithm) {
-                    ForEach(HashAlgorithm.allCases) { Text($0.title).tag($0) }
-                }.accessibilityIdentifier("defaultHashAlgorithm")
-                if viewModel.defaultHashAlgorithm == .md5 {
-                    hint("MD5 is for compatibility checks only. Use SHA-256 for primary integrity checks.")
-                }
-                hint("Applies to newly opened Hash panels and newly queued copies. Copy as Evidence always uses its own SHA-256 process.")
+                hint("Rereads regular files after Copy or Duplicate and compares their SHA-256 hashes. Folders, packages and links keep the existing copy process; folder contents are not verified by this option.")
+                hint("Every hash in VieFinder uses SHA-256. Copy as Evidence always runs its own verification.")
             } header: { Text("Copy & Hash") }
             Section("Rules in Effect") {
                 LabeledContent("Move to Trash") { Text("Always confirm") }
@@ -156,60 +144,9 @@ struct SettingsView: View {
                 Label("iCloud & external disks", systemImage: "externaldrive")
                 hint("macOS syncs iCloud. Use Download from iCloud to request a download. External disks are accessed through the access you grant; you may need to choose them again after they disconnect.")
             }
-        }
-    }
-
-    private var search: some View {
-        Group {
-            Section("Workspace Search · ⌃⌘F") {
-                Picker("Default mode", selection: $viewModel.defaultSearchMode) {
-                    Text("Names & file info").tag(WorkspaceSearchMode.filenames)
-                    Text("Indexed text & OCR").tag(WorkspaceSearchMode.indexedText)
-                }.accessibilityIdentifier("defaultSearchMode")
-                hint("Text mode reads the Workspace's local index. Opening search only prepares it; click Search to run.")
-            }
-            Section("Text Recognition") {
-                Label("OCR on this Mac", systemImage: "text.viewfinder")
-                hint("Choose documents and languages in OCR & Indexed Text before running. Recognized text is stored separately; source documents stay unchanged.")
-                HStack {
-                    Text("Indexes per Workspace")
-                    Spacer()
-                    Button("Manage…") { viewModel.openIndexManager() }
-                        .disabled(!viewModel.canOpenIndexManager)
-                        .help("Finish open operations or dialogs to manage indexes.")
-                        .accessibilityIdentifier("manageOCRIndexes")
-                }
-            }
-        }
-    }
-
-    private var shortcuts: some View {
-        Section {
-            shortcut("Workspace Search", "⌃ ⌘ F")
-            shortcut("Advanced Filename Search", "⌘ F")
-            shortcut("Quick Open & Commands", "⌃ ⌘ P")
-            shortcut("Go to Folder", "⇧ ⌘ G")
-            shortcut("Filter Current Folder", "⌥ ⌘ F")
-            shortcut("New Pane Tab", "⌘ T")
-            shortcut("Close Pane Tab", "⌃ ⌘ W")
-            shortcut("Show / Hide Inspector", "⌘ I")
-            shortcut("Zoom / Restore Pane", "⇧ ⌘ ↵")
-            shortcut("Four-pane layout", "⌘ 4")
-            shortcut("Next pane", "⌃ ⇥")
-        } header: { Text("Available Commands") } footer: { Text("Shortcuts are listed for reference. The matching commands are in the app's menus.") }
-    }
-
-    private var diagnostics: some View {
-        Group {
-            Section("Local Log") {
-                Picker("Logging level", selection: $viewModel.loggingLevel) {
-                    ForEach(LoggingLevel.allCases) { Text($0.title).tag($0) }
-                }.accessibilityIdentifier("loggingLevelPicker")
-                hint("Diagnostics stay on this Mac in Apple Unified Logging. Off stops new diagnostic logging; operation and evidence records are managed by each process.")
-            }
             Section("Privacy") {
                 Label("Local processing", systemImage: "laptopcomputer")
-                hint("OCR, hashing and document tools run on this Mac. VieFinder never sends logs or document contents anywhere on its own.")
+                hint("Hashing, search and the Activity Log run on this Mac. VieFinder never sends logs or document contents anywhere on its own.")
             }
         }
     }
@@ -218,10 +155,7 @@ struct SettingsView: View {
         VStack(spacing: 3) {
             HStack(alignment: .top, spacing: 3) {
                 VStack(spacing: 3) {
-                    if viewModel.defaultLayout == .quad {
-                        HStack(spacing: 3) { sample("Pane 1"); sample("Pane 2") }
-                        HStack(spacing: 3) { sample("Pane 3"); sample("Pane 4") }
-                    } else if viewModel.defaultLayout == .horizontalSplit {
+                    if viewModel.defaultLayout == .horizontalSplit {
                         sample("Pane 1"); sample("Pane 2")
                     } else {
                         HStack(spacing: 3) {
@@ -258,50 +192,5 @@ struct SettingsView: View {
     }
     private func hint(_ text: LocalizedStringKey) -> some View {
         Text(text).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-    }
-    private func shortcut(_ title: LocalizedStringKey, _ keys: String) -> some View {
-        LabeledContent { Text(verbatim: keys).monospaced() } label: { Text(title) }
-    }
-
-    private var indexManager: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("OCR Indexes").font(.title2)
-            Picker("Workspace", selection: $viewModel.selectedIndexWorkspaceID) {
-                ForEach(viewModel.workspaces) { Text(verbatim: $0.name).tag(Optional($0.id)) }
-            }.disabled(viewModel.isClearingIndex || viewModel.showsIndexClearConfirmation)
-                .accessibilityIdentifier("settingsIndexWorkspace")
-            if viewModel.isLoadingIndex { ProgressView("Reading index…").controlSize(.small) }
-            else {
-                Text("Documents: \(viewModel.indexedDocuments.count) · Pages / image frames: \(viewModel.indexedDocuments.reduce(0) { $0 + $1.pageCount })")
-                    .accessibilityIdentifier("settingsIndexSummary")
-            }
-            List(viewModel.indexedDocuments, id: \.source.key) { document in
-                LabeledContent { Text("Pages: \(document.pageCount)") } label: { Text(verbatim: document.source.url.lastPathComponent) }
-            }.accessibilityIdentifier("settingsIndexDocuments")
-            if let message = viewModel.indexMessage {
-                Text(message).font(.callout).textSelection(.enabled).accessibilityIdentifier("settingsIndexMessage")
-            }
-            hint("Clearing an index removes only the local OCR text and mappings of the selected Workspace. Source documents stay unchanged and can be indexed again from the OCR tool.")
-            HStack {
-                Button("Clear Index…", role: .destructive) { viewModel.requestIndexClear() }
-                    .disabled(!viewModel.canManageIndex).accessibilityIdentifier("settingsClearIndex")
-                Spacer()
-                Button("Done") { viewModel.showsIndexManager = false }
-                    .disabled(viewModel.isClearingIndex || viewModel.showsIndexClearConfirmation)
-                    .keyboardShortcut(.cancelAction).accessibilityIdentifier("settingsIndexDone")
-            }
-        }.padding(22).frame(width: 560, height: 500)
-            .task(id: viewModel.selectedIndexWorkspaceID) { await viewModel.loadIndex() }
-            .interactiveDismissDisabled(viewModel.isClearingIndex || viewModel.showsIndexClearConfirmation)
-            .onDisappear { viewModel.cancelIndexClear() }
-            .onChange(of: viewModel.showsIndexClearConfirmation) { _, shown in
-                if !shown { viewModel.cancelIndexClear() }
-            }
-            .alert("Clear OCR Index?", isPresented: $viewModel.showsIndexClearConfirmation) {
-                Button("Cancel", role: .cancel) { viewModel.cancelIndexClear() }
-                Button("Clear Index", role: .destructive) { viewModel.confirmIndexClear() }
-            } message: {
-                Text("Removes the saved OCR text of “\(viewModel.indexClearCandidate?.name ?? "")”. Source documents stay unchanged.")
-            }
     }
 }

@@ -56,6 +56,12 @@ struct SavedPane: Codable, Equatable, Sendable {
         forwardHistory = try values.decode([URL].self, forKey: .forwardHistory)
         tabs = values.contains(.tabs) ? try values.decode([SavedBrowserTab].self, forKey: .tabs) : []
         activeTabID = try values.decodeIfPresent(UUID.self, forKey: .activeTabID)
+        // Earlier versions allowed several tabs per pane; keep only the one that was showing.
+        if tabs.count > 1 {
+            let active = tabs.first { $0.id == activeTabID } ?? tabs[0]
+            tabs = [active]; activeTabID = active.id
+            url = active.url; backHistory = active.backHistory; forwardHistory = active.forwardHistory
+        }
     }
 }
 
@@ -63,12 +69,9 @@ struct SavedPane: Codable, Equatable, Sendable {
 struct PaneSplitSizes: Codable, Equatable, Sendable {
     var vertical = 0.5
     var horizontal = 0.5
-    var quadRows = 0.5
-    var quadTop = 0.5
-    var quadBottom = 0.5
 
     var isValid: Bool {
-        [vertical, horizontal, quadRows, quadTop, quadBottom].allSatisfy { $0.isFinite && $0 > 0 && $0 < 1 }
+        [vertical, horizontal].allSatisfy { $0.isFinite && $0 > 0 && $0 < 1 }
     }
 }
 
@@ -79,16 +82,17 @@ struct Workspace: Codable, Equatable, Identifiable, Sendable {
     var modifiedAt = Date()
     var storagePolicy: StoragePolicy = .localOnly
     var layout: PaneLayout = .onePane
-    var panes: [SavedPane] = (0..<4).map { _ in SavedPane() }
+    var panes: [SavedPane] = (0..<Workspace.paneCount).map { _ in SavedPane() }
     var activePaneIndex = 0
     var splitSizes = PaneSplitSizes()
     var inspectorVisible = false
     var transferQueueVisible = false
     var shelfVisible = false
-    var smartFolders: [SavedFileSearch] = []
+    /// A window shows at most two panes.
+    static let paneCount = 2
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, createdAt, modifiedAt, storagePolicy, layout, panes, activePaneIndex, splitSizes, inspectorVisible, transferQueueVisible, shelfVisible, smartFolders
+        case id, name, createdAt, modifiedAt, storagePolicy, layout, panes, activePaneIndex, splitSizes, inspectorVisible, transferQueueVisible, shelfVisible
     }
 
     init(name: String) { self.name = name }
@@ -108,13 +112,14 @@ struct Workspace: Codable, Equatable, Identifiable, Sendable {
         modifiedAt = try values.decode(Date.self, forKey: .modifiedAt)
         storagePolicy = try values.decode(StoragePolicy.self, forKey: .storagePolicy)
         layout = try values.decode(PaneLayout.self, forKey: .layout)
-        panes = try values.decode([SavedPane].self, forKey: .panes)
+        // Earlier versions kept four panes; only the first two remain.
+        panes = Array(try values.decode([SavedPane].self, forKey: .panes).prefix(Self.paneCount))
         activePaneIndex = try values.decode(Int.self, forKey: .activePaneIndex)
+        if !(0..<layout.paneCount).contains(activePaneIndex) { activePaneIndex = 0 }
         splitSizes = try values.decode(PaneSplitSizes.self, forKey: .splitSizes)
         inspectorVisible = try values.decodeIfPresent(Bool.self, forKey: .inspectorVisible) ?? false
         transferQueueVisible = try values.decodeIfPresent(Bool.self, forKey: .transferQueueVisible) ?? false
         shelfVisible = values.contains(.shelfVisible) ? try values.decode(Bool.self, forKey: .shelfVisible) : false
-        smartFolders = values.contains(.smartFolders) ? try values.decode([SavedFileSearch].self, forKey: .smartFolders) : []
     }
 }
 
@@ -124,6 +129,9 @@ struct FolderBookmark: Codable, Equatable, Sendable {
 }
 
 struct WorkspaceArchive: Codable, Equatable, Sendable {
+    /// 5: two panes, one view per pane, no saved searches. Earlier files are read and
+    /// converted; earlier app versions refuse format 5 instead of misreading it.
+    static let currentVersion = 5
     var version = 1
     var workspaces: [Workspace]
     var activeWorkspaceID: UUID
@@ -143,7 +151,7 @@ struct WorkspaceArchive: Codable, Equatable, Sendable {
     init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         version = try values.decode(Int.self, forKey: .version)
-        guard (1...4).contains(version) else { throw WorkspaceStoreError.unsupportedVersion(version) }
+        guard (1...Self.currentVersion).contains(version) else { throw WorkspaceStoreError.unsupportedVersion(version) }
         workspaces = try values.decode([Workspace].self, forKey: .workspaces)
         activeWorkspaceID = try values.decode(UUID.self, forKey: .activeWorkspaceID)
         bookmarks = try values.decodeIfPresent([FolderBookmark].self, forKey: .bookmarks) ?? []
@@ -153,7 +161,7 @@ struct WorkspaceArchive: Codable, Equatable, Sendable {
     }
 
     func validate() throws {
-        guard (1...4).contains(version) else { throw WorkspaceStoreError.unsupportedVersion(version) }
+        guard (1...Self.currentVersion).contains(version) else { throw WorkspaceStoreError.unsupportedVersion(version) }
         guard version >= 2 || (windows.isEmpty && activeWindowID == nil) else { throw WorkspaceStoreError.invalidData }
         guard (version >= 3 || evidenceSources.isEmpty), evidenceSources.allSatisfy(\.isValid),
               Set(evidenceSources.map(\.id)).count == evidenceSources.count else { throw WorkspaceStoreError.invalidData }
@@ -163,20 +171,17 @@ struct WorkspaceArchive: Codable, Equatable, Sendable {
             throw WorkspaceStoreError.invalidData
         }
         for workspace in workspaces {
-            guard Self.validName(workspace.name), workspace.panes.count == 4,
-                  Set(workspace.panes.map(\.id)).count == 4,
+            guard Self.validName(workspace.name), workspace.panes.count == Workspace.paneCount,
+                  Set(workspace.panes.map(\.id)).count == Workspace.paneCount,
                   (0..<workspace.layout.paneCount).contains(workspace.activePaneIndex), workspace.splitSizes.isValid,
                   workspace.createdAt <= workspace.modifiedAt else { throw WorkspaceStoreError.invalidData }
-            guard workspace.smartFolders.allSatisfy(\.isValid),
-                  Set(workspace.smartFolders.map(\.id)).count == workspace.smartFolders.count,
-                  Set(workspace.smartFolders.map { $0.name.lowercased() }).count == workspace.smartFolders.count else { throw WorkspaceStoreError.invalidData }
             for pane in workspace.panes {
                 let urls = pane.backHistory + pane.forwardHistory + (pane.url.map { [$0] } ?? [])
                 guard urls.allSatisfy({ $0.isFileURL && $0.path.hasPrefix("/") }) else { throw WorkspaceStoreError.invalidData }
                 if pane.tabs.isEmpty {
                     guard pane.activeTabID == nil else { throw WorkspaceStoreError.invalidData }
                 } else {
-                    guard version >= 4, pane.tabs.count <= 16,
+                    guard version >= 4, pane.tabs.count == 1,
                           Set(pane.tabs.map(\.id)).count == pane.tabs.count,
                           pane.tabs.allSatisfy(\.hasValidURLs),
                           let active = pane.tabs.first(where: { $0.id == pane.activeTabID }),

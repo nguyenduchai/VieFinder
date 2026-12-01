@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Sidebar: Workspaces, Favorites, Evidence Sources, Locations and Saved Searches as
+/// Sidebar: Workspaces, Favorites, Evidence Sources, and Locations as
 /// collapsible system sections, with the Workspace storage policy as a footer chip.
 struct SidebarView: View {
     let browser: FileBrowserViewModel
@@ -10,10 +10,8 @@ struct SidebarView: View {
     @State private var showsFavorites = true
     @State private var showsEvidence = true
     @State private var showsLocations = true
-    @State private var showsSearches = true
 
     private var evidenceSources: [EvidenceSource] { workspaces.library.evidence.sources }
-    private var smartFolders: [SavedFileSearch] { workspaces.activeWorkspace.smartFolders }
 
     var body: some View {
         List {
@@ -108,19 +106,6 @@ struct SidebarView: View {
                         .disabled(workspaces.library.storage.isRefreshing)
                         .accessibilityIdentifier("refreshStorage")
                 }
-            }
-
-            if !smartFolders.isEmpty {
-                Section(isExpanded: $showsSearches) {
-                    ForEach(smartFolders) { saved in
-                        row(selected: false) { workspaces.openSearch(saved) } label: {
-                            Label(saved.name, systemImage: "magnifyingglass")
-                        }
-                        .disabled(!workspaces.canOpenSearch)
-                        .accessibilityIdentifier("smartFolder-\(saved.id)")
-                        .contextMenu { Button("Delete Smart Folder…") { workspaces.searchRemoval = saved }.disabled(!workspaces.canManage) }
-                    }
-                } header: { header("Saved Searches") }
             }
         }
         .listStyle(.sidebar)

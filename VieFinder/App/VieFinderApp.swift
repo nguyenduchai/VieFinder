@@ -10,7 +10,7 @@ struct VieFinderApp: App {
 
     init() {
         let settings = SettingsService()
-        let logging = LoggingService(settings: settings)
+        let logging = LoggingService()
         let coordinator = WindowCoordinator(library: WorkspaceLibrary(settings: settings), logging: MainWindowViewModel(logging: logging))
         _settingsViewModel = State(initialValue: SettingsViewModel(settings: settings, library: coordinator.library))
         _windows = State(initialValue: coordinator)

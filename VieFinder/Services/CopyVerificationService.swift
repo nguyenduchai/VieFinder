@@ -75,7 +75,7 @@ actor CopyVerificationService: FileOperationsProviding {
     }
 
     private func validate(_ hash: FileHash, size: Int64) throws {
-        let length = switch algorithm { case .sha256: 64; case .sha512: 128; case .md5: 32 }
+        let length = 64
         guard hash.algorithm == algorithm, hash.byteCount == size, hash.hex.utf8.count == length,
               hash.hex.utf8.allSatisfy({ (48...57).contains($0) || (65...70).contains($0) || (97...102).contains($0) }) else {
             throw EvidenceError.invalidHash

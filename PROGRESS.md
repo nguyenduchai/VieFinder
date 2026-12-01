@@ -4,9 +4,11 @@
 
 Original completion review: **2026-11-06**, Asia/Ho_Chi_Minh. The complete All-01 test run finished on **2026-11-05 at 23:12:55 +0700**. That review verified those results and the then-unchanged tested source. The later user-authorized local installation found and fixed a Phase 16 path-alias issue; the current installed revision and its separate validation are recorded under **Local Release installation** below. All-01 remains evidence for the earlier revision, not a complete UI rerun of the installation fix. The final installed-source revision subsequently passed all 52 UI functions in UI52-01; see the latest regression record below.
 
-Latest follow-up: **2026-11-25 main-window refresh, Liquid Glass, VieFinder rename and icon, new sidebar and English/Vietnamese localization implemented (ADR-021); unit target 331/331 PASS; native UI target NOT rerun since 2026-11-12.** Release b6b44f6 is installed at `/Applications/VieFinder.app`; the project moved to `~/Developer/VieFinder`. Details are in the last section.
+Latest follow-up: **2026-11-30 rarely used features removed at the user's request (PDF/ZIP tools, OCR, Duplicate Finder, Folder Compare, saved searches, pane tabs, four-pane layout, Gallery, MD5/SHA-512, Diagnostics/Shortcuts settings); Workspace format 5 with migration; unit target 252/252 PASS; native UI target edited but NOT run.** Details are in the last section.
 
-Previous follow-up: **2026-11-12 the 26 Settings QoS warnings are analyzed; no causal CaseFinder-owned wait found. New complete QoSSettings All-01 regression PASS: 328 unit functions + 63/63 UI functions, 391 unique functions / 405 executions, 0 failed/skipped.** All 26 warnings remain on the same framework paths; they are not claimed eliminated. Release-06 remains installed at `/Applications/CaseFinder.app`, with original bytes, modes, entitlements and valid signature. Phases 0–16 and Documents Workspace remain preserved; the final audit record is at the end.
+Earlier follow-up: **2026-11-25 main-window refresh, Liquid Glass, VieFinder rename and icon, new sidebar and English/Vietnamese localization implemented (ADR-021); unit target 331/331 PASS; native UI target NOT rerun since 2026-11-12.** Release b6b44f6 is installed at `/Applications/VieFinder.app`; the project moved to `~/Developer/VieFinder`. Details are in the last section.
+
+Older follow-up: **2026-11-12 the 26 Settings QoS warnings are analyzed; no causal CaseFinder-owned wait found. New complete QoSSettings All-01 regression PASS: 328 unit functions + 63/63 UI functions, 391 unique functions / 405 executions, 0 failed/skipped.** All 26 warnings remain on the same framework paths; they are not claimed eliminated. Release-06 remains installed at `/Applications/CaseFinder.app`, with original bytes, modes, entitlements and valid signature. Phases 0–16 and Documents Workspace remain preserved; the final audit record is at the end.
 
 MASTER_SPEC.md was read completely with PROGRESS.md, the current tree, architecture and ADR-001–017 before implementation. All 158 Phase 15 files matched the prior validated manifest. The private mode-0600 baseline ZIP remains under `~/Library/Caches/CaseFinder-Phase16-20261105-01a144d2/`; its hashes are in ignored `build/phase16-validation/phase15-baseline.json`.
 
@@ -452,4 +454,16 @@ On 2026-11-25 the repository moved from `~/Documents/Phan_Mem/VieFinder` (synced
 1. Run the full native UI target and fix any regression.
 2. Exercise sidebar Eject with a physical removable volume.
 3. Review Vietnamese wording in less common dialogs (archive, PDF, OCR, batch rename).
+
+## Activity Log, Undo and feature removal — 2026-11-25 to 2026-11-30
+
+**Activity Log and verified Undo (commit 2ad8395, on `main`).** Local journal (`activity.json` in the container, 30/90/180/365-day retention), drawer Activity tab, Activity Log window (⌥⌘L) with filters and CSV export, Edit › Undo/Redo (⌘Z/⇧⌘Z) for the 50 most recent operations within 7 days. Each item is checked (device/inode, size, modification date, original name free) before and while undoing; Undo never overwrites, goes through the Evidence and storage-policy guards and is itself recorded so it can be redone. Evidence copies and operations that replaced an item are not undone automatically. Unit target 339/339 at that commit.
+
+**Feature removal (branch `cleanup/remove-rare-features`).** Approved by the user from a reviewed list:
+- Removed: PDF Tools, Archive Browser & ZIP (and the embedded libarchive module), OCR and indexed text, Duplicate Finder, Folder Compare, saved searches (Smart Folders), pane tabs, the four-pane layout, Gallery view, MD5/SHA-512, and the Search & OCR, Shortcuts and Diagnostics Settings sections. Logging keeps a fixed Info threshold.
+- Search: one in-window Search (⌘F) over the folders open in the Workspace's panes or the active pane's folder. Its metadata walker was kept as `FolderMetadataWalker`.
+- Panes: a window has at most two panes; each pane has one folder view.
+- Data: Workspace archive format **5**. Earlier files are read and converted: first two panes kept, only the visible tab kept, `quad` opens as Vertical Split, `gallery` as List, saved searches dropped. Earlier app versions refuse format 5 instead of misreading it. The user's own archive had no saved searches, one tab per pane and empty panes 3–4, so nothing was lost; no OCR index existed.
+- Localization: 369 strings that are no longer used were removed; new strings translated.
+- Validation: clean Debug build; unit target **252/252 PASS** (tests for removed features deleted, migration test added). Screenshots of the main window, Search and Settings in Vietnamese checked. The native UI target was edited to match but **not run**.
 

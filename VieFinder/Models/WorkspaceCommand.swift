@@ -1,20 +1,18 @@
 import Foundation
 
 enum WorkspaceCommand: String, CaseIterable, Identifiable {
-    case openFolder, back, forward, up, refresh, newTab, closeTab, zoom
-    case onePane, sideBySide, stacked, quad, inspector, shelf, collect, copyShelf, moveShelf
-    case centralSearch, filenameSearch, ocr, pdf, archives, compare, duplicates, batchRename, newWorkspace, renameWorkspace
+    case openFolder, back, forward, up, refresh, zoom
+    case onePane, sideBySide, stacked, inspector, shelf, collect, copyShelf, moveShelf
+    case search, batchRename, newWorkspace, renameWorkspace
     var id: Self { self }
     var title: String {
         switch self {
         case .openFolder: String(localized: "Open Folder…"); case .back: String(localized: "Back"); case .forward: String(localized: "Forward"); case .up: String(localized: "Enclosing Folder"); case .refresh: String(localized: "Refresh Folder")
-        case .newTab: String(localized: "New Pane Tab"); case .closeTab: String(localized: "Close Pane Tab"); case .zoom: String(localized: "Zoom / Restore Active Pane")
-        case .onePane: String(localized: "One Pane"); case .sideBySide: String(localized: "Vertical Split"); case .stacked: String(localized: "Horizontal Split"); case .quad: String(localized: "Quad Pane")
+        case .zoom: String(localized: "Zoom / Restore Active Pane")
+        case .onePane: String(localized: "One Pane"); case .sideBySide: String(localized: "Vertical Split"); case .stacked: String(localized: "Horizontal Split")
         case .inspector: String(localized: "Show / Hide Inspector"); case .shelf: String(localized: "Show File Shelf"); case .collect: String(localized: "Add Selection to File Shelf")
         case .copyShelf: String(localized: "Copy Shelf Items to Active Pane…"); case .moveShelf: String(localized: "Move Shelf Items to Active Pane…")
-        case .centralSearch: String(localized: "Workspace Search"); case .filenameSearch: String(localized: "Advanced Filename Search…")
-        case .ocr: String(localized: "OCR & Indexed Text…"); case .pdf: String(localized: "PDF Tools…"); case .archives: String(localized: "Archive Browser & ZIP…")
-        case .compare: String(localized: "Compare Folders…"); case .duplicates: String(localized: "Duplicate Finder…"); case .batchRename: String(localized: "Batch Rename…")
+        case .search: String(localized: "Search"); case .batchRename: String(localized: "Batch Rename…")
         case .newWorkspace: String(localized: "New Workspace…"); case .renameWorkspace: String(localized: "Rename Workspace…")
         }
     }
@@ -22,11 +20,10 @@ enum WorkspaceCommand: String, CaseIterable, Identifiable {
         switch self {
         case .openFolder, .up, .newWorkspace, .renameWorkspace: "folder"
         case .back: "chevron.left"; case .forward: "chevron.right"; case .refresh: "arrow.clockwise"
-        case .newTab, .closeTab: "rectangle.stack"; case .zoom: "arrow.up.left.and.arrow.down.right"
-        case .onePane: "rectangle"; case .sideBySide: "rectangle.split.2x1"; case .stacked: "rectangle.split.1x2"; case .quad: "square.grid.2x2"
+        case .zoom: "arrow.up.left.and.arrow.down.right"
+        case .onePane: "rectangle"; case .sideBySide: "rectangle.split.2x1"; case .stacked: "rectangle.split.1x2"
         case .inspector: "sidebar.right"; case .shelf, .collect: "tray.full"; case .copyShelf, .moveShelf: "arrow.right.doc.on.clipboard"
-        case .centralSearch, .filenameSearch: "magnifyingglass"; case .ocr: "text.viewfinder"; case .pdf: "doc.richtext"
-        case .archives: "archivebox"; case .compare: "rectangle.split.2x1"; case .duplicates: "doc.on.doc"; case .batchRename: "pencil"
+        case .search: "magnifyingglass"; case .batchRename: "pencil"
         }
     }
 }
@@ -36,14 +33,14 @@ struct QuickOpenLocation: Identifiable, Hashable {
     enum Target: Hashable {
         case workspace(UUID)
         case folder(URL)
-        case tab(pane: UUID, tab: UUID)
+        case pane(UUID)
         case favorite(FavoriteLocation)
     }
     enum Group: Int, CaseIterable {
-        case workspaces, recent, tabs, favorites
+        case workspaces, recent, panes, favorites
         var title: String {
             switch self {
-            case .workspaces: String(localized: "Workspaces"); case .recent: String(localized: "Recent Folders"); case .tabs: String(localized: "Open Tabs"); case .favorites: String(localized: "Favorites")
+            case .workspaces: String(localized: "Workspaces"); case .recent: String(localized: "Recent Folders"); case .panes: String(localized: "Open Panes"); case .favorites: String(localized: "Favorites")
             }
         }
     }
@@ -93,14 +90,9 @@ extension RawTitled {
 }
 extension FileSearchScope: RawTitled {}
 extension FileSearchKind: RawTitled {}
-extension FolderCompareStatus: RawTitled {}
 extension CompareEntryKind: RawTitled {}
-extension WorkspaceSearchMode: RawTitled {}
-extension DuplicateDetectionMode: RawTitled {}
 extension RenameDateSource: RawTitled {}
-extension OCRJobState: RawTitled {}
 extension DropAction: RawTitled {}
-extension DocumentToolTab: RawTitled {}
 extension VerificationStatus: RawTitled {}
 extension VerificationStage: RawTitled {}
 extension TransferOperation: RawTitled {}

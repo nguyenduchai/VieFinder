@@ -4,14 +4,14 @@ import Testing
 
 @MainActor
 struct PaneContainerViewModelTests {
-    @Test func startsWithFourDistinctEmptyPanesAndNoListingIO() async {
+    @Test func startsWithTwoDistinctEmptyPanesAndNoListingIO() async {
         let files = PaneTestFiles()
         let fixture = PaneModelFixture(files: { files })
         defer { fixture.release() }
         let model = fixture.model
         #expect(model.layout == .onePane)
         #expect(model.visiblePanes.count == 1)
-        #expect(Set(model.panes.map(\.id)).count == 4)
+        #expect(Set(model.panes.map(\.id)).count == 2)
         #expect(model.panes.allSatisfy { $0.browser.currentURL == nil && $0.browser.items.isEmpty })
         #expect(model.panes[0].browser !== model.panes[1].browser)
         #expect(model.panes[0].operations !== model.panes[1].operations)
@@ -24,25 +24,22 @@ struct PaneContainerViewModelTests {
         let model = fixture.model
         let a = URL(fileURLWithPath: "/synthetic/A")
         let b = URL(fileURLWithPath: "/synthetic/B")
-        model.setLayout(.quad)
-        let fourth = model.panes[3]
+        model.setLayout(.verticalSplit)
+        let fourth = model.panes[1]
         await fourth.browser.navigate(to: a)
         await fourth.browser.navigate(to: b)
         fourth.browser.selection = [b.appendingPathComponent("selected")]
         fourth.browser.pathText = "draft path"
         model.activate(fourth, focus: true)
         #expect(model.activePane === fourth)
-        model.setLayout(.verticalSplit)
-        #expect(model.visiblePanes.count == 2)
+        model.setLayout(.onePane)
+        #expect(model.visiblePanes.count == 1)
         #expect(model.activePane === model.panes[0])
         model.activate(fourth)
         #expect(model.activePane === model.panes[0])
         model.setLayout(.horizontalSplit)
         #expect(model.visiblePanes.count == 2)
-        model.setLayout(.onePane)
-        model.setLayout(.quad)
-        #expect(model.visiblePanes.count == 4)
-        #expect(model.panes[3] === fourth)
+        #expect(model.panes[1] === fourth)
         #expect(fourth.browser.currentURL == b)
         #expect(fourth.browser.backHistory == [a])
         #expect(fourth.browser.selection == [b.appendingPathComponent("selected")])
@@ -55,39 +52,38 @@ struct PaneContainerViewModelTests {
         let model = fixture.model
         model.cyclePane()
         #expect(model.activePane === model.panes[0])
-        model.setLayout(.quad)
+        model.setLayout(.verticalSplit)
         model.cyclePane(backwards: true)
-        #expect(model.activePane === model.panes[3])
+        #expect(model.activePane === model.panes[1])
         model.cyclePane()
         #expect(model.activePane === model.panes[0])
-        model.activate(model.panes[2], focus: true)
-        #expect(model.activePane === model.panes[2])
-        #expect(model.panes[2].focusRequest == 1)
+        let requests = model.panes[1].focusRequest
+        model.activate(model.panes[1], focus: true)
+        #expect(model.activePane === model.panes[1])
+        #expect(model.panes[1].focusRequest == requests + 1)
     }
 
-    @Test func fourHistoriesSelectionsAndErrorsAreIndependent() async {
+    @Test func paneHistoriesSelectionsAndErrorsAreIndependent() async {
         let fixture = PaneModelFixture()
         defer { fixture.release() }
         let model = fixture.model
-        model.setLayout(.quad)
+        model.setLayout(.verticalSplit)
         for pane in model.panes {
             let root = URL(fileURLWithPath: "/synthetic/Pane\(pane.number)")
             await pane.browser.navigate(to: root)
             await pane.browser.navigate(to: root.appendingPathComponent("child"))
             pane.browser.selection = [root.appendingPathComponent("selected")]
         }
-        await model.panes[1].browser.goBack()
-        model.panes[2].browser.pathText = "relative"
-        await model.panes[2].browser.submitPath()
-        #expect(model.panes[1].browser.forwardHistory.count == 1)
-        #expect(model.panes[2].browser.failure?.title == "Invalid folder path")
-        for index in [0, 3] {
-            #expect(model.panes[index].browser.currentURL?.lastPathComponent == "child")
-            #expect(model.panes[index].browser.backHistory.count == 1)
-            #expect(model.panes[index].browser.forwardHistory.isEmpty)
-            #expect(model.panes[index].browser.selection.count == 1)
-            #expect(model.panes[index].browser.failure == nil)
-        }
+        await model.panes[0].browser.goBack()
+        model.panes[1].browser.pathText = "relative"
+        await model.panes[1].browser.submitPath()
+        #expect(model.panes[0].browser.forwardHistory.count == 1)
+        #expect(model.panes[0].browser.failure == nil)
+        #expect(model.panes[1].browser.failure?.title == "Invalid folder path")
+        #expect(model.panes[1].browser.currentURL?.lastPathComponent == "child")
+        #expect(model.panes[1].browser.backHistory.count == 1)
+        #expect(model.panes[1].browser.forwardHistory.isEmpty)
+        #expect(model.panes[1].browser.selection.count == 1)
     }
 
     @Test func pendingListingInOnePaneDoesNotCancelAnother() async {
@@ -193,7 +189,7 @@ struct PaneContainerViewModelTests {
         let fixture = PaneModelFixture(files: { FileSystemService() }, operations: FileOperationsService())
         defer { fixture.release() }
         let owner = fixture.model.panes[0]
-        let hidden = fixture.model.panes[3]
+        let hidden = fixture.model.panes[1]
         await owner.browser.navigate(to: disk.root)
         await hidden.browser.navigate(to: child)
         await owner.operations.run([.newFolder(child, name: "Added")])
@@ -225,16 +221,13 @@ struct PaneContainerViewModelTests {
         defer { fixture.release() }
         let owner = fixture.model.panes[0]
         let inside = fixture.model.panes[1].browser
-        let descendant = fixture.model.panes[2].browser
         await owner.browser.navigate(to: source.deletingLastPathComponent())
         await inside.navigate(to: replaced)
-        await descendant.navigate(to: replaced.appendingPathComponent("OldChild"))
         let batch = Task { await owner.operations.run([.copy(source, to: destination)]) }
         try await waitUntil { owner.operations.conflict != nil }
         owner.operations.decideConflict(ConflictDecision(choice: .replace, applyToAll: false))
         await batch.value
         #expect(inside.items.map(\.name) == ["new.txt"])
-        #expect(descendant.failure != nil)
         #expect(try String(contentsOf: replaced.appendingPathComponent("new.txt"), encoding: .utf8) == "new")
         #expect(try String(contentsOf: trash.appendingPathComponent("Bundle/old.txt"), encoding: .utf8) == "old")
     }
@@ -262,9 +255,9 @@ struct PaneContainerViewModelTests {
         let fixture = PaneModelFixture(operations: service)
         defer { fixture.release() }
         let model = fixture.model
-        model.setLayout(.quad)
-        let owner = model.panes[2]
-        let other = model.panes[1]
+        model.setLayout(.verticalSplit)
+        let owner = model.panes[1]
+        let other = model.panes[0]
         let directory = URL(fileURLWithPath: "/synthetic/folder")
         await owner.browser.navigate(to: directory)
         let batch = Task { await owner.operations.run([.newFolder(directory, name: "conflict")]) }
@@ -274,7 +267,7 @@ struct PaneContainerViewModelTests {
         #expect(!other.browser.canChooseFolder)
         #expect(!other.operations.isAvailable)
         model.setLayout(.onePane)
-        #expect(model.layout == .quad)
+        #expect(model.layout == .verticalSplit)
         await other.operations.run([.newFolder(directory, name: "blocked")])
         #expect(await service.calls == 1)
         await other.browser.navigate(to: directory)
@@ -292,19 +285,19 @@ struct PaneContainerViewModelTests {
         let fixture = PaneModelFixture()
         defer { fixture.release() }
         let model = fixture.model
-        model.setLayout(.quad)
-        let pane = model.panes[3]
+        model.setLayout(.verticalSplit)
+        let pane = model.panes[1]
         model.activate(pane)
         await pane.browser.navigate(to: URL(fileURLWithPath: "/synthetic/folder"))
         pane.operations.promptForName(rename: false)
         model.setLayout(.onePane)
         model.activate(model.panes[0])
-        #expect(model.layout == .quad)
+        #expect(model.layout == .verticalSplit)
         #expect(model.activePane === pane)
         pane.operations.namePrompt = nil
         pane.operations.showTrashConfirmation = true
         model.setLayout(.onePane)
-        #expect(model.layout == .quad)
+        #expect(model.layout == .verticalSplit)
         pane.operations.showTrashConfirmation = false
         model.setLayout(.onePane)
         #expect(model.layout == .onePane)

@@ -1,32 +1,12 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "\nRight SHA-256: ": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\nSHA-256 bên phải: "
-          }
-        }
-      }
-    },
     " Applied changes were rolled back.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": " Các thay đổi đã áp dụng được hoàn tác."
-          }
-        }
-      }
-    },
-    " Clear this Workspace's index to rebuild it.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " Xoá chỉ mục của hồ sơ này để tạo lại."
           }
         }
       }
@@ -77,16 +57,6 @@
           "stringUnit": {
             "state": "translated",
             "value": " Đích đã ghi được giữ lại nhưng chưa được xác minh."
-          }
-        }
-      }
-    },
-    " · Page/Frame %lld": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " · Trang/khung hình %lld"
           }
         }
       }
@@ -191,32 +161,12 @@
         }
       }
     },
-    "%@ · Page/Frame %lld · OCR recorded %@": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ · Trang/khung hình %lld · OCR ghi lúc %@"
-          }
-        }
-      }
-    },
     "%@ — %@": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ — %@"
-          }
-        }
-      }
-    },
-    "%@: %lld": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@: %lld"
           }
         }
       }
@@ -237,26 +187,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld / %lld byte"
-          }
-        }
-      }
-    },
-    "%lld actual archive entries · %@": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld mục thực tế trong tệp nén · %@"
-          }
-        }
-      }
-    },
-    "%lld archive entries listed (%@). Nothing extracted. Listing does not establish content integrity.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã liệt kê %lld mục trong tệp nén (%@). Chưa giải nén gì. Việc liệt kê không xác nhận tính toàn vẹn của nội dung."
           }
         }
       }
@@ -287,36 +217,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld mục"
-          }
-        }
-      }
-    },
-    "%lld entries compared by metadata. Same does not establish equal content.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã so sánh %lld mục theo thông tin tệp. “Giống nhau” không có nghĩa là nội dung trùng khớp."
-          }
-        }
-      }
-    },
-    "%lld hard-link aliases and %lld links/special items omitted. Recorded: ": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã bỏ qua %lld liên kết cứng trùng và %lld liên kết/mục đặc biệt. Ghi nhận: "
-          }
-        }
-      }
-    },
-    "%lld indexed document(s). Only explicitly indexed content is searched; no folders are scanned or downloaded.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld tài liệu đã lập chỉ mục. Chỉ tìm trong nội dung đã lập chỉ mục; không quét hay tải thư mục nào."
           }
         }
       }
@@ -447,52 +347,12 @@
         }
       }
     },
-    "%lld of %lld matching page(s) shown; %lld document(s) checked. %lld changed/unavailable document(s) excluded; reindex them explicitly.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hiện %lld / %lld trang khớp; đã kiểm tra %lld tài liệu. Đã loại %lld tài liệu bị thay đổi/không khả dụng; hãy lập chỉ mục lại."
-          }
-        }
-      }
-    },
-    "%lld page(s) indexed at ": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã lập chỉ mục %lld trang lúc "
-          }
-        }
-      }
-    },
-    "%lld page(s) loaded. Review order and rotations before exporting a new derivative.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã nạp %lld trang. Xem lại thứ tự và góc xoay trước khi xuất bản dẫn xuất mới."
-          }
-        }
-      }
-    },
     "%lld pane folder(s)": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld thư mục trong khung"
-          }
-        }
-      }
-    },
-    "%lld PDF/image input(s) · %lld page(s) in output plan": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld tệp PDF/ảnh đầu vào · %lld trang trong kế hoạch xuất"
           }
         }
       }
@@ -557,32 +417,12 @@
         }
       }
     },
-    "%lld selected document(s) · %lld indexed document(s) in this Workspace": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld tài liệu đã chọn · %lld tài liệu đã lập chỉ mục trong hồ sơ này"
-          }
-        }
-      }
-    },
     "%lld selected · ": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Đã chọn %lld · "
-          }
-        }
-      }
-    },
-    "%lld SHA-256 pairs completed. Review unavailable rows. Results describe the recorded time.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã xong %lld cặp SHA-256. Xem lại các dòng không khả dụng. Kết quả phản ánh thời điểm ghi nhận."
           }
         }
       }
@@ -603,16 +443,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld × %lld"
-          }
-        }
-      }
-    },
-    "%lld°": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld°"
           }
         }
       }
@@ -667,36 +497,6 @@
         }
       }
     },
-    "A comparison volume disconnected. Reconnect and run Compare Metadata explicitly.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Một ổ dùng để so sánh đã ngắt kết nối. Hãy cắm lại và chạy So sánh thông tin tệp."
-          }
-        }
-      }
-    },
-    "A file did not return a valid SHA-256 and byte count. No duplicate result was published.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Một tệp không trả về SHA-256 và số byte hợp lệ. Chưa công bố kết quả tìm trùng."
-          }
-        }
-      }
-    },
-    "A file has an invalid size. The scan is incomplete; no duplicate result was published.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Một tệp có kích thước không hợp lệ. Lần quét chưa hoàn tất; chưa công bố kết quả tìm trùng."
-          }
-        }
-      }
-    },
     "A file operation is still running": {
       "localizations": {
         "vi": {
@@ -707,32 +507,12 @@
         }
       }
     },
-    "A file or folder changed or became unavailable. Start a new duplicate scan.": {
+    "A filename cannot be represented as UTF-8. The search is incomplete; no result was published.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Một tệp hoặc thư mục đã thay đổi hoặc không còn khả dụng. Hãy quét tìm trùng lại."
-          }
-        }
-      }
-    },
-    "A filename cannot be represented as UTF-8. The comparison is incomplete; no result was published.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Một tên tệp không biểu diễn được bằng UTF-8. Phép so sánh chưa hoàn tất; chưa công bố kết quả."
-          }
-        }
-      }
-    },
-    "A filename cannot be represented as UTF-8. The scan is incomplete; no result was published.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Một tên tệp không biểu diễn được bằng UTF-8. Lần quét chưa hoàn tất; chưa công bố kết quả."
+            "value": "Có tên tệp không biểu diễn được bằng UTF-8. Tìm kiếm chưa hoàn tất; không có kết quả nào được hiển thị."
           }
         }
       }
@@ -747,112 +527,12 @@
         }
       }
     },
-    "A page has an unsupported page size.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Một trang có khổ giấy không được hỗ trợ."
-          }
-        }
-      }
-    },
-    "A PDF page is unavailable.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Một trang PDF không khả dụng."
-          }
-        }
-      }
-    },
-    "A PDF page is unavailable. The document was not indexed.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Một trang PDF không khả dụng. Tài liệu chưa được lập chỉ mục."
-          }
-        }
-      }
-    },
-    "A relevant volume disconnected. Reconnect, reload and retry explicitly.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Một ổ liên quan đã ngắt kết nối. Hãy cắm lại, nạp lại rồi thử lại."
-          }
-        }
-      }
-    },
     "A search volume disconnected. Reconnect, then run Search explicitly.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Một ổ dùng để tìm kiếm đã ngắt kết nối. Hãy cắm lại rồi chạy Tìm kiếm."
-          }
-        }
-      }
-    },
-    "A Smart Folder with this name already exists in this Workspace.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hồ sơ này đã có thư mục thông minh trùng tên."
-          }
-        }
-      }
-    },
-    "A source changed or disconnected. No result was committed.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Một nguồn đã thay đổi hoặc ngắt kết nối. Chưa ghi kết quả nào."
-          }
-        }
-      }
-    },
-    "A source changed. Load or browse it again.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Một nguồn đã thay đổi. Hãy nạp hoặc duyệt lại."
-          }
-        }
-      }
-    },
-    "A source page is unavailable. Load the plan again.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Một trang nguồn không khả dụng. Hãy nạp lại kế hoạch."
-          }
-        }
-      }
-    },
-    "A source parent changed or disconnected. No result was committed.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thư mục chứa của một nguồn đã thay đổi hoặc ngắt kết nối. Chưa ghi kết quả nào."
-          }
-        }
-      }
-    },
-    "A volume disconnected. Affected OCR tasks/results were cancelled; reconnect and retry explicitly.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Một ổ đã ngắt kết nối. Các tác vụ/kết quả OCR liên quan đã bị huỷ; hãy cắm lại và thử lại."
           }
         }
       }
@@ -877,36 +557,6 @@
         }
       }
     },
-    "A ZIP input changed. No archive was committed.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Một tệp đầu vào ZIP đã thay đổi. Chưa ghi tệp nén nào."
-          }
-        }
-      }
-    },
-    "A ZIP input tree contains a symbolic link or special entry. No archive was committed.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cây thư mục đầu vào ZIP có liên kết tượng trưng hoặc mục đặc biệt. Chưa ghi tệp nén nào."
-          }
-        }
-      }
-    },
-    "Absolute archive paths are refused.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Từ chối đường dẫn tuyệt đối trong tệp nén."
-          }
-        }
-      }
-    },
     "Access & iCloud": {
       "localizations": {
         "vi": {
@@ -923,16 +573,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cấp quyền theo từng thư mục"
-          }
-        }
-      }
-    },
-    "Actions": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thao tác"
           }
         }
       }
@@ -977,26 +617,6 @@
         }
       }
     },
-    "Add PDF / Images…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thêm PDF / ảnh…"
-          }
-        }
-      }
-    },
-    "Add PDF or Image Documents": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thêm tài liệu PDF hoặc ảnh"
-          }
-        }
-      }
-    },
     "Add Selection": {
       "localizations": {
         "vi": {
@@ -1027,56 +647,6 @@
         }
       }
     },
-    "Added rotation": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Góc xoay thêm"
-          }
-        }
-      }
-    },
-    "Advanced Document Tools": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Công cụ tài liệu nâng cao"
-          }
-        }
-      }
-    },
-    "Advanced Filename Search": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tìm tên tệp nâng cao"
-          }
-        }
-      }
-    },
-    "Advanced Filename Search…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tìm tên tệp nâng cao…"
-          }
-        }
-      }
-    },
-    "Algorithm": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thuật toán"
-          }
-        }
-      }
-    },
     "All": {
       "localizations": {
         "vi": {
@@ -1094,16 +664,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tất cả mục"
-          }
-        }
-      }
-    },
-    "All outputs use a new name; existing names are refused. Sources stay unchanged. PDF derivatives do not retain digital-signature validity. Forms, links, metadata and compression may differ; inspect the result. ZIP stores file data and directory names, not an Evidence-verified copy of metadata/resource forks. Extraction uses private modes and refuses links, unsafe paths and name aliases. No automatic opening, execution, download or replay.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mọi kết quả đều dùng tên mới; tên đã tồn tại sẽ bị từ chối. Nguồn được giữ nguyên. Bản PDF dẫn xuất không giữ hiệu lực chữ ký số. Biểu mẫu, liên kết, siêu dữ liệu và mức nén có thể khác; hãy kiểm tra kết quả. ZIP lưu dữ liệu tệp và tên thư mục, không phải bản sao siêu dữ liệu/resource fork đã xác minh như Sao chép làm chứng cứ. Khi giải nén, quyền truy cập được đặt riêng tư; liên kết, đường dẫn không an toàn và tên trùng bí danh bị từ chối. Không tự mở, chạy, tải hay phát lại."
           }
         }
       }
@@ -1198,72 +758,12 @@
         }
       }
     },
-    "An archive directory declares unexpected file data.": {
+    "An entry changed or became unavailable during the search. Search again.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Một thư mục trong tệp nén khai báo dữ liệu tệp không mong đợi."
-          }
-        }
-      }
-    },
-    "An archive entry has an invalid or excessive size.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Một mục trong tệp nén có kích thước không hợp lệ hoặc quá lớn."
-          }
-        }
-      }
-    },
-    "An archive member is truncated.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Một thành phần trong tệp nén bị cụt."
-          }
-        }
-      }
-    },
-    "An archive path is unsafe or too deep. Absolute paths, traversal and platform-ambiguous names are refused.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Một đường dẫn trong tệp nén không an toàn hoặc quá sâu. Đường dẫn tuyệt đối, đường dẫn vượt thư mục và tên dễ nhầm giữa các hệ điều hành bị từ chối."
-          }
-        }
-      }
-    },
-    "An entry changed or became unavailable since the scan. Run Compare Metadata again.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Một mục đã thay đổi hoặc không còn khả dụng kể từ lần quét. Hãy chạy lại So sánh thông tin tệp."
-          }
-        }
-      }
-    },
-    "An image frame could not be decoded. The document was not indexed.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không giải mã được một khung ảnh. Tài liệu chưa được lập chỉ mục."
-          }
-        }
-      }
-    },
-    "An image frame could not be rendered.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không dựng được một khung ảnh."
+            "value": "Có mục đã thay đổi hoặc không còn truy cập được trong lúc tìm. Hãy tìm lại."
           }
         }
       }
@@ -1278,16 +778,6 @@
         }
       }
     },
-    "Another file operation is still active.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Một thao tác tệp khác vẫn đang chạy."
-          }
-        }
-      }
-    },
     "Appearance": {
       "localizations": {
         "vi": {
@@ -1298,32 +788,12 @@
         }
       }
     },
-    "Apple Vision reports no available recognition language on this Mac.": {
+    "Applies only when a Workspace is created. Saved Workspaces keep their own layout and policy.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple Vision cho biết máy Mac này không có ngôn ngữ nhận dạng nào."
-          }
-        }
-      }
-    },
-    "Applies only when a Workspace is created. Saved Workspaces keep their own layout, tabs and policy.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chỉ áp dụng khi tạo hồ sơ mới. Hồ sơ đã lưu giữ nguyên bố cục, tab và chính sách riêng."
-          }
-        }
-      }
-    },
-    "Applies to newly opened Hash panels and newly queued copies. Copy as Evidence always uses its own SHA-256 process.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Áp dụng cho bảng mã băm mới mở và các lần sao chép mới vào hàng đợi. Sao chép làm chứng cứ luôn dùng quy trình SHA-256 riêng."
+            "value": "Chỉ áp dụng khi tạo hồ sơ mới. Hồ sơ đã lưu giữ nguyên bố cục và chính sách của mình."
           }
         }
       }
@@ -1369,46 +839,6 @@
         }
       }
     },
-    "Archive Browser & ZIP…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trình duyệt tệp nén & ZIP…"
-          }
-        }
-      }
-    },
-    "Archive chosen. Press Browse Archive; no extraction starts automatically.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã chọn tệp nén. Bấm Duyệt tệp nén; không tự giải nén."
-          }
-        }
-      }
-    },
-    "Archive entries changed during extraction.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Các mục trong tệp nén đã thay đổi trong lúc giải nén."
-          }
-        }
-      }
-    },
-    "Archive operation failed: ": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thao tác với tệp nén thất bại: "
-          }
-        }
-      }
-    },
     "Audio": {
       "localizations": {
         "vi": {
@@ -1419,32 +849,12 @@
         }
       }
     },
-    "Automatic (Vietnamese / English when available)": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tự động (tiếng Việt / tiếng Anh khi có)"
-          }
-        }
-      }
-    },
     "Available": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Có sẵn"
-          }
-        }
-      }
-    },
-    "Available Commands": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Các lệnh hiện có"
           }
         }
       }
@@ -1569,32 +979,12 @@
         }
       }
     },
-    "Both are folders; inspect their child rows. No recursive content-identity claim.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cả hai đều là thư mục; hãy xem các dòng con. Không khẳng định nội dung giống nhau theo cách đệ quy."
-          }
-        }
-      }
-    },
     "Bottom panel": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Bảng dưới"
-          }
-        }
-      }
-    },
-    "Browse Archive": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Duyệt tệp nén"
           }
         }
       }
@@ -1619,16 +1009,6 @@
         }
       }
     },
-    "Calculate hash for differences": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tính mã băm cho các khác biệt"
-          }
-        }
-      }
-    },
     "Calculated %@. Recalculate after changes.": {
       "localizations": {
         "vi": {
@@ -1646,16 +1026,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đang tính SHA-256 của đích"
-          }
-        }
-      }
-    },
-    "Calculating requested SHA-256 pairs…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang tính các cặp SHA-256 đã yêu cầu…"
           }
         }
       }
@@ -1697,16 +1067,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Huỷ"
-          }
-        }
-      }
-    },
-    "Cancel All": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Huỷ tất cả"
           }
         }
       }
@@ -1772,62 +1132,12 @@
         }
       }
     },
-    "Cancelled before OCR.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã huỷ trước khi OCR."
-          }
-        }
-      }
-    },
     "Cancelled.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Đã huỷ."
-          }
-        }
-      }
-    },
-    "Cancelled. Completed results remain historical; unfinished pairs are not hash-verified.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã huỷ. Kết quả đã hoàn tất vẫn là dữ liệu lịch sử; các cặp chưa xong chưa được xác minh mã băm."
-          }
-        }
-      }
-    },
-    "Cancelled. No incomplete derivative was published; originals kept.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã huỷ. Không công bố bản dẫn xuất dở dang; bản gốc được giữ nguyên."
-          }
-        }
-      }
-    },
-    "Cancelled. No partial document index was published.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã huỷ. Không công bố chỉ mục tài liệu dở dang."
-          }
-        }
-      }
-    },
-    "Cancelled. No partial duplicate result was published.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã huỷ. Không công bố kết quả tìm trùng dở dang."
           }
         }
       }
@@ -1903,52 +1213,12 @@
         }
       }
     },
-    "Cancelling; waiting for current framework IO, staging cleanup and refresh…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang huỷ; chờ thao tác đọc ghi hiện tại, dọn vùng tạm và làm mới…"
-          }
-        }
-      }
-    },
     "Cancelling; waiting for safe cleanup": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Đang huỷ; chờ dọn dẹp an toàn"
-          }
-        }
-      }
-    },
-    "Candidate groups: %lld. Equal names and sizes do not establish equal contents.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nhóm ứng viên: %lld. Trùng tên và kích thước không có nghĩa là nội dung giống nhau."
-          }
-        }
-      }
-    },
-    "Candidate only": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chỉ là ứng viên"
-          }
-        }
-      }
-    },
-    "Candidate only. Contents have not been hashed.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chỉ là ứng viên. Nội dung chưa được tính mã băm."
           }
         }
       }
@@ -2104,26 +1374,6 @@
         }
       }
     },
-    "Choose %@…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn %@…"
-          }
-        }
-      }
-    },
-    "Choose 1–100 distinct files/folders and a new .zip output name.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn 1–100 tệp/thư mục khác nhau và một tên tệp .zip mới."
-          }
-        }
-      }
-    },
     "Choose a folder": {
       "localizations": {
         "vi": {
@@ -2140,16 +1390,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chọn thư mục để duyệt và quản lý. Mọi thay đổi tệp đều cần một lệnh rõ ràng."
-          }
-        }
-      }
-    },
-    "Choose a folder. Candidates use name and size without reading contents; Exact reads SHA-256 only when you start.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn một thư mục. Chế độ ứng viên dùng tên và kích thước, không đọc nội dung; chế độ chính xác chỉ đọc SHA-256 khi bạn bắt đầu."
           }
         }
       }
@@ -2184,42 +1424,12 @@
         }
       }
     },
-    "Choose a regular local document.": {
+    "Choose a regular local folder. A symbolic link or a nonlocal cloud folder cannot be searched.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chọn một tài liệu cục bộ thông thường."
-          }
-        }
-      }
-    },
-    "Choose a regular local folder. Symbolic links and nonlocal cloud folders cannot be scan roots.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn một thư mục cục bộ thông thường. Liên kết tượng trưng và thư mục đám mây không cục bộ không thể làm gốc quét."
-          }
-        }
-      }
-    },
-    "Choose a ZIP, TAR or GZIP archive": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn một tệp nén ZIP, TAR hoặc GZIP"
-          }
-        }
-      }
-    },
-    "Choose an absolute regular local file.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn một tệp cục bộ thông thường theo đường dẫn tuyệt đối."
+            "value": "Hãy chọn một thư mục cục bộ thông thường. Không tìm được trong liên kết tượng trưng hoặc thư mục đám mây chưa tải về máy."
           }
         }
       }
@@ -2230,46 +1440,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chọn một mục nằm trong thư mục."
-          }
-        }
-      }
-    },
-    "Choose an output directory outside the folders being archived.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn thư mục đầu ra nằm ngoài các thư mục đang nén."
-          }
-        }
-      }
-    },
-    "Choose an output folder before creating a derivative.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn thư mục đầu ra trước khi tạo bản dẫn xuất."
-          }
-        }
-      }
-    },
-    "Choose Archive…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn tệp nén…"
-          }
-        }
-      }
-    },
-    "Choose documents and languages in OCR & Indexed Text before running. Recognized text is stored separately; source documents stay unchanged.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn tài liệu và ngôn ngữ trong OCR & văn bản đã lập chỉ mục trước khi chạy. Văn bản nhận dạng được lưu riêng; tài liệu nguồn giữ nguyên."
           }
         }
       }
@@ -2304,62 +1474,12 @@
         }
       }
     },
-    "Choose Output Folder…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn thư mục đầu ra…"
-          }
-        }
-      }
-    },
-    "Choose PDF or ImageIO image inputs.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn tệp PDF hoặc ảnh làm đầu vào."
-          }
-        }
-      }
-    },
     "Choose the destination folder for the selected items.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Chọn thư mục đích cho các mục đã chọn."
-          }
-        }
-      }
-    },
-    "Choose two folders, then compare metadata. No contents are read until you request SHA-256.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn hai thư mục rồi so sánh thông tin tệp. Không đọc nội dung cho đến khi bạn yêu cầu SHA-256."
-          }
-        }
-      }
-    },
-    "Choose two regular folders. A symbolic link or a nonlocal cloud folder cannot be a comparison root.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn hai thư mục thông thường. Liên kết tượng trưng hoặc thư mục đám mây không cục bộ không thể làm gốc so sánh."
-          }
-        }
-      }
-    },
-    "Choose ZIP, TAR or GZIP Archive": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn tệp nén ZIP, TAR hoặc GZIP"
           }
         }
       }
@@ -2394,112 +1514,12 @@
         }
       }
     },
-    "Clear Finished Queue Rows": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xoá các dòng đã xong trong hàng đợi"
-          }
-        }
-      }
-    },
-    "Clear Index": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xoá chỉ mục"
-          }
-        }
-      }
-    },
-    "Clear Index…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xoá chỉ mục…"
-          }
-        }
-      }
-    },
-    "Clear Inputs": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xoá danh sách đầu vào"
-          }
-        }
-      }
-    },
-    "Clear OCR Index": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xoá chỉ mục OCR"
-          }
-        }
-      }
-    },
-    "Clear OCR Index?": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xoá chỉ mục OCR?"
-          }
-        }
-      }
-    },
     "Clear the Activity Log?": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Xoá nhật ký thao tác?"
-          }
-        }
-      }
-    },
-    "Clear this Workspace's OCR index?": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xoá chỉ mục OCR của hồ sơ này?"
-          }
-        }
-      }
-    },
-    "Clear Workspace OCR Index…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xoá chỉ mục OCR của hồ sơ…"
-          }
-        }
-      }
-    },
-    "Cleared the OCR index of “%@”. Source documents are unchanged.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã xoá chỉ mục OCR của “%@”. Tài liệu nguồn được giữ nguyên."
-          }
-        }
-      }
-    },
-    "Clearing an index removes only the local OCR text and mappings of the selected Workspace. Source documents stay unchanged and can be indexed again from the OCR tool.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xoá chỉ mục chỉ xoá văn bản và ánh xạ OCR cục bộ của hồ sơ được chọn. Tài liệu nguồn được giữ nguyên và có thể lập chỉ mục lại từ công cụ OCR."
           }
         }
       }
@@ -2514,42 +1534,12 @@
         }
       }
     },
-    "Close %@": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đóng %@"
-          }
-        }
-      }
-    },
     "Close Filter": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Đóng bộ lọc"
-          }
-        }
-      }
-    },
-    "Close Pane Tab": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đóng tab trong khung"
-          }
-        }
-      }
-    },
-    "Close this tool, select PDF or image documents in a pane, then reopen it to queue them. You can search an existing index now.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đóng công cụ này, chọn tài liệu PDF hoặc ảnh trong một khung rồi mở lại để đưa vào hàng đợi. Bạn có thể tìm trong chỉ mục hiện có ngay bây giờ."
           }
         }
       }
@@ -2665,52 +1655,12 @@
         }
       }
     },
-    "Compare Folders": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "So sánh thư mục"
-          }
-        }
-      }
-    },
-    "Compare Folders…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "So sánh thư mục…"
-          }
-        }
-      }
-    },
-    "Compare Metadata": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "So sánh thông tin tệp"
-          }
-        }
-      }
-    },
     "Comparing source and destination data-fork hashes…": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Đang so sánh mã băm phần dữ liệu của nguồn và đích…"
-          }
-        }
-      }
-    },
-    "Comparison incomplete. No partial snapshot is reported as a match.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Phép so sánh chưa hoàn tất. Không có ảnh chụp dở dang nào được báo là trùng khớp."
           }
         }
       }
@@ -3027,52 +1977,12 @@
         }
       }
     },
-    "Create ZIP": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tạo ZIP"
-          }
-        }
-      }
-    },
-    "Create ZIP from %lld browser-selected file(s)/folder(s). Close this tool to change that selection.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tạo ZIP từ %lld tệp/thư mục đã chọn. Đóng công cụ này để đổi lựa chọn."
-          }
-        }
-      }
-    },
     "Created": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Ngày tạo"
-          }
-        }
-      }
-    },
-    "Created ZIP: %@. Source data kept.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã tạo ZIP: %@. Dữ liệu nguồn được giữ nguyên."
-          }
-        }
-      }
-    },
-    "Created: %@. Originals kept.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã tạo: %@. Bản gốc được giữ nguyên."
           }
         }
       }
@@ -3136,27 +2046,8 @@
             "value": "Ngày sửa"
           }
         }
-      }
-    },
-    "Declared size": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kích thước khai báo"
-          }
-        }
-      }
-    },
-    "Default hash algorithm": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thuật toán mã băm mặc định"
-          }
-        }
-      }
+      },
+      "extractionState": "manual"
     },
     "Default layout": {
       "localizations": {
@@ -3164,16 +2055,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bố cục mặc định"
-          }
-        }
-      }
-    },
-    "Default mode": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chế độ mặc định"
           }
         }
       }
@@ -3194,36 +2075,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kiểu xem mặc định"
-          }
-        }
-      }
-    },
-    "Delete Smart Folder": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xoá thư mục thông minh"
-          }
-        }
-      }
-    },
-    "Delete Smart Folder?": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xoá thư mục thông minh?"
-          }
-        }
-      }
-    },
-    "Delete Smart Folder…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xoá thư mục thông minh…"
           }
         }
       }
@@ -3258,22 +2109,12 @@
         }
       }
     },
-    "Delete “%@” and its saved query? Files on disk are kept.": {
+    "Delete “%@” and its saved pane state? Files and folders on disk are kept.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Xoá “%@” và truy vấn đã lưu? Tệp trên ổ đĩa được giữ nguyên."
-          }
-        }
-      }
-    },
-    "Delete “%@”, its saved pane state and local OCR index? Files and folders on disk are kept.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xoá “%@”, trạng thái khung đã lưu và chỉ mục OCR cục bộ? Tệp và thư mục trên ổ đĩa được giữ nguyên."
+            "value": "Xoá “%@” cùng trạng thái khung đã lưu? Tệp và thư mục trên ổ đĩa được giữ nguyên."
           }
         }
       }
@@ -3338,26 +2179,6 @@
         }
       }
     },
-    "Diagnostics": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chẩn đoán"
-          }
-        }
-      }
-    },
-    "Diagnostics stay on this Mac in Apple Unified Logging. Off stops new diagnostic logging; operation and evidence records are managed by each process.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dữ liệu chẩn đoán được lưu trên máy Mac này qua Apple Unified Logging. Tắt sẽ dừng ghi chẩn đoán mới; nhật ký thao tác và chứng cứ do từng quy trình quản lý."
-          }
-        }
-      }
-    },
     "Different": {
       "extractionState": "manual",
       "localizations": {
@@ -3365,16 +2186,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Khác nhau"
-          }
-        }
-      }
-    },
-    "Directory nesting exceeds the safe scan depth. Choose a smaller subtree.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thư mục lồng nhau vượt độ sâu quét an toàn. Hãy chọn một nhánh nhỏ hơn."
           }
         }
       }
@@ -3389,42 +2200,12 @@
         }
       }
     },
-    "Document": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tài liệu"
-          }
-        }
-      }
-    },
     "Documents": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Tài liệu"
-          }
-        }
-      }
-    },
-    "Documents queued. Press Start OCR; the queue is session-only.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã đưa tài liệu vào hàng đợi. Bấm Bắt đầu OCR; hàng đợi chỉ tồn tại trong phiên này."
-          }
-        }
-      }
-    },
-    "Documents: %lld · Pages / image frames: %lld": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tài liệu: %lld · Trang / khung hình: %lld"
           }
         }
       }
@@ -3519,26 +2300,6 @@
         }
       }
     },
-    "Duplicate Finder": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tìm tệp trùng"
-          }
-        }
-      }
-    },
-    "Duplicate Finder…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tìm tệp trùng…"
-          }
-        }
-      }
-    },
     "Duplicate “%@”": {
       "localizations": {
         "vi": {
@@ -3609,32 +2370,22 @@
         }
       }
     },
+    "Empty Pane": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khung trống"
+          }
+        }
+      }
+    },
     "Enclosing Folder": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Thư mục chứa"
-          }
-        }
-      }
-    },
-    "Encrypted entries, links or invalid UTF-8 archive names are unsupported.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không hỗ trợ mục mã hoá, liên kết hoặc tên trong tệp nén không hợp lệ UTF-8."
-          }
-        }
-      }
-    },
-    "Enter 1–512 characters of literal text without control characters.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nhập 1–512 ký tự văn bản, không có ký tự điều khiển."
           }
         }
       }
@@ -3709,16 +2460,6 @@
         }
       }
     },
-    "Entry types differ.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loại mục khác nhau."
-          }
-        }
-      }
-    },
     "Error": {
       "localizations": {
         "vi": {
@@ -3735,6 +2476,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mọi mục sẽ bị xoá và các thao tác đã ghi không còn hoàn tác được từ VieFinder. Tệp không bị thay đổi."
+          }
+        }
+      }
+    },
+    "Every hash in VieFinder uses SHA-256. Copy as Evidence always runs its own verification.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi mã băm trong VieFinder đều dùng SHA-256. Sao chép làm chứng cứ luôn chạy quy trình xác minh riêng."
           }
         }
       }
@@ -3809,16 +2560,6 @@
         }
       }
     },
-    "Exact SHA-256 scan requested…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã yêu cầu quét SHA-256 chính xác…"
-          }
-        }
-      }
-    },
     "Exact: SHA-256": {
       "extractionState": "manual",
       "localizations": {
@@ -3880,32 +2621,12 @@
         }
       }
     },
-    "Export All Pages": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xuất tất cả trang"
-          }
-        }
-      }
-    },
     "Export CSV…": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Xuất CSV…"
-          }
-        }
-      }
-    },
-    "Export Selected Pages": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xuất các trang đã chọn"
           }
         }
       }
@@ -3950,56 +2671,6 @@
         }
       }
     },
-    "Extract All": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Giải nén tất cả"
-          }
-        }
-      }
-    },
-    "Extract Selected": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Giải nén mục đã chọn"
-          }
-        }
-      }
-    },
-    "Extracted Archive": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thư mục giải nén"
-          }
-        }
-      }
-    },
-    "Extracted to new folder: %@. Source archive kept.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã giải nén vào thư mục mới: %@. Tệp nén nguồn được giữ nguyên."
-          }
-        }
-      }
-    },
-    "Extracting %lld/%lld: %@": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang giải nén %lld/%lld: %@"
-          }
-        }
-      }
-    },
     "Failed": {
       "localizations": {
         "vi": {
@@ -4036,16 +2707,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tệp"
-          }
-        }
-      }
-    },
-    "File %lld / %lld · %lld / %lld bytes": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tệp %lld / %lld · %lld / %lld byte"
           }
         }
       }
@@ -4160,12 +2821,12 @@
         }
       }
     },
-    "Filename matching ignores case and accents. Searches include hidden entries and package contents; links are listed, never followed. Size filters use regular-file bytes, without folder totals. Saved queries run only when you press Search. Results describe metadata at the recorded time; no content search, OCR or file changes.": {
+    "Filename matching ignores case and accents. Searches include hidden entries and package contents; links are listed, never followed. Size filters use regular-file bytes, without folder totals. Results describe metadata at the recorded time; file contents are never read or changed.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "So khớp tên tệp không phân biệt hoa thường và dấu. Tìm cả mục ẩn và nội dung gói; liên kết được liệt kê nhưng không đi theo. Bộ lọc kích thước dùng số byte của tệp thông thường, không cộng dồn thư mục. Truy vấn đã lưu chỉ chạy khi bạn bấm Tìm kiếm. Kết quả phản ánh thông tin tệp tại thời điểm ghi nhận; không tìm nội dung, không OCR, không thay đổi tệp."
+            "value": "So khớp tên tệp không phân biệt hoa thường và dấu. Tìm cả mục ẩn và nội dung gói; liên kết được liệt kê nhưng không đi theo. Bộ lọc kích thước dùng số byte của tệp thường, không cộng dồn thư mục. Kết quả phản ánh thông tin tại thời điểm tìm; nội dung tệp không bao giờ bị đọc hay thay đổi."
           }
         }
       }
@@ -4241,32 +2902,12 @@
         }
       }
     },
-    "Find Duplicates": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tìm tệp trùng"
-          }
-        }
-      }
-    },
     "Finish loading, the operation, or its pending dialog in every window before quitting. Completed items are retained.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Hãy hoàn tất việc nạp, thao tác hoặc hộp thoại đang chờ trong mọi cửa sổ trước khi thoát. Các mục đã xong được giữ lại."
-          }
-        }
-      }
-    },
-    "Finish open operations or dialogs to manage indexes.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hoàn tất các thao tác hoặc hộp thoại đang mở để quản lý chỉ mục."
           }
         }
       }
@@ -4372,16 +3013,6 @@
         }
       }
     },
-    "Four-pane layout": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bố cục bốn khung"
-          }
-        }
-      }
-    },
     "FPS (nominal)": {
       "localizations": {
         "vi": {
@@ -4398,16 +3029,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Từ"
-          }
-        }
-      }
-    },
-    "Gallery": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thư viện ảnh"
           }
         }
       }
@@ -4452,16 +3073,6 @@
         }
       }
     },
-    "Google Drive": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google Drive"
-          }
-        }
-      }
-    },
     "GPS latitude": {
       "localizations": {
         "vi": {
@@ -4478,26 +3089,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kinh độ GPS"
-          }
-        }
-      }
-    },
-    "Group": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nhóm"
-          }
-        }
-      }
-    },
-    "Groups: %lld · Files in groups: %lld · Regular paths scanned: %lld · Files hashed: %lld": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nhóm: %lld · Tệp trong nhóm: %lld · Đường dẫn đã quét: %lld · Tệp đã tính mã băm: %lld"
           }
         }
       }
@@ -4558,6 +3149,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Giá trị mã băm"
+          }
+        }
+      }
+    },
+    "Hashing, search and the Activity Log run on this Mac. VieFinder never sends logs or document contents anywhere on its own.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tính mã băm, tìm kiếm và Nhật ký thao tác đều chạy trên máy Mac này. VieFinder không tự gửi nhật ký hay nội dung tài liệu đi đâu cả."
           }
         }
       }
@@ -4673,32 +3274,12 @@
         }
       }
     },
-    "Image frame %lld": {
+    "Includes files whose names start with a dot. New Workspaces use this default; each pane keeps its own view and hidden-file setting.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khung hình %lld"
-          }
-        }
-      }
-    },
-    "Image pages exceed the 40-megapixel combined raster budget. Export fewer image frames at a time.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Các trang ảnh vượt giới hạn tổng 40 megapixel. Hãy xuất ít khung hình hơn mỗi lần."
-          }
-        }
-      }
-    },
-    "Includes files whose names start with a dot. New tabs use this default; saved tabs keep their own view and hidden-file setting.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bao gồm tệp có tên bắt đầu bằng dấu chấm. Tab mới dùng mặc định này; tab đã lưu giữ kiểu xem và tuỳ chọn tệp ẩn riêng."
+            "value": "Gồm cả các tệp có tên bắt đầu bằng dấu chấm. Hồ sơ mới dùng mặc định này; mỗi khung giữ kiểu xem và cài đặt tệp ẩn riêng."
           }
         }
       }
@@ -4714,16 +3295,6 @@
         }
       }
     },
-    "Indexed text & OCR": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Văn bản & OCR đã lập chỉ mục"
-          }
-        }
-      }
-    },
     "Indexed Text & OCR": {
       "extractionState": "manual",
       "localizations": {
@@ -4735,42 +3306,12 @@
         }
       }
     },
-    "Indexes per Workspace": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chỉ mục theo hồ sơ"
-          }
-        }
-      }
-    },
     "Inline preview requires a regular local file up to 64 MiB.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Xem trước trực tiếp cần tệp cục bộ thông thường không quá 64 MiB."
-          }
-        }
-      }
-    },
-    "Input": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đầu vào"
-          }
-        }
-      }
-    },
-    "Inputs changed. Load PDF / Images to review a fresh page plan.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đầu vào đã thay đổi. Hãy Nạp PDF / ảnh để xem kế hoạch trang mới."
           }
         }
       }
@@ -4885,16 +3426,6 @@
         }
       }
     },
-    "Keep 1–2,000 pages in the output plan.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Giữ 1–2.000 trang trong kế hoạch xuất."
-          }
-        }
-      }
-    },
     "Keep Both": {
       "localizations": {
         "vi": {
@@ -4955,72 +3486,12 @@
         }
       }
     },
-    "Left": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trái"
-          }
-        }
-      }
-    },
     "Left as is": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Giữ nguyên"
-          }
-        }
-      }
-    },
-    "Left modified": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ngày sửa bên trái"
-          }
-        }
-      }
-    },
-    "Left SHA-256: ": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SHA-256 bên trái: "
-          }
-        }
-      }
-    },
-    "Left size": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kích thước bên trái"
-          }
-        }
-      }
-    },
-    "Library/Mobile Documents": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Library/Mobile Documents"
-          }
-        }
-      }
-    },
-    "Library/Mobile Documents/com~apple~CloudDocs": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Library/Mobile Documents/com~apple~CloudDocs"
           }
         }
       }
@@ -5055,26 +3526,6 @@
         }
       }
     },
-    "Load PDF / Images": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nạp PDF / ảnh"
-          }
-        }
-      }
-    },
-    "Load PDF/images or browse an archive explicitly. Originals remain unchanged.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nạp PDF/ảnh hoặc duyệt tệp nén. Bản gốc không thay đổi."
-          }
-        }
-      }
-    },
     "Loading folder…": {
       "localizations": {
         "vi": {
@@ -5085,42 +3536,12 @@
         }
       }
     },
-    "Local Apple Vision OCR only. The index stores recognized text and 1-based PDF page/image-frame numbers in private app data. Originals are kept. OCR can misread names and numbers: check the source page. Automatic language detection prioritizes Vietnamese/English when Vision supports them; choose another supported language explicitly. No queue replays on launch. Cancel waits for the current framework call/atomic write to settle.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chỉ OCR cục bộ bằng Apple Vision. Chỉ mục lưu văn bản nhận dạng cùng số trang PDF/khung ảnh (bắt đầu từ 1) trong dữ liệu riêng của ứng dụng. Bản gốc được giữ nguyên. OCR có thể đọc sai tên và số: hãy đối chiếu trang nguồn. Tự nhận diện ngôn ngữ ưu tiên tiếng Việt/tiếng Anh khi Vision hỗ trợ; hãy chọn ngôn ngữ khác nếu cần. Không phát lại hàng đợi khi mở ứng dụng. Huỷ sẽ chờ lệnh hệ thống/lần ghi hiện tại kết thúc."
-          }
-        }
-      }
-    },
     "Local copy; update pending": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Có bản sao trên máy; đang chờ cập nhật"
-          }
-        }
-      }
-    },
-    "Local Log": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nhật ký cục bộ"
-          }
-        }
-      }
-    },
-    "Local OCR index cleared. Source documents were kept.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã xoá chỉ mục OCR cục bộ. Tài liệu nguồn được giữ nguyên."
           }
         }
       }
@@ -5161,16 +3582,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vị trí"
-          }
-        }
-      }
-    },
-    "Logging level": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mức ghi nhật ký"
           }
         }
       }
@@ -5235,16 +3646,6 @@
         }
       }
     },
-    "Manage…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quản lý…"
-          }
-        }
-      }
-    },
     "Mark as Evidence Source": {
       "localizations": {
         "vi": {
@@ -5275,46 +3676,6 @@
         }
       }
     },
-    "MD5 (compatibility)": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MD5 (tương thích)"
-          }
-        }
-      }
-    },
-    "MD5 is for compatibility checks only. Use SHA-256 for primary integrity checks.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MD5 chỉ dùng để đối chiếu tương thích. Hãy dùng SHA-256 cho kiểm tra toàn vẹn chính."
-          }
-        }
-      }
-    },
-    "MD5 is for compatibility only. Use SHA-256 for primary integrity checks.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MD5 chỉ dùng để tương thích. Hãy dùng SHA-256 cho kiểm tra toàn vẹn chính."
-          }
-        }
-      }
-    },
-    "Metadata snapshot: ": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ảnh chụp thông tin tệp: "
-          }
-        }
-      }
-    },
     "Metadata unavailable": {
       "localizations": {
         "vi": {
@@ -5341,16 +3702,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chế độ"
-          }
-        }
-      }
-    },
-    "Mode changed. Start an explicit scan.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã đổi chế độ. Hãy bắt đầu quét lại."
           }
         }
       }
@@ -5436,16 +3787,6 @@
         }
       }
     },
-    "Move Down": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chuyển xuống"
-          }
-        }
-      }
-    },
     "Move Items": {
       "localizations": {
         "vi": {
@@ -5516,16 +3857,6 @@
         }
       }
     },
-    "Move Up": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chuyển lên"
-          }
-        }
-      }
-    },
     "Move “%@”": {
       "localizations": {
         "vi": {
@@ -5576,16 +3907,6 @@
         }
       }
     },
-    "Names & file info": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tên & thông tin tệp"
-          }
-        }
-      }
-    },
     "Names & Metadata": {
       "extractionState": "manual",
       "localizations": {
@@ -5603,16 +3924,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ổ mạng"
-          }
-        }
-      }
-    },
-    "New extraction folder name": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tên thư mục giải nén mới"
           }
         }
       }
@@ -5657,52 +3968,12 @@
         }
       }
     },
-    "New Pane Tab": {
+    "New Panes": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tab mới trong khung"
-          }
-        }
-      }
-    },
-    "New PDF name": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tên PDF mới"
-          }
-        }
-      }
-    },
-    "New split folder name": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tên thư mục tách mới"
-          }
-        }
-      }
-    },
-    "New Tab": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tab mới"
-          }
-        }
-      }
-    },
-    "New Tabs": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tab mới"
+            "value": "Khung mới"
           }
         }
       }
@@ -5747,27 +4018,7 @@
         }
       }
     },
-    "New ZIP name": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tên ZIP mới"
-          }
-        }
-      }
-    },
     "Next Pane": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Khung kế tiếp"
-          }
-        }
-      }
-    },
-    "Next pane": {
       "localizations": {
         "vi": {
           "stringUnit": {
@@ -5807,22 +4058,12 @@
         }
       }
     },
-    "No folder roots. Close Search and open a folder in a Workspace pane. You can still save a Workspace query now.": {
+    "No folder roots. Close Search and open a folder in a Workspace pane.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chưa có thư mục gốc. Hãy đóng Tìm kiếm và mở một thư mục trong khung của hồ sơ. Bạn vẫn có thể lưu truy vấn của hồ sơ ngay bây giờ."
-          }
-        }
-      }
-    },
-    "No folder selected": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chưa chọn thư mục"
+            "value": "Chưa có thư mục để tìm. Hãy đóng Tìm kiếm và mở một thư mục trong khung của hồ sơ."
           }
         }
       }
@@ -6038,106 +4279,6 @@
         }
       }
     },
-    "OCR & Indexed Text": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OCR & văn bản đã lập chỉ mục"
-          }
-        }
-      }
-    },
-    "OCR & Indexed Text…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OCR & văn bản đã lập chỉ mục…"
-          }
-        }
-      }
-    },
-    "OCR does not follow symbolic links or read folders/special files.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OCR không đi theo liên kết tượng trưng và không đọc thư mục/tệp đặc biệt."
-          }
-        }
-      }
-    },
-    "OCR Indexes": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chỉ mục OCR"
-          }
-        }
-      }
-    },
-    "OCR may misread names and numbers. Check the indicated source page. Use Tools → OCR & Indexed Text to explicitly index selected documents.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OCR có thể đọc sai tên và số. Hãy đối chiếu trang nguồn được chỉ ra. Dùng Công cụ → OCR & văn bản đã lập chỉ mục để lập chỉ mục các tài liệu đã chọn."
-          }
-        }
-      }
-    },
-    "OCR on this Mac": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OCR trên máy Mac"
-          }
-        }
-      }
-    },
-    "OCR requires 1–2,000 pages or image frames per document.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OCR cần 1–2.000 trang hoặc khung hình cho mỗi tài liệu."
-          }
-        }
-      }
-    },
-    "OCR requires a confirmed local copy. Use the browser's explicit availability/download workflow first.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OCR cần bản sao trên máy đã xác nhận. Hãy dùng quy trình kiểm tra/tải về trong trình duyệt trước."
-          }
-        }
-      }
-    },
-    "OCR supports PDF and ImageIO image documents. This document is unsupported or damaged.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OCR hỗ trợ tài liệu PDF và ảnh. Tài liệu này không được hỗ trợ hoặc bị hỏng."
-          }
-        }
-      }
-    },
-    "OCR, hashing and document tools run on this Mac. VieFinder never sends logs or document contents anywhere on its own.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OCR, tính mã băm và công cụ tài liệu chạy trên máy Mac này. VieFinder không bao giờ tự gửi nhật ký hay nội dung tài liệu đi đâu."
-          }
-        }
-      }
-    },
     "off": {
       "localizations": {
         "vi": {
@@ -6247,16 +4388,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chỉ có bên trái"
-          }
-        }
-      }
-    },
-    "Only locally recognized text and page mappings are removed. Source documents remain. Run OCR explicitly to rebuild the index.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chỉ xoá văn bản nhận dạng và ánh xạ trang cục bộ. Tài liệu nguồn vẫn còn. Hãy chạy OCR để tạo lại chỉ mục."
           }
         }
       }
@@ -6402,12 +4533,12 @@
         }
       }
     },
-    "Open Tabs": {
+    "Open Panes": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tab đang mở"
+            "value": "Khung đang mở"
           }
         }
       }
@@ -6448,16 +4579,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thao tác"
-          }
-        }
-      }
-    },
-    "Operation incomplete. Existing sources and outputs were kept.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thao tác chưa hoàn tất. Nguồn và kết quả hiện có được giữ nguyên."
           }
         }
       }
@@ -6522,62 +4643,12 @@
         }
       }
     },
-    "Page": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trang"
-          }
-        }
-      }
-    },
-    "Page %lld · %@ × %@ pt": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trang %lld · %@ × %@ pt"
-          }
-        }
-      }
-    },
-    "Page %lld/%lld, %lld complete": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trang %lld/%lld, xong %lld"
-          }
-        }
-      }
-    },
-    "Page / Frame": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trang / khung hình"
-          }
-        }
-      }
-    },
     "Page count": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Số trang"
-          }
-        }
-      }
-    },
-    "Pages: %lld": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Số trang: %lld"
           }
         }
       }
@@ -6598,26 +4669,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Khung %lld đang nhận lệnh"
-          }
-        }
-      }
-    },
-    "Pane %lld tab": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tab của khung %lld"
-          }
-        }
-      }
-    },
-    "Pane %lld · tab %lld": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Khung %lld · tab %lld"
           }
         }
       }
@@ -6648,26 +4699,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Khung 2"
-          }
-        }
-      }
-    },
-    "Pane 3": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Khung 3"
-          }
-        }
-      }
-    },
-    "Pane 4": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Khung 4"
           }
         }
       }
@@ -6773,16 +4804,6 @@
         }
       }
     },
-    "PDF Tools…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Công cụ PDF…"
-          }
-        }
-      }
-    },
     "PDF version": {
       "localizations": {
         "vi": {
@@ -6839,36 +4860,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đang chuẩn bị"
-          }
-        }
-      }
-    },
-    "Preparing output page %lld/%lld": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang chuẩn bị trang đầu ra %lld/%lld"
-          }
-        }
-      }
-    },
-    "Present only in the left snapshot.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chỉ có trong ảnh chụp bên trái."
-          }
-        }
-      }
-    },
-    "Present only in the right snapshot.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chỉ có trong ảnh chụp bên phải."
           }
         }
       }
@@ -6933,16 +4924,6 @@
         }
       }
     },
-    "Progress / Result": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tiến độ / kết quả"
-          }
-        }
-      }
-    },
     "Protection per source": {
       "localizations": {
         "vi": {
@@ -6953,62 +4934,12 @@
         }
       }
     },
-    "Quad Pane": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bốn khung"
-          }
-        }
-      }
-    },
     "Query changed. Press Search for current results.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Truy vấn đã đổi. Bấm Tìm kiếm để lấy kết quả mới."
-          }
-        }
-      }
-    },
-    "Query changed. Press Search Index for current matches.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Truy vấn đã đổi. Bấm Tìm trong chỉ mục để lấy kết quả mới."
-          }
-        }
-      }
-    },
-    "Queue Selected": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đưa mục đã chọn vào hàng đợi"
-          }
-        }
-      }
-    },
-    "Queue selected PDF/image documents, then press Start OCR. Nothing runs automatically.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đưa tài liệu PDF/ảnh đã chọn vào hàng đợi rồi bấm Bắt đầu OCR. Không có gì tự chạy."
-          }
-        }
-      }
-    },
-    "Queue settled: %lld indexed, %lld failed, %lld cancelled. Search Index explicitly for current matches.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hàng đợi đã xong: %lld đã lập chỉ mục, %lld thất bại, %lld đã huỷ. Hãy Tìm trong chỉ mục để lấy kết quả mới."
           }
         }
       }
@@ -7063,16 +4994,6 @@
         }
       }
     },
-    "Quick Open & Commands": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mở nhanh & lệnh"
-          }
-        }
-      }
-    },
     "Quit VieFinder": {
       "localizations": {
         "vi": {
@@ -7103,62 +5024,12 @@
         }
       }
     },
-    "Read Page Text": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đọc văn bản trang"
-          }
-        }
-      }
-    },
-    "Reading candidate metadata…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang đọc thông tin ứng viên…"
-          }
-        }
-      }
-    },
     "Reading filename metadata…": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Đang đọc thông tin tên tệp…"
-          }
-        }
-      }
-    },
-    "Reading folder metadata…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang đọc thông tin thư mục…"
-          }
-        }
-      }
-    },
-    "Reading index…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang đọc chỉ mục…"
-          }
-        }
-      }
-    },
-    "Reading left folder metadata…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang đọc thông tin thư mục bên trái…"
           }
         }
       }
@@ -7173,42 +5044,12 @@
         }
       }
     },
-    "Reading right folder metadata…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang đọc thông tin thư mục bên phải…"
-          }
-        }
-      }
-    },
     "Ready": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Sẵn sàng"
-          }
-        }
-      }
-    },
-    "Ready to compare metadata.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sẵn sàng so sánh thông tin tệp."
-          }
-        }
-      }
-    },
-    "Ready. Choose a mode and start the scan.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sẵn sàng. Chọn chế độ rồi bắt đầu quét."
           }
         }
       }
@@ -7229,16 +5070,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thư mục gần đây"
-          }
-        }
-      }
-    },
-    "Recognized snippet": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đoạn văn bản nhận dạng"
           }
         }
       }
@@ -7415,32 +5246,12 @@
         }
       }
     },
-    "Relative path": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đường dẫn tương đối"
-          }
-        }
-      }
-    },
     "Remove Evidence Protection?": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Gỡ bảo vệ chứng cứ?"
-          }
-        }
-      }
-    },
-    "Remove from Plan": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bỏ khỏi kế hoạch"
           }
         }
       }
@@ -7495,16 +5306,6 @@
         }
       }
     },
-    "Removes the saved OCR text of “%@”. Source documents stay unchanged.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xoá văn bản OCR đã lưu của “%@”. Tài liệu nguồn được giữ nguyên."
-          }
-        }
-      }
-    },
     "Rename": {
       "localizations": {
         "vi": {
@@ -7521,6 +5322,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đổi tên %lld mục"
+          }
+        }
+      }
+    },
+    "Rename the selected items with rules and a preview": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đổi tên các mục đã chọn theo quy tắc, có xem trước"
           }
         }
       }
@@ -7615,12 +5426,12 @@
         }
       }
     },
-    "Rereads regular files after Copy or Duplicate. Folders, packages and links keep the existing copy process; folder contents are not verified by this option.": {
+    "Rereads regular files after Copy or Duplicate and compares their SHA-256 hashes. Folders, packages and links keep the existing copy process; folder contents are not verified by this option.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đọc lại tệp thông thường sau khi Sao chép hoặc Nhân bản. Thư mục, gói và liên kết giữ quy trình sao chép hiện có; nội dung thư mục không được xác minh bằng tuỳ chọn này."
+            "value": "Đọc lại tệp thường sau khi Sao chép hoặc Nhân bản và so sánh mã băm SHA-256. Thư mục, gói và liên kết vẫn sao chép như cũ; tuỳ chọn này không xác minh nội dung thư mục."
           }
         }
       }
@@ -7701,16 +5512,6 @@
         }
       }
     },
-    "Retry queued. Press Start OCR for fresh source checks.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã xếp hàng thử lại. Bấm Bắt đầu OCR để kiểm tra lại nguồn."
-          }
-        }
-      }
-    },
     "Retry Save": {
       "localizations": {
         "vi": {
@@ -7761,16 +5562,6 @@
         }
       }
     },
-    "Review files manually. No automatic selection or deletion. Exact checks same-size files regardless of name. Hidden entries and package contents are included; links are not followed. Results are historical, not a locked snapshot.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hãy tự xem xét các tệp. Không tự chọn hay tự xoá. Chế độ chính xác kiểm tra các tệp cùng kích thước bất kể tên. Bao gồm mục ẩn và nội dung gói; không đi theo liên kết. Kết quả mang tính lịch sử, không phải ảnh chụp bị khoá."
-          }
-        }
-      }
-    },
     "Review Shelf Copy": {
       "localizations": {
         "vi": {
@@ -7787,56 +5578,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Duyệt di chuyển từ khay"
-          }
-        }
-      }
-    },
-    "Review · 4 panes": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đối chiếu · 4 khung"
-          }
-        }
-      }
-    },
-    "Right": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Phải"
-          }
-        }
-      }
-    },
-    "Right modified": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ngày sửa bên phải"
-          }
-        }
-      }
-    },
-    "Right size": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kích thước bên phải"
-          }
-        }
-      }
-    },
-    "Rotate 90°": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xoay 90°"
           }
         }
       }
@@ -7882,16 +5623,6 @@
         }
       }
     },
-    "Same (metadata) is not proof of equal contents. Hidden entries and package contents are included; links are not followed. Folder rows describe entry type, not aggregate child equality.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Giống nhau” (theo thông tin tệp) không chứng minh nội dung trùng khớp. Bao gồm mục ẩn và nội dung gói; không đi theo liên kết. Dòng thư mục chỉ mô tả loại mục, không phải sự giống nhau của toàn bộ mục con."
-          }
-        }
-      }
-    },
     "Same as macOS": {
       "localizations": {
         "vi": {
@@ -7922,52 +5653,12 @@
         }
       }
     },
-    "Save Search": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lưu tìm kiếm"
-          }
-        }
-      }
-    },
-    "Saved query loaded. Press Search to read current metadata; no results were restored.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã nạp truy vấn đã lưu. Bấm Tìm kiếm để đọc thông tin hiện tại; không khôi phục kết quả cũ."
-          }
-        }
-      }
-    },
-    "Saved Searches": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tìm kiếm đã lưu"
-          }
-        }
-      }
-    },
     "Saved Workspaces keep their own policy. Change the current Workspace's policy from the sidebar or Workspace › Storage Policy.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Hồ sơ đã lưu giữ chính sách riêng. Đổi chính sách của hồ sơ hiện tại ở thanh bên hoặc Hồ sơ › Chính sách lưu trữ."
-          }
-        }
-      }
-    },
-    "Scan incomplete. No partial duplicate result was published.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lần quét chưa hoàn tất. Chưa công bố kết quả tìm trùng dở dang."
           }
         }
       }
@@ -7988,16 +5679,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tìm kiếm"
-          }
-        }
-      }
-    },
-    "Search & OCR": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tìm kiếm & OCR"
           }
         }
       }
@@ -8032,62 +5713,12 @@
         }
       }
     },
-    "Search Index": {
+    "Search the folders open in this Workspace by name, type, size or date (⌘F)": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tìm trong chỉ mục"
-          }
-        }
-      }
-    },
-    "Search provider": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nguồn tìm kiếm"
-          }
-        }
-      }
-    },
-    "Search recognized text in this Workspace": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tìm văn bản đã nhận dạng trong hồ sơ này"
-          }
-        }
-      }
-    },
-    "Search the Workspace's indexed text": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tìm trong văn bản đã lập chỉ mục của hồ sơ"
-          }
-        }
-      }
-    },
-    "Search this Workspace by filename or explicitly indexed text": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tìm trong hồ sơ này theo tên tệp hoặc văn bản đã lập chỉ mục"
-          }
-        }
-      }
-    },
-    "Search…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tìm kiếm…"
+            "value": "Tìm trong các thư mục đang mở của hồ sơ theo tên, loại, kích thước hoặc ngày (⌘F)"
           }
         }
       }
@@ -8102,42 +5733,12 @@
         }
       }
     },
-    "Select 1–100 distinct PDF/image documents.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn 1–100 tài liệu PDF/ảnh khác nhau."
-          }
-        }
-      }
-    },
-    "Select a local file to preview": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn một tệp cục bộ để xem trước"
-          }
-        }
-      }
-    },
     "Select a result to preview and inspect it.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Chọn một kết quả để xem trước và xem thông tin."
-          }
-        }
-      }
-    },
-    "Select All Pages": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn tất cả trang"
           }
         }
       }
@@ -8178,26 +5779,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chọn một mục để chuyển vào Thùng rác."
-          }
-        }
-      }
-    },
-    "Select archive members to extract.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn các thành phần trong tệp nén để giải nén."
-          }
-        }
-      }
-    },
-    "Select at most 100 documents per queue command.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mỗi lệnh xếp hàng chọn tối đa 100 tài liệu."
           }
         }
       }
@@ -8252,132 +5833,12 @@
         }
       }
     },
-    "SHA-256 content differs at the recorded time.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nội dung SHA-256 khác nhau tại thời điểm ghi nhận."
-          }
-        }
-      }
-    },
-    "SHA-256 content matches at the recorded time; metadata may differ.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nội dung SHA-256 trùng khớp tại thời điểm ghi nhận; thông tin tệp có thể khác."
-          }
-        }
-      }
-    },
-    "SHA-256 groups: %lld at the recorded time. Review files manually; no files were selected automatically.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nhóm SHA-256: %lld tại thời điểm ghi nhận. Hãy tự xem xét các tệp; không tệp nào được tự động chọn."
-          }
-        }
-      }
-    },
-    "SHA-256 left: ": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SHA-256 bên trái: "
-          }
-        }
-      }
-    },
-    "SHA-256 matches": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SHA-256 khớp"
-          }
-        }
-      }
-    },
     "SHA-256 or byte count differs. The committed destination has been retained for review.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "SHA-256 hoặc số byte khác nhau. Đích đã ghi được giữ lại để xem xét."
-          }
-        }
-      }
-    },
-    "SHA-256 recorded: ": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ghi nhận SHA-256: "
-          }
-        }
-      }
-    },
-    "SHA-256 right: ": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SHA-256 bên phải: "
-          }
-        }
-      }
-    },
-    "SHA-256 Selected Pairs": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tính SHA-256 các cặp đã chọn"
-          }
-        }
-      }
-    },
-    "SHA-256: ": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SHA-256: "
-          }
-        }
-      }
-    },
-    "Shortcuts": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Phím tắt"
-          }
-        }
-      }
-    },
-    "Shortcuts are listed for reference. The matching commands are in the app's menus.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Phím tắt được liệt kê để tra cứu. Các lệnh tương ứng nằm trong menu của ứng dụng."
-          }
-        }
-      }
-    },
-    "Show": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hiện"
           }
         }
       }
@@ -8512,32 +5973,12 @@
         }
       }
     },
-    "Size and modification time match. Content has not been hashed.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kích thước và thời gian sửa trùng khớp. Nội dung chưa được tính mã băm."
-          }
-        }
-      }
-    },
     "Size bounds must be nonnegative bytes, with minimum no greater than maximum.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Giới hạn kích thước phải là số byte không âm, giá trị nhỏ nhất không lớn hơn giá trị lớn nhất."
-          }
-        }
-      }
-    },
-    "Size or modification time differs. Content has not been hashed.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kích thước hoặc thời gian sửa khác nhau. Nội dung chưa được tính mã băm."
           }
         }
       }
@@ -8583,26 +6024,6 @@
         }
       }
     },
-    "Smart Folder name": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tên thư mục thông minh"
-          }
-        }
-      }
-    },
-    "Smart Folder saved. Only the query is stored; run it explicitly for current results.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã lưu thư mục thông minh. Chỉ lưu truy vấn; hãy chạy lại để có kết quả mới."
-          }
-        }
-      }
-    },
     "Source and destination data-fork hashes differ.": {
       "localizations": {
         "vi": {
@@ -8629,16 +6050,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nguồn và đích là cùng một mục. Chọn Giữ cả hai để tạo bản sao riêng."
-          }
-        }
-      }
-    },
-    "Source page / frame": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trang / khung hình nguồn"
           }
         }
       }
@@ -8684,42 +6095,12 @@
         }
       }
     },
-    "Split Each Page": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tách từng trang"
-          }
-        }
-      }
-    },
-    "Split Pages": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tách trang"
-          }
-        }
-      }
-    },
     "Start": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Bắt đầu"
-          }
-        }
-      }
-    },
-    "Start OCR": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bắt đầu OCR"
           }
         }
       }
@@ -8815,16 +6196,6 @@
         }
       }
     },
-    "Symbolic links and special items are listed but not followed or content-compared.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Liên kết tượng trưng và mục đặc biệt được liệt kê nhưng không đi theo hay so sánh nội dung."
-          }
-        }
-      }
-    },
     "Sync issue": {
       "localizations": {
         "vi": {
@@ -8845,172 +6216,12 @@
         }
       }
     },
-    "Table order is output order. Remove affects the plan only. Image frames use a 4,000-pixel longest edge and a combined 40-megapixel raster budget per export. Limits: 100 inputs, 256 MiB combined input, 2,000 pages; password-protected PDFs are refused.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thứ tự trong bảng là thứ tự xuất. Bỏ khỏi kế hoạch chỉ ảnh hưởng kế hoạch. Khung ảnh dùng cạnh dài nhất 4.000 pixel và tổng 40 megapixel mỗi lần xuất. Giới hạn: 100 đầu vào, tổng 256 MiB, 2.000 trang; PDF có mật khẩu bị từ chối."
-          }
-        }
-      }
-    },
-    "Text mode reads the Workspace's local index. Opening search only prepares it; click Search to run.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chế độ văn bản đọc chỉ mục cục bộ của hồ sơ. Mở tìm kiếm chỉ chuẩn bị; bấm Tìm kiếm để chạy."
-          }
-        }
-      }
-    },
-    "Text Recognition": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nhận dạng văn bản"
-          }
-        }
-      }
-    },
-    "The actual extracted data exceeds the 4 GiB limit or declared entry size.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dữ liệu giải nén thực tế vượt giới hạn 4 GiB hoặc kích thước khai báo của mục."
-          }
-        }
-      }
-    },
-    "The app-private OCR index directory is unavailable or is a symbolic link.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thư mục chỉ mục OCR riêng của ứng dụng không khả dụng hoặc là liên kết tượng trưng."
-          }
-        }
-      }
-    },
-    "The archive changed. Browse it again.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tệp nén đã thay đổi. Hãy duyệt lại."
-          }
-        }
-      }
-    },
-    "The archive contains a special entry. No extraction is allowed.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tệp nén chứa mục đặc biệt. Không được giải nén."
-          }
-        }
-      }
-    },
-    "The archive ended before every reviewed member was found.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tệp nén kết thúc trước khi tìm thấy mọi thành phần đã duyệt."
-          }
-        }
-      }
-    },
-    "The archive exceeds 10,000 entries.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tệp nén vượt quá 10.000 mục."
-          }
-        }
-      }
-    },
-    "The archive exceeds 10,000 entry headers, including root-directory headers.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tệp nén vượt quá 10.000 phần đầu mục, kể cả phần đầu thư mục gốc."
-          }
-        }
-      }
-    },
-    "The archive has conflicting file/folder paths or case/Unicode aliases.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tệp nén có đường dẫn tệp/thư mục xung đột hoặc tên trùng do chữ hoa/thường/Unicode."
-          }
-        }
-      }
-    },
-    "The archive has duplicate or case/Unicode-aliased names.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tệp nén có tên trùng lặp hoặc trùng do chữ hoa/thường/Unicode."
-          }
-        }
-      }
-    },
-    "The archive has too many implicit folders.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tệp nén có quá nhiều thư mục ngầm."
-          }
-        }
-      }
-    },
-    "The archive header is missing.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thiếu phần đầu tệp nén."
-          }
-        }
-      }
-    },
-    "The archive's declared output exceeds 4 GiB.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dung lượng giải nén khai báo vượt quá 4 GiB."
-          }
-        }
-      }
-    },
     "The clipboard contains no files.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Bộ nhớ tạm không chứa tệp nào."
-          }
-        }
-      }
-    },
-    "The combined PDF/image inputs exceed 256 MiB. Choose fewer inputs.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tổng dung lượng PDF/ảnh đầu vào vượt quá 256 MiB. Hãy chọn ít hơn."
           }
         }
       }
@@ -9065,16 +6276,6 @@
         }
       }
     },
-    "The derivative PDF could not be encoded or exceeds 512 MiB.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không mã hoá được PDF dẫn xuất hoặc tệp vượt quá 512 MiB."
-          }
-        }
-      }
-    },
     "The destination changed while preparing this operation. Try again to review the new item.": {
       "localizations": {
         "vi": {
@@ -9095,62 +6296,12 @@
         }
       }
     },
-    "The directory nesting exceeds the safe comparison depth. Choose a smaller subtree.": {
+    "The directory nesting exceeds the safe search depth. Choose a smaller folder.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thư mục lồng nhau vượt độ sâu so sánh an toàn. Hãy chọn một nhánh nhỏ hơn."
-          }
-        }
-      }
-    },
-    "The document changed or became unavailable. No partial document index was saved; OCR it again.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tài liệu đã thay đổi hoặc không còn khả dụng. Không lưu chỉ mục dở dang; hãy OCR lại."
-          }
-        }
-      }
-    },
-    "The document changed while it was opened.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tài liệu đã thay đổi trong lúc mở."
-          }
-        }
-      }
-    },
-    "The document has no readable pages.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tài liệu không có trang nào đọc được."
-          }
-        }
-      }
-    },
-    "The document was indexed, but the index list could not refresh: ": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tài liệu đã được lập chỉ mục, nhưng không làm mới được danh sách chỉ mục: "
-          }
-        }
-      }
-    },
-    "The encoded OCR document exceeds the 16 MiB index record limit.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tài liệu OCR đã mã hoá vượt giới hạn bản ghi chỉ mục 16 MiB."
+            "value": "Thư mục lồng nhau quá sâu để tìm an toàn. Hãy chọn thư mục nhỏ hơn."
           }
         }
       }
@@ -9195,16 +6346,6 @@
         }
       }
     },
-    "The hash provider did not return a valid SHA-256 value and byte count.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trình tính mã băm không trả về giá trị SHA-256 và số byte hợp lệ."
-          }
-        }
-      }
-    },
     "The hash provider returned an invalid SHA-256 result. Verification failed.": {
       "localizations": {
         "vi": {
@@ -9215,82 +6356,12 @@
         }
       }
     },
-    "The indexed source changed or moved. OCR it again before using its text.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nguồn đã lập chỉ mục đã thay đổi hoặc bị di chuyển. Hãy OCR lại trước khi dùng văn bản của nó."
-          }
-        }
-      }
-    },
-    "The input is not a regular file, is a link, or exceeds the tool's size limit.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đầu vào không phải tệp thông thường, là liên kết, hoặc vượt giới hạn kích thước của công cụ."
-          }
-        }
-      }
-    },
-    "The input plan exceeds 256 MiB.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kế hoạch đầu vào vượt quá 256 MiB."
-          }
-        }
-      }
-    },
     "The last modified date is outside the supported range.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Ngày sửa cuối nằm ngoài phạm vi hỗ trợ."
-          }
-        }
-      }
-    },
-    "The local OCR index directory is invalid. Clear this Workspace's index to rebuild it.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thư mục chỉ mục OCR cục bộ không hợp lệ. Hãy xoá chỉ mục của hồ sơ này để tạo lại."
-          }
-        }
-      }
-    },
-    "The local OCR index is invalid or unsupported. Clear this Workspace's index and explicitly OCR its documents again.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chỉ mục OCR cục bộ không hợp lệ hoặc không được hỗ trợ. Hãy xoá chỉ mục của hồ sơ này và OCR lại các tài liệu."
-          }
-        }
-      }
-    },
-    "The local OCR record exceeds its size limit.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bản ghi OCR cục bộ vượt giới hạn kích thước."
-          }
-        }
-      }
-    },
-    "The local OCR record is unavailable, invalid or too large.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bản ghi OCR cục bộ không khả dụng, không hợp lệ hoặc quá lớn."
           }
         }
       }
@@ -9311,36 +6382,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ngôn ngữ mới sẽ áp dụng từ lần mở VieFinder tiếp theo."
-          }
-        }
-      }
-    },
-    "The OCR page mapping or text is invalid.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ánh xạ trang hoặc văn bản OCR không hợp lệ."
-          }
-        }
-      }
-    },
-    "The OCR provider returned a different source or Workspace.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trình OCR trả về nguồn hoặc hồ sơ khác."
-          }
-        }
-      }
-    },
-    "The OCR source identity does not match its local index record.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Danh tính nguồn OCR không khớp với bản ghi chỉ mục cục bộ."
           }
         }
       }
@@ -9371,126 +6412,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Khung gốc không còn khả dụng."
-          }
-        }
-      }
-    },
-    "The originating search pane is no longer available.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Khung tìm kiếm gốc không còn khả dụng."
-          }
-        }
-      }
-    },
-    "The originating Workspace is no longer available.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hồ sơ gốc không còn khả dụng."
-          }
-        }
-      }
-    },
-    "The output directory changed. No derivative was committed.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thư mục đầu ra đã thay đổi. Chưa ghi bản dẫn xuất nào."
-          }
-        }
-      }
-    },
-    "The output filename must end with .pdf.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tên tệp đầu ra phải kết thúc bằng .pdf."
-          }
-        }
-      }
-    },
-    "The output name already exists or is unavailable. Choose a new name; existing items are kept.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tên đầu ra đã tồn tại hoặc không dùng được. Hãy chọn tên mới; các mục hiện có được giữ nguyên."
-          }
-        }
-      }
-    },
-    "The page plan exceeds 2,000 pages.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kế hoạch trang vượt quá 2.000 trang."
-          }
-        }
-      }
-    },
-    "The page plan has an invalid page number or rotation.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kế hoạch trang có số trang hoặc góc xoay không hợp lệ."
-          }
-        }
-      }
-    },
-    "The PDF is damaged, encrypted, restricts copying or has an unsupported page count. No password is requested.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tệp PDF bị hỏng, mã hoá, cấm sao chép hoặc có số trang không được hỗ trợ. Không hỏi mật khẩu."
-          }
-        }
-      }
-    },
-    "The PDF page has an unsupported drawing transform.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trang PDF có phép biến đổi hình vẽ không được hỗ trợ."
-          }
-        }
-      }
-    },
-    "The PDF page has an unsupported page size.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trang PDF có khổ giấy không được hỗ trợ."
-          }
-        }
-      }
-    },
-    "The query is kept in memory but could not be saved. Retry Save before quitting. ": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Truy vấn được giữ trong bộ nhớ nhưng không lưu được. Hãy Thử lưu lại trước khi thoát. "
-          }
-        }
-      }
-    },
-    "The recognized text exceeds the per-document index limit.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Văn bản nhận dạng vượt giới hạn chỉ mục cho mỗi tài liệu."
           }
         }
       }
@@ -9545,42 +6466,12 @@
         }
       }
     },
-    "The scan volume disconnected. Reconnect and start a new scan explicitly.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ổ đang quét đã ngắt kết nối. Hãy cắm lại và bắt đầu quét mới."
-          }
-        }
-      }
-    },
-    "The SHA-256 result was invalid. No duplicate result was published.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kết quả SHA-256 không hợp lệ. Chưa công bố kết quả tìm trùng."
-          }
-        }
-      }
-    },
     "The source changed during verification. The copy is not verified. Retain it for review and repeat from a stable source.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Nguồn đã thay đổi trong lúc xác minh. Bản sao chưa được xác minh. Hãy giữ lại để xem xét và làm lại từ một nguồn ổn định."
-          }
-        }
-      }
-    },
-    "The source could not be read completely.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không đọc được toàn bộ nguồn."
           }
         }
       }
@@ -9615,32 +6506,12 @@
         }
       }
     },
-    "The system archive reader is unavailable.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trình đọc tệp nén của hệ thống không khả dụng."
-          }
-        }
-      }
-    },
     "The system did not return the trashed item's location.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Hệ thống không trả về vị trí của mục đã chuyển vào Thùng rác."
-          }
-        }
-      }
-    },
-    "The system ZIP writer is unavailable.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trình ghi ZIP của hệ thống không khả dụng."
           }
         }
       }
@@ -9665,82 +6536,12 @@
         }
       }
     },
-    "The Workspace or saved query is unavailable.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hồ sơ hoặc truy vấn đã lưu không còn khả dụng."
-          }
-        }
-      }
-    },
-    "The Workspace was kept because its local OCR index could not be removed: ": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hồ sơ được giữ lại vì không xoá được chỉ mục OCR cục bộ: "
-          }
-        }
-      }
-    },
-    "This document exceeds the 4 MiB recognized-text limit. No partial index was saved.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tài liệu này vượt giới hạn 4 MiB văn bản nhận dạng. Không lưu chỉ mục dở dang."
-          }
-        }
-      }
-    },
-    "This document exceeds the 512 MiB OCR input limit. Choose a smaller document.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tài liệu này vượt giới hạn đầu vào OCR 512 MiB. Hãy chọn tài liệu nhỏ hơn."
-          }
-        }
-      }
-    },
     "This folder is available for this session, but its permission could not be saved: %@ Choose it again after reopening.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Thư mục này dùng được trong phiên này, nhưng không lưu được quyền truy cập: %@ Hãy chọn lại sau khi mở lại ứng dụng."
-          }
-        }
-      }
-    },
-    "This index result changed. Search the index again.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kết quả chỉ mục này đã thay đổi. Hãy tìm lại trong chỉ mục."
-          }
-        }
-      }
-    },
-    "This input needs a confirmed local copy. Use the existing download workflow before retrying.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đầu vào này cần bản sao trên máy đã xác nhận. Hãy dùng quy trình tải về hiện có trước khi thử lại."
-          }
-        }
-      }
-    },
-    "This language is not supported by Apple Vision on this Mac.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Vision trên máy Mac này không hỗ trợ ngôn ngữ này."
           }
         }
       }
@@ -9755,52 +6556,12 @@
         }
       }
     },
-    "This page exceeds the 256 KiB recognized-text limit.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trang này vượt giới hạn 256 KiB văn bản nhận dạng."
-          }
-        }
-      }
-    },
-    "This page exceeds the supported OCR text density.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trang này vượt mật độ văn bản OCR được hỗ trợ."
-          }
-        }
-      }
-    },
-    "This PDF is locked. OCR requires an accessible document; no password is requested or stored.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tệp PDF này bị khoá. OCR cần tài liệu truy cập được; không hỏi hay lưu mật khẩu."
-          }
-        }
-      }
-    },
     "This protection works at the app level; other apps and the system still follow macOS permissions.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Lớp bảo vệ này hoạt động ở cấp ứng dụng; các ứng dụng khác và hệ thống vẫn tuân theo quyền của macOS."
-          }
-        }
-      }
-    },
-    "This Workspace has reached 1,000 indexed documents. Clear its local index before adding more.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hồ sơ này đã có 1.000 tài liệu được lập chỉ mục. Hãy xoá chỉ mục cục bộ trước khi thêm."
           }
         }
       }
@@ -9902,16 +6663,6 @@
         }
       }
     },
-    "Tool": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Công cụ"
-          }
-        }
-      }
-    },
     "Tools": {
       "localizations": {
         "vi": {
@@ -10002,42 +6753,12 @@
         }
       }
     },
-    "Type": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loại"
-          }
-        }
-      }
-    },
     "Type a path, ~/…, or part of a folder name": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Gõ đường dẫn, ~/… hoặc một phần tên thư mục"
-          }
-        }
-      }
-    },
-    "Unable to allocate a ZIP entry.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không cấp phát được mục ZIP."
-          }
-        }
-      }
-    },
-    "Unable to allocate the bounded PDF page raster.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không cấp phát được vùng ảnh trang PDF."
           }
         }
       }
@@ -10062,16 +6783,6 @@
         }
       }
     },
-    "Unable to clear the index: %@": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không xoá được chỉ mục: %@"
-          }
-        }
-      }
-    },
     "Unable to complete file operation": {
       "localizations": {
         "vi": {
@@ -10088,26 +6799,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không sao chép được mã băm. Hãy thử lại."
-          }
-        }
-      }
-    },
-    "Unable to create a read-only document provider.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không tạo được trình cung cấp tài liệu chỉ đọc."
-          }
-        }
-      }
-    },
-    "Unable to Delete Workspace": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không xoá được hồ sơ"
           }
         }
       }
@@ -10202,46 +6893,6 @@
         }
       }
     },
-    "Unable to read the index: %@": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không đọc được chỉ mục: %@"
-          }
-        }
-      }
-    },
-    "Unable to read the local OCR index: ": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không đọc được chỉ mục OCR cục bộ: "
-          }
-        }
-      }
-    },
-    "Unable to read this PDF. It may be damaged or changed.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không đọc được tệp PDF này. Tệp có thể bị hỏng hoặc đã thay đổi."
-          }
-        }
-      }
-    },
-    "Unable to render the PDF page.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không dựng được trang PDF."
-          }
-        }
-      }
-    },
     "Unable to request iCloud download": {
       "localizations": {
         "vi": {
@@ -10252,32 +6903,12 @@
         }
       }
     },
-    "Unable to reveal this indexed source. Check access and availability.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không hiện được nguồn đã lập chỉ mục này. Hãy kiểm tra quyền và tình trạng truy cập."
-          }
-        }
-      }
-    },
     "Unable to save Workspaces: %@": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Không lưu được hồ sơ: %@"
-          }
-        }
-      }
-    },
-    "Unable to show this source. Check its access and availability.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không hiện được nguồn này. Hãy kiểm tra quyền và tình trạng truy cập."
           }
         }
       }
@@ -10448,26 +7079,6 @@
         }
       }
     },
-    "Unsupported image frame count.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Số khung hình ảnh không được hỗ trợ."
-          }
-        }
-      }
-    },
-    "unsupported or damaged archive": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tệp nén không được hỗ trợ hoặc bị hỏng"
-          }
-        }
-      }
-    },
     "Unsupported transfer item": {
       "localizations": {
         "vi": {
@@ -10498,16 +7109,6 @@
         }
       }
     },
-    "Up": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lên"
-          }
-        }
-      }
-    },
     "Up to %lld independent tasks": {
       "localizations": {
         "vi": {
@@ -10518,32 +7119,12 @@
         }
       }
     },
-    "Update Saved Search": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cập nhật tìm kiếm đã lưu"
-          }
-        }
-      }
-    },
     "Use a literal filename and a single extension such as pdf, without control characters.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Dùng tên tệp nguyên văn và một phần mở rộng như pdf, không có ký tự điều khiển."
-          }
-        }
-      }
-    },
-    "Use a new output name of 1–240 UTF-8 bytes without slashes, colons or control characters.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dùng tên đầu ra mới dài 1–240 byte UTF-8, không có dấu gạch chéo, dấu hai chấm hay ký tự điều khiển."
           }
         }
       }
@@ -10831,26 +7412,6 @@
         }
       }
     },
-    "Waiting for Start OCR.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang chờ Bắt đầu OCR."
-          }
-        }
-      }
-    },
-    "Waiting for the current framework call and index write to settle…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang chờ lệnh hệ thống và lần ghi chỉ mục hiện tại kết thúc…"
-          }
-        }
-      }
-    },
     "When VieFinder Opens": {
       "localizations": {
         "vi": {
@@ -10941,42 +7502,12 @@
         }
       }
     },
-    "Workspace Search": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tìm trong hồ sơ"
-          }
-        }
-      }
-    },
-    "Workspace Search · ⌃⌘F": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tìm trong hồ sơ · ⌃⌘F"
-          }
-        }
-      }
-    },
     "Workspaces": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Hồ sơ"
-          }
-        }
-      }
-    },
-    "Writing ZIP entry %lld/%lld: %@": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang ghi mục ZIP %lld/%lld: %@"
           }
         }
       }
@@ -11001,62 +7532,12 @@
         }
       }
     },
-    "ZIP creation exceeds 10,000 entries.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tạo ZIP vượt quá 10.000 mục."
-          }
-        }
-      }
-    },
-    "ZIP creation exceeds 4 GiB of input data.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dữ liệu đầu vào để tạo ZIP vượt quá 4 GiB."
-          }
-        }
-      }
-    },
-    "ZIP creation refuses links and special entries.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tạo ZIP từ chối liên kết và mục đặc biệt."
-          }
-        }
-      }
-    },
-    "ZIP/TAR/GZIP only; no encrypted archives, RAR or 7z. Limits: 8 GiB archive input, 10,000 entries, 64 path components, 4 GiB declared/actual expanded data. A standalone GZIP's size is checked during extraction. Choose ZIP output outside any input folder.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chỉ ZIP/TAR/GZIP; không hỗ trợ tệp nén mã hoá, RAR hay 7z. Giới hạn: tệp nén đầu vào 8 GiB, 10.000 mục, 64 cấp đường dẫn, dữ liệu giải nén khai báo/thực tế 4 GiB. Kích thước của GZIP đơn lẻ được kiểm tra khi giải nén. Hãy chọn nơi lưu ZIP nằm ngoài mọi thư mục đầu vào."
-          }
-        }
-      }
-    },
     "Zoom / Restore Active Pane": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Phóng to / khôi phục khung đang làm việc"
-          }
-        }
-      }
-    },
-    "Zoom / Restore Pane": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Phóng to / khôi phục khung"
           }
         }
       }

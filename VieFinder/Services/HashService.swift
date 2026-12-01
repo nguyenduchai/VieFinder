@@ -30,11 +30,7 @@ actor HashService: HashProviding {
         let handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
         defer { try? handle.close() }
         guard try stamp(descriptor) == initial else { throw HashFailure.changedDuringRead }
-        switch algorithm {
-        case .sha256: return try await stream(SHA256(), handle: handle, url: url, initial: initial, algorithm: algorithm, progress: progress)
-        case .sha512: return try await stream(SHA512(), handle: handle, url: url, initial: initial, algorithm: algorithm, progress: progress)
-        case .md5: return try await stream(Insecure.MD5(), handle: handle, url: url, initial: initial, algorithm: algorithm, progress: progress)
-        }
+        return try await stream(SHA256(), handle: handle, url: url, initial: initial, algorithm: algorithm, progress: progress)
     }
 
     private func stream<H: HashFunction>(_ digest: H, handle: FileHandle, url: URL, initial: Stamp,

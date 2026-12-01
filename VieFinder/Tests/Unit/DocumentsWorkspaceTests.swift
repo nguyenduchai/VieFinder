@@ -27,7 +27,7 @@ struct DocumentsArchiveTests {
         let fresh = Workspace.documents(name: "Documents")
         #expect(fresh.layout == .verticalSplit && fresh.inspectorVisible && fresh.shelfVisible)
         var legacy = Workspace(name: "Retained")
-        legacy.layout = .quad; legacy.activePaneIndex = 3; legacy.splitSizes.quadTop = 0.62
+        legacy.layout = .horizontalSplit; legacy.activePaneIndex = 1; legacy.splitSizes.horizontal = 0.62
         let archive = WorkspaceArchive(version: 3, workspaces: [legacy], activeWorkspaceID: legacy.id)
         var json = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(archive)) as? [String: Any])
         var workspaces = try #require(json["workspaces"] as? [[String: Any]])
@@ -40,30 +40,60 @@ struct DocumentsArchiveTests {
         #expect(decoded.workspaces == [legacy])
     }
 
-    @Test func versionFourRoundTripKeepsEveryTabAndEvidenceWhileMalformedReferencesFailClosed() throws {
+    @Test func currentRoundTripKeepsThePaneViewAndEvidenceWhileMalformedReferencesFailClosed() throws {
         var workspace = Workspace.documents(name: "Case A")
-        let tabs = [SavedBrowserTab(url: URL(fileURLWithPath: "/synthetic/A"), viewMode: .icons),
-                    SavedBrowserTab(url: URL(fileURLWithPath: "/synthetic/B"), backHistory: [URL(fileURLWithPath: "/synthetic")], viewMode: .gallery)]
-        workspace.panes[0] = SavedPane(url: tabs[1].url, backHistory: tabs[1].backHistory, tabs: tabs, activeTabID: tabs[1].id)
+        let tab = SavedBrowserTab(url: URL(fileURLWithPath: "/synthetic/B"), backHistory: [URL(fileURLWithPath: "/synthetic")], viewMode: .icons)
+        workspace.panes[0] = SavedPane(url: tab.url, backHistory: tab.backHistory, tabs: [tab], activeTabID: tab.id)
         let source = EvidenceSource(url: URL(fileURLWithPath: "/synthetic/Evidence"), aliases: [URL(fileURLWithPath: "/synthetic/Evidence")])
-        let archive = WorkspaceArchive(version: 4, workspaces: [workspace], activeWorkspaceID: workspace.id, evidenceSources: [source])
+        let archive = WorkspaceArchive(version: WorkspaceArchive.currentVersion, workspaces: [workspace], activeWorkspaceID: workspace.id, evidenceSources: [source])
         try archive.validate()
         #expect(try JSONDecoder().decode(WorkspaceArchive.self, from: JSONEncoder().encode(archive)) == archive)
         var bad: [WorkspaceArchive] = []
         var value = archive; value.workspaces[0].panes[0].activeTabID = UUID(); bad.append(value)
-        value = archive; value.workspaces[0].panes[0].tabs[0].id = tabs[1].id; bad.append(value)
         value = archive; value.workspaces[0].panes[0].tabs[0].url = URL(string: "https://example.com"); bad.append(value)
-        value = archive; value.workspaces[0].panes[0].url = tabs[0].url; bad.append(value)
-        value = archive; value.workspaces[0].panes[0].tabs = (0..<17).map { _ in SavedBrowserTab() }; bad.append(value)
+        value = archive; value.workspaces[0].panes[0].url = URL(fileURLWithPath: "/synthetic/Other"); bad.append(value)
+        value = archive; value.workspaces[0].panes[0].tabs.append(SavedBrowserTab()); bad.append(value)
+        value = archive; value.workspaces[0].panes.append(SavedPane()); bad.append(value)
         value = archive; value.version = 3; bad.append(value)
-        value = archive; value.version = 5; bad.append(value)
+        value = archive; value.version = WorkspaceArchive.currentVersion + 1; bad.append(value)
         for item in bad { #expect(throws: (any Error).self) { try item.validate() } }
         var json = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(archive)) as? [String: Any])
         json.removeValue(forKey: "evidenceSources")
         #expect(throws: (any Error).self) { try JSONDecoder().decode(WorkspaceArchive.self, from: JSONSerialization.data(withJSONObject: json)) }
     }
 
-    @Test func nullTabsAndUnknownViewModesAreRejectedAndOriginalArchiveIsRetained() async throws {
+    @Test func earlierFourPaneTabbedGalleryWorkspacesOpenAsTwoPanesWithTheVisibleTab() throws {
+        // A version 4 file as written before four panes, pane tabs, Gallery and saved searches were removed.
+        let shown = UUID(), other = UUID(), id = UUID()
+        func tab(_ id: UUID, _ path: String, _ mode: String) -> [String: Any] {
+            ["id": id.uuidString, "url": URL(fileURLWithPath: path).absoluteString, "backHistory": [], "forwardHistory": [], "viewMode": mode, "showHiddenFiles": true]
+        }
+        func pane(_ path: String?, tabs: [[String: Any]] = [], active: UUID? = nil) -> [String: Any] {
+            var value: [String: Any] = ["id": UUID().uuidString, "backHistory": [], "forwardHistory": [], "tabs": tabs]
+            if let path { value["url"] = URL(fileURLWithPath: path).absoluteString }
+            if let active { value["activeTabID"] = active.uuidString }
+            return value
+        }
+        let now = Date().timeIntervalSinceReferenceDate
+        let workspace: [String: Any] = [
+            "id": id.uuidString, "name": "Legacy", "createdAt": now, "modifiedAt": now, "storagePolicy": "localOnly",
+            "layout": "quad", "activePaneIndex": 3,
+            "splitSizes": ["vertical": 0.4, "horizontal": 0.5, "quadRows": 0.5, "quadTop": 0.5, "quadBottom": 0.5],
+            "panes": [pane("/synthetic/B", tabs: [tab(other, "/synthetic/A", "list"), tab(shown, "/synthetic/B", "gallery")], active: shown),
+                      pane(nil), pane(nil), pane("/synthetic/Four")],
+            "smartFolders": [["id": UUID().uuidString, "name": "PDF", "definition": ["scope": "Workspace", "query": [:]]]]
+        ]
+        let json: [String: Any] = ["version": 4, "workspaces": [workspace], "activeWorkspaceID": id.uuidString, "windows": [], "evidenceSources": []]
+        let decoded = try JSONDecoder().decode(WorkspaceArchive.self, from: JSONSerialization.data(withJSONObject: json))
+        try decoded.validate()
+        let migrated = try #require(decoded.workspaces.first)
+        #expect(migrated.layout == .verticalSplit && migrated.activePaneIndex == 0 && migrated.panes.count == 2)
+        #expect(migrated.splitSizes.vertical == 0.4)
+        #expect(migrated.panes[0].tabs.map(\.id) == [shown] && migrated.panes[0].activeTabID == shown)
+        #expect(migrated.panes[0].url == URL(fileURLWithPath: "/synthetic/B") && migrated.panes[0].tabs[0].viewMode == .list)
+        #expect(migrated.panes[0].tabs[0].showHiddenFiles == true)
+    }
+    @Test func nullTabsAreRejectedRemovedViewsOpenAsDefaultsAndOriginalArchiveIsRetained() async throws {
         let disk = try BrowserFixture(); defer { disk.remove() }
         let workspace = Workspace.documents(name: "Retained")
         let archive = WorkspaceArchive(version: 4, workspaces: [workspace], activeWorkspaceID: workspace.id)
@@ -77,84 +107,27 @@ struct DocumentsArchiveTests {
         await #expect(throws: (any Error).self) { try await store.load() }
         await #expect(throws: (any Error).self) { try await store.save(archive) }
         #expect(try Data(contentsOf: url) == data)
-        #expect(throws: (any Error).self) { try JSONDecoder().decode(BrowserViewMode.self, from: Data("\"unknown\"".utf8)) }
+        #expect(try JSONDecoder().decode(BrowserViewMode.self, from: Data("\"gallery\"".utf8)) == .list)
+        #expect(try JSONDecoder().decode(PaneLayout.self, from: Data("\"quad\"".utf8)) == .verticalSplit)
     }
 }
 
 @MainActor
 struct DocumentsPaneTests {
-    @Test func tabsKeepIndependentHistoriesSelectionsModesAndShareClipboard() async throws {
-        let fixture = DocumentsFixture(); defer { fixture.release() }
-        let pane = fixture.container.activePane
-        let a = URL(fileURLWithPath: "/synthetic/A"), b = URL(fileURLWithPath: "/synthetic/B")
-        await pane.browser.navigate(to: a); await pane.browser.navigate(to: a.appendingPathComponent("Child"))
-        pane.browser.selection = [a.appendingPathComponent("selected")]; pane.activeTab.viewMode = .icons
-        let first = pane.activeTab
-        fixture.container.addTab(); let second = pane.activeTab
-        await second.browser.navigate(to: b); second.viewMode = .gallery
-        #expect(first !== second && first.browser !== second.browser && first.operations !== second.operations)
-        await fixture.container.selectTab(first.id, in: pane)
-        #expect(pane.browser.backHistory == [a] && pane.browser.selection.count == 1 && pane.activeTab.viewMode == .icons)
-        await fixture.container.selectTab(second.id, in: pane)
-        #expect(pane.browser.currentURL == b && pane.browser.backHistory.isEmpty && pane.browser.selection.isEmpty)
-        #expect(pane.activeTab.viewMode == .gallery)
-        // Inactive tab callbacks cannot start a mutation or open a permission panel.
-        #expect(!first.operations.isAvailable && !first.browser.canChooseFolder)
-        #expect(second.operations.isAvailable)
-    }
-
-    @Test func closingRestoredActiveTabLoadsTheNextTabLazilyWithoutLosingHistory() async {
-        let files = DocumentsFiles(), fixture = DocumentsFixture(files: { DocumentsFiles() })
-        defer { fixture.release() }
-        let container = PaneContainerViewModel(files: { files }, access: DocumentsAccess(), clipboard: fixture.clipboard)
-        let a = SavedBrowserTab(url: URL(fileURLWithPath: "/synthetic/A"), viewMode: .columns)
-        let b = SavedBrowserTab(url: URL(fileURLWithPath: "/synthetic/B"), backHistory: [URL(fileURLWithPath: "/synthetic")])
-        let pane = container.activePane
-        await pane.restore(SavedPane(url: b.url, backHistory: b.backHistory, tabs: [a, b], activeTabID: b.id))
-        #expect(await files.calls == 1)
-        #expect(pane.tabs[0].needsLoad && pane.tabs[0].browser.currentURL == nil)
-        await container.closeTab(b.id, in: pane)
-        #expect(pane.activeTabID == a.id && pane.browser.currentURL == a.url && !pane.activeTab.needsLoad)
-        #expect(pane.activeTab.viewMode == .columns && pane.browser.backHistory.isEmpty)
-        #expect(await files.calls == 2)
-        await container.closeTab(a.id, in: pane)
-        #expect(pane.tabs.count == 1)
-    }
-
-    @Test func tabLimitAndGlobalPresentationGateDoNotChangeStoredQuadLayoutOrSplitSizes() async {
-        let fixture = DocumentsFixture(); defer { fixture.release() }
-        let gate = DocumentsGate()
-        let container = PaneContainerViewModel(files: { DocumentsFiles() }, access: DocumentsAccess(), clipboard: fixture.clipboard,
-                                               allowsOperations: { gate.permitted })
-        container.setLayout(.quad); container.splitSizes.quadTop = 0.61
-        container.activate(container.panes[3]); container.toggleZoom()
-        #expect(container.zoomedPaneID == container.panes[3].id && container.layout == .quad)
-        for _ in 0..<20 { container.addTab() }
-        #expect(container.activePane.tabs.count == 16)
-        let original = container.activePane.activeTabID, other = container.activePane.tabs[0].id
-        gate.permitted = false
-        await container.selectTab(other, in: container.activePane)
-        await container.closeTab(original, in: container.activePane)
-        container.toggleZoom()
-        #expect(container.activePane.activeTabID == original && container.activePane.tabs.count == 16 && container.zoomedPaneID != nil)
-        gate.permitted = true; container.toggleZoom()
-        #expect(container.zoomedPaneID == nil && container.layout == .quad && container.splitSizes.quadTop == 0.61)
-    }
-
-    @Test func realClipboardTransferRefreshesInactiveTabWithoutChangingItsDraftOrSelection() async throws {
+    @Test func realClipboardTransferBetweenPanesKeepsTheDestinationDraft() async throws {
         let disk = try BrowserFixture(); defer { disk.remove() }
         let source = disk.root.appendingPathComponent("report.txt"), destination = disk.root.appendingPathComponent("Destination")
         try Data("original".utf8).write(to: source); try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
         let fixture = DocumentsFixture(files: { FileSystemService() }); defer { fixture.release() }
-        let pane = fixture.container.activePane
-        await pane.browser.navigate(to: destination); let retained = pane.activeTab
-        retained.browser.pathText = "retained draft"
-        fixture.container.addTab(); await pane.browser.navigate(to: disk.root)
-        pane.browser.selection = [source]; pane.operations.copySelection(cut: false)
-        await fixture.container.selectTab(retained.id, in: pane)
-        await pane.operations.paste()
+        fixture.container.setLayout(.verticalSplit)
+        let target = fixture.container.panes[0], origin = fixture.container.panes[1]
+        await target.browser.navigate(to: destination)
+        target.browser.pathText = "retained draft"
+        await origin.browser.navigate(to: disk.root)
+        origin.browser.selection = [source]; origin.operations.copySelection(cut: false)
+        await target.operations.paste()
         #expect(try Data(contentsOf: destination.appendingPathComponent("report.txt")) == Data(contentsOf: source))
-        #expect(pane.browser.items.contains { $0.url.lastPathComponent == "report.txt" })
+        #expect(target.browser.items.contains { $0.url.lastPathComponent == "report.txt" })
         #expect(fixture.clipboard.read().urls == [source] && !fixture.clipboard.read().isCut)
     }
 }
@@ -254,7 +227,6 @@ struct DocumentsWorkspaceTests {
         #expect(window.shelf.entries.count == 1)
         await window.panes.activePane.browser.navigate(to: destination)
         window.reviewShelf(move: false); let review = try #require(window.shelfReview)
-        window.panes.addTab(); #expect(window.panes.activePane.tabs.count == 1)
         window.confirmShelf(review)
         #expect(!FileManager.default.fileExists(atPath: destination.appendingPathComponent("source.txt").path))
         await window.performPendingShelf()
@@ -266,15 +238,17 @@ struct DocumentsWorkspaceTests {
         #expect(await window.flush())
     }
 
-    @Test func reviewedShelfCannotRetargetADifferentTabOrWorkspace() async throws {
+    @Test func reviewedShelfDoesNothingOnceItsPaneIsHidden() async throws {
         let disk = try BrowserFixture(); defer { disk.remove() }
         let source = disk.root.appendingPathComponent("source"), destination = disk.root.appendingPathComponent("Destination")
         try Data("preserved".utf8).write(to: source); try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
         let fixture = DocumentsFixture(files: { FileSystemService() }); defer { fixture.release() }
         let model = fixture.window; await model.start(); await model.shelf.collect([source])
+        model.panes.setLayout(.verticalSplit); model.panes.activate(model.panes.panes[1])
         await model.panes.activePane.browser.navigate(to: destination)
         model.reviewShelf(move: false); model.confirmShelf(try #require(model.shelfReview))
-        model.panes.addTab(); await model.panes.activePane.browser.navigate(to: destination)
+        model.panes.setLayout(.onePane)
+        await model.panes.activePane.browser.navigate(to: destination)
         await model.performPendingShelf()
         #expect(model.library.transfers.tasks.isEmpty && !FileManager.default.fileExists(atPath: destination.appendingPathComponent("source").path))
         #expect(await model.flush())
@@ -284,33 +258,26 @@ struct DocumentsWorkspaceTests {
         let fixture = DocumentsFixture(); defer { fixture.release() }
         let model = fixture.window; await model.start(); model.showCommandPalette()
         #expect(model.commandPaletteVisible && !model.canClose)
-        #expect(!model.paletteCommands.contains(.collect) && !model.paletteCommands.contains(.back) && !model.paletteCommands.contains(.closeTab))
-        #expect(model.paletteCommands.contains(.quad))
-        model.chooseCommand(.closeTab); #expect(model.commandPaletteVisible)
-        model.chooseCommand(.quad)
+        #expect(!model.paletteCommands.contains(.collect) && !model.paletteCommands.contains(.back))
+        #expect(model.paletteCommands.contains(.stacked) && model.paletteCommands.contains(.search))
+        model.chooseCommand(.stacked)
         #expect(!model.commandPaletteVisible && model.panes.layout == .verticalSplit)
-        model.performPendingCommand(); #expect(model.panes.layout == .quad)
-        model.performPendingCommand(); #expect(model.panes.layout == .quad)
+        model.performPendingCommand(); #expect(model.panes.layout == .horizontalSplit)
+        model.performPendingCommand(); #expect(model.panes.layout == .horizontalSplit)
         #expect(await model.flush())
     }
-
-    @Test func centralSearchIncludesInactiveTabsAndOCRIsExplicitWithNoAutomaticJobs() async throws {
+    @Test func searchOpensInTheWindowAndUsesEveryPaneFolder() async throws {
         let fixture = DocumentsFixture(); defer { fixture.release() }
         let model = fixture.window; await model.start()
         let root = URL(fileURLWithPath: "/synthetic/A")
-        await model.panes.activePane.browser.navigate(to: root)
-        model.panes.addTab(); await model.panes.activePane.browser.navigate(to: URL(fileURLWithPath: "/synthetic/B"))
-        model.openCentralSearch(); let search = try #require(model.fileSearch)
-        #expect(model.embeddedSearch && model.searchMode == .filenames && !search.isBusy && search.hits.isEmpty && model.indexedSearch == nil)
+        model.panes.setLayout(.verticalSplit)
+        await model.panes.panes[0].browser.navigate(to: root)
+        await model.panes.panes[1].browser.navigate(to: URL(fileURLWithPath: "/synthetic/B"))
+        model.openSearch(); let search = try #require(model.fileSearch)
+        #expect(model.embeddedSearch && !search.isBusy && search.hits.isEmpty)
         search.scope = .workspace
         #expect(Set(search.roots) == [root, URL(fileURLWithPath: "/synthetic/B")])
-        let count = model.panes.activePane.tabs.count
-        model.panes.addTab(); #expect(model.panes.activePane.tabs.count == count)
-        model.selectSearchMode(.indexedText); let ocr = try #require(model.indexedSearch)
-        #expect(ocr.workspaceID == model.activeWorkspaceID && ocr.inputs.isEmpty && ocr.jobs.isEmpty && !ocr.isBusy && ocr.result == nil)
-        #expect(!ocr.canQueue)
-        model.selectSearchMode(.filenames); #expect(model.fileSearch === search)
-        model.closeSearch(); #expect(!model.embeddedSearch && model.fileSearch == nil && model.indexedSearch == nil)
+        model.closeSearch(); #expect(!model.embeddedSearch && model.fileSearch == nil)
         #expect(await model.flush())
     }
 }

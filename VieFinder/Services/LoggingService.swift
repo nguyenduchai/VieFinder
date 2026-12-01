@@ -9,16 +9,12 @@ protocol Logging {
 /// Keep interpolated messages private; never log document content or paths.
 @MainActor
 final class LoggingService: Logging {
-    private let settings: SettingsService
-    private let logger: Logger
-
-    init(settings: SettingsService) {
-        self.settings = settings
-        logger = Logger(subsystem: AppIdentity.loggingSubsystem, category: "application")
-    }
+    /// Fixed threshold: informational messages and errors are kept, debug messages are not.
+    static let threshold = LoggingLevel.info
+    private let logger = Logger(subsystem: AppIdentity.loggingSubsystem, category: "application")
 
     func log(_ message: String, level: LoggingLevel) {
-        guard settings.loggingLevel.allows(level) else { return }
+        guard Self.threshold.allows(level) else { return }
 
         switch level {
         case .debug:

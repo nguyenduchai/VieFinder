@@ -38,7 +38,7 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
 }
 
 enum SettingsSection: String, CaseIterable, Identifiable {
-    case general, appearance, operations, storage, search, shortcuts, diagnostics
+    case general, appearance, operations, storage
     var id: Self { self }
     var title: String {
         switch self {
@@ -46,9 +46,6 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .appearance: String(localized: "Appearance")
         case .operations: String(localized: "File Operations")
         case .storage: String(localized: "Storage")
-        case .search: String(localized: "Search & OCR")
-        case .shortcuts: String(localized: "Shortcuts")
-        case .diagnostics: String(localized: "Diagnostics")
         }
     }
     var symbol: String {
@@ -57,9 +54,6 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .appearance: "rectangle.split.2x1"
         case .operations: "doc.on.doc"
         case .storage: "externaldrive"
-        case .search: "text.viewfinder"
-        case .shortcuts: "keyboard"
-        case .diagnostics: "terminal"
         }
     }
 }
@@ -69,8 +63,6 @@ enum SettingsSection: String, CaseIterable, Identifiable {
 @MainActor
 @Observable
 final class SettingsService {
-    static let loggingLevelKey = "diagnostics.loggingLevel"
-
     enum Key {
         static let restore = "general.restorePreviousSession"
         static let layout = "workspace.defaultLayout"
@@ -81,8 +73,6 @@ final class SettingsService {
         static let view = "browser.defaultViewMode"
         static let hidden = "browser.defaultShowHiddenFiles"
         static let verify = "transfers.verifyRegularCopies"
-        static let hash = "hash.defaultAlgorithm"
-        static let search = "search.defaultMode"
         static let activityRetention = "activity.retentionDays"
     }
 
@@ -97,24 +87,14 @@ final class SettingsService {
     var defaultViewMode: BrowserViewMode { didSet { save(defaultViewMode.rawValue, oldValue.rawValue, Key.view) } }
     var defaultShowHiddenFiles: Bool { didSet { save(defaultShowHiddenFiles, oldValue, Key.hidden) } }
     var verifyRegularCopies: Bool { didSet { save(verifyRegularCopies, oldValue, Key.verify) } }
-    var defaultHashAlgorithm: HashAlgorithm { didSet { save(defaultHashAlgorithm.rawValue, oldValue.rawValue, Key.hash) } }
-    var defaultSearchMode: WorkspaceSearchMode { didSet { save(defaultSearchMode.rawValue, oldValue.rawValue, Key.search) } }
     /// Days the local Activity Log keeps entries.
     var activityRetentionDays: Int { didSet { if oldValue != activityRetentionDays { defaults.set(activityRetentionDays, forKey: Key.activityRetention) } } }
     static let activityRetentionChoices = [30, 90, 180, 365]
 
-    var loggingLevel: LoggingLevel {
-        didSet {
-            guard oldValue != loggingLevel else { return }
-            defaults.set(loggingLevel.rawValue, forKey: Self.loggingLevelKey)
-        }
-    }
 
     init(defaults: UserDefaults? = nil) {
         let defaults = defaults ?? Self.applicationDefaults()
         self.defaults = defaults
-        let storedLevel = defaults.string(forKey: Self.loggingLevelKey)
-        loggingLevel = storedLevel.flatMap(LoggingLevel.init(rawValue:)) ?? .info
         restorePreviousSession = Self.boolean(defaults, Key.restore, fallback: true)
         defaultLayout = Self.choice(defaults, Key.layout, fallback: .verticalSplit)
         defaultInspectorVisible = Self.boolean(defaults, Key.inspector, fallback: true)
@@ -124,8 +104,6 @@ final class SettingsService {
         defaultViewMode = Self.choice(defaults, Key.view, fallback: .list)
         defaultShowHiddenFiles = Self.boolean(defaults, Key.hidden, fallback: false)
         verifyRegularCopies = Self.boolean(defaults, Key.verify, fallback: false)
-        defaultHashAlgorithm = Self.choice(defaults, Key.hash, fallback: .sha256)
-        defaultSearchMode = Self.choice(defaults, Key.search, fallback: .filenames)
         let retention = defaults.integer(forKey: Key.activityRetention)
         activityRetentionDays = Self.activityRetentionChoices.contains(retention) ? retention : 90
     }

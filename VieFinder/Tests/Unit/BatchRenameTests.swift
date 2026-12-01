@@ -292,8 +292,8 @@ struct BatchRenameViewModelTests {
         model.panes.activePane.browser.selection = [f.url("a")]
         #expect(model.canBatchRename); model.openBatchRename()
         #expect(model.batchRename != nil && model.hasPendingFileDialog && !model.canClose && !model.canManage)
-        model.openComparison(); model.openDuplicateFinder()
-        #expect(model.comparison == nil && model.duplicateFinder == nil && model.library.makeWindow() == nil)
+        model.openSearch()
+        #expect(model.fileSearch == nil && model.library.makeWindow() == nil)
         model.closeBatchRename(); #expect(model.canClose && !model.hasPendingFileDialog)
         #expect(await model.flush())
     }

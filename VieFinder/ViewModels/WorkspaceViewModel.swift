@@ -1,6 +1,5 @@
 import AppKit
 import Observation
-import UniformTypeIdentifiers
 
 struct WorkspaceNamePrompt: Identifiable {
     let id = UUID()
@@ -46,9 +45,8 @@ final class WorkspaceViewModel {
     var goToFolderVisible = false
     private(set) var folderSuggestions: [FolderSuggestion] = []
     private var pendingGoTo: GoToFolderChoice?
-    var searchMode: WorkspaceSearchMode = .filenames
+    /// Search is shown inside the window in place of the panes.
     var embeddedSearch = false
-    var indexedSearch: OCRViewModel?
     var shelfVisible: Bool {
         get { activeWorkspace.shelfVisible }
         set {
@@ -73,8 +71,8 @@ final class WorkspaceViewModel {
     var redoTarget: ActivityEntry? { library.activity.redoTarget(for: activeWorkspaceID) }
     var canReviewUndo: Bool { canManage && !library.hasPendingInteraction && !hasPendingFileDialog && panes.activePane.operations.isAvailable }
     var minimumContentSize: CGSize {
-        let width = embeddedSearch ? 1280 : (panes.layout == .verticalSplit || panes.layout == .quad ? 1000 : 800) + (inspectorVisible ? 280 : 0)
-        let height = embeddedSearch ? 620 : (panes.layout == .horizontalSplit || panes.layout == .quad ? 600 : 420)
+        let width = embeddedSearch ? 1280 : (panes.layout == .verticalSplit ? 1000 : 800) + (inspectorVisible ? 280 : 0)
+        let height = embeddedSearch ? 620 : (panes.layout == .horizontalSplit ? 600 : 420)
         return CGSize(width: width, height: height + (drawerVisible ? (drawerExpanded ? 260 : 36) : 0))
     }
     var inspectorVisible: Bool {
@@ -97,14 +95,8 @@ final class WorkspaceViewModel {
         allowsInteraction && !hasPendingFileDialog && !panes.isBusy && !panes.activePane.browser.isLoading &&
         !panes.activePane.browser.isRequestingDownload && !previewItems.isEmpty
     }
-    var comparison: FolderCompareViewModel?
-    var duplicateFinder: DuplicateFinderViewModel?
     var batchRename: BatchRenameViewModel?
     var fileSearch: FileSearchViewModel?
-    var searchRemoval: SavedFileSearch?
-    var documentTools: DocumentToolsViewModel?
-    var ocr: OCRViewModel?
-    var ocrDeletionFailure: String?
     var quickLookAction: (() -> Void)?
     var namePrompt: WorkspaceNamePrompt?
     var deletionCandidate: Workspace?
@@ -123,15 +115,15 @@ final class WorkspaceViewModel {
     var canManage: Bool { canModify && namePrompt == nil && deletionCandidate == nil && evidenceRemoval == nil }
     var allowsInteraction: Bool { isReady && !isRestoring && !isTerminating && !isClosed && namePrompt == nil && deletionCandidate == nil && evidenceRemoval == nil }
     var hasPendingFileDialog: Bool {
-        undoSheet != nil || commandPaletteVisible || shelfReview != nil || shelf.isBusy || indexedSearch != nil || comparison != nil || duplicateFinder != nil || batchRename != nil || fileSearch != nil || searchRemoval != nil || ocr != nil || documentTools != nil || panes.allTabs.contains {
+        undoSheet != nil || commandPaletteVisible || shelfReview != nil || shelf.isBusy || batchRename != nil || fileSearch != nil || panes.allTabs.contains {
             $0.browser.isChoosingFolder || $0.operations.isChoosingDestination || $0.operations.namePrompt != nil
                 || $0.operations.showTrashConfirmation || $0.operations.conflict != nil
         }
     }
     var canClose: Bool {
-        canCloseIgnoringWorkspaceDialogs && undoSheet == nil && !commandPaletteVisible && shelfReview == nil && !shelf.isBusy && indexedSearch == nil && namePrompt == nil && deletionCandidate == nil && evidenceRemoval == nil && comparison == nil && duplicateFinder == nil && batchRename == nil && fileSearch == nil && searchRemoval == nil && ocr == nil && documentTools == nil
+        canCloseIgnoringWorkspaceDialogs && undoSheet == nil && !commandPaletteVisible && shelfReview == nil && !shelf.isBusy && namePrompt == nil && deletionCandidate == nil && evidenceRemoval == nil && batchRename == nil && fileSearch == nil
     }
-    private var canModify: Bool { isReady && !isTerminating && !isClosed && undoSheet == nil && !commandPaletteVisible && shelfReview == nil && !shelf.isBusy && indexedSearch == nil && comparison == nil && duplicateFinder == nil && batchRename == nil && fileSearch == nil && searchRemoval == nil && ocr == nil && documentTools == nil && canCloseIgnoringWorkspaceDialogs }
+    private var canModify: Bool { isReady && !isTerminating && !isClosed && undoSheet == nil && !commandPaletteVisible && shelfReview == nil && !shelf.isBusy && batchRename == nil && fileSearch == nil && canCloseIgnoringWorkspaceDialogs }
     private var canCloseIgnoringWorkspaceDialogs: Bool {
         !isRestoring && !panes.isBusy && panes.canChangeLayout && !panes.allTabs.contains { ($0.browser.isLoading || $0.browser.isRequestingDownload) }
     }
@@ -152,28 +144,6 @@ final class WorkspaceViewModel {
         let library = WorkspaceLibrary(store: store, access: access, files: files, operations: operations, opener: opener, clipboard: clipboard)
         self.init(library: library, window: library.windows[0])
     }
-
-    func openComparison() {
-        guard canManage, !library.hasPendingInteraction else { return }
-        let access = WindowFolderAccess(access: library.access) { [weak self] in
-            guard let window = self?.nativeWindow else { return nil }
-            return window.attachedSheet ?? window
-        }
-        comparison = FolderCompareViewModel(access: access, initialFolder: panes.activePane.browser.currentURL,
-            unavailable: { [weak self] in self?.library.storage.unavailableVolume(containing: $0) })
-    }
-    func closeComparison() { comparison?.cancel(); comparison = nil }
-
-    func openDuplicateFinder() {
-        guard canManage, !library.hasPendingInteraction else { return }
-        let access = WindowFolderAccess(access: library.access) { [weak self] in
-            guard let window = self?.nativeWindow else { return nil }
-            return window.attachedSheet ?? window
-        }
-        duplicateFinder = DuplicateFinderViewModel(access: access, initialFolder: panes.activePane.browser.currentURL,
-            unavailable: { [weak self] in self?.library.storage.unavailableVolume(containing: $0) })
-    }
-    func closeDuplicateFinder() { duplicateFinder?.cancel(); duplicateFinder = nil }
 
     var canBatchRename: Bool {
         canManage && !library.hasPendingInteraction && panes.activePane.operations.canRemoveSelection &&
@@ -226,19 +196,15 @@ final class WorkspaceViewModel {
     }
 
     var canOpenSearch: Bool { canManage && !library.hasPendingInteraction }
-    func openSearch(_ saved: SavedFileSearch? = nil, embedded: Bool = false) {
+    /// Opens Search inside the window (⌘F). It searches file names and metadata in
+    /// the folders open in this Workspace's panes, or in the active pane's folder.
+    func openSearch() {
         guard canOpenSearch else { return }
         let workspaceID = activeWorkspaceID, origin = panes.activePane
-        embeddedSearch = embedded; searchMode = .filenames
-        var relocated = saved
-        if let root = saved?.definition.folderURL { relocated?.definition.folderURL = library.access.restoredURL(for: root) }
+        embeddedSearch = true
         fileSearch = FileSearchViewModel(workspaceRoots: panes.allTabs.compactMap { $0.browser.savedState.url },
-            currentFolder: origin.browser.savedState.url, saved: relocated,
+            currentFolder: origin.browser.savedState.url,
             unavailable: { [weak self] in self?.library.storage.unavailableVolume(containing: $0) },
-            save: { [weak self] value in
-                guard let self, !isClosed, activeWorkspaceID == workspaceID, fileSearch != nil, !library.operationSession.isBusy else { throw FileSearchFailure(String(localized: "The originating Workspace is no longer available.")) }
-                try await library.saveSearch(value, for: workspaceID)
-            },
             reveal: { [weak self] hit in
                 guard let self, !isClosed, activeWorkspaceID == workspaceID, fileSearch != nil else { throw FileSearchFailure(String(localized: "The originating pane is no longer available.")) }
                 let parent = hit.url.deletingLastPathComponent().standardizedFileURL
@@ -246,41 +212,11 @@ final class WorkspaceViewModel {
                 try Task.checkCancellation()
                 guard origin.browser.currentURL == parent, origin.browser.failure == nil else { throw FileSearchFailure(String(localized: "Unable to open the result's enclosing folder. Check its access and availability.")) }
                 origin.browser.selection = origin.browser.items.contains(where: { $0.id == hit.url }) ? [hit.url] : []
-                fileSearch = nil; indexedSearch = nil; embeddedSearch = false; panes.activate(origin, focus: true)
+                fileSearch = nil; embeddedSearch = false; panes.activate(origin, focus: true)
             })
     }
     func closeSearch() {
-        guard fileSearch?.isSaving != true, indexedSearch?.isBusy != true else { return }
-        indexedSearch?.cancelAll(); indexedSearch = nil
         fileSearch?.cancel(); fileSearch = nil; embeddedSearch = false
-    }
-
-    func openCentralSearch() {
-        guard canOpenSearch else { return }
-        openSearch(embedded: true)
-        if embeddedSearch { selectSearchMode(library.settings.defaultSearchMode) }
-    }
-
-    func selectSearchMode(_ mode: WorkspaceSearchMode) {
-        guard embeddedSearch, fileSearch?.canEdit == true, indexedSearch?.isBusy != true else { return }
-        searchMode = mode
-        guard mode == .indexedText, indexedSearch == nil else { return }
-        let workspaceID = activeWorkspaceID, origin = panes.activePane, tabID = origin.activeTabID
-        indexedSearch = OCRViewModel(workspaceID: workspaceID, inputs: [], index: library.ocrIndex,
-            unavailable: { [weak self] in self?.library.storage.unavailableVolume(containing: $0) },
-            reveal: { [weak self] source in
-                guard let self, !isClosed, activeWorkspaceID == workspaceID, origin.activeTabID == tabID, embeddedSearch else {
-                    throw OCRFailure(String(localized: "The originating search pane is no longer available."))
-                }
-                await origin.browser.navigate(to: source.url.deletingLastPathComponent())
-                try Task.checkCancellation()
-                guard origin.browser.failure == nil, origin.browser.currentURL?.standardizedFileURL == source.url.deletingLastPathComponent().standardizedFileURL else {
-                    throw OCRFailure(String(localized: "Unable to reveal this indexed source. Check access and availability."))
-                }
-                origin.browser.selection = origin.browser.items.contains { $0.id == source.url } ? [source.url] : []
-                indexedSearch = nil; fileSearch?.cancel(); fileSearch = nil; embeddedSearch = false
-                panes.activate(origin, focus: true)
-            })
     }
 
     var canCollectOnShelf: Bool { allowsInteraction && !hasPendingFileDialog && panes.activePane.operations.canTransfer && !previewItems.isEmpty }
@@ -329,8 +265,6 @@ final class WorkspaceViewModel {
             case .forward: browser.canGoForward
             case .up: browser.canGoUp
             case .refresh: browser.currentURL != nil
-            case .closeTab: panes.activePane.tabs.count > 1
-            case .newTab: panes.activePane.tabs.count < 16
             case .zoom: panes.layout != .onePane
             case .collect: canCollectOnShelf
             case .copyShelf: canCopyShelf
@@ -361,32 +295,23 @@ final class WorkspaceViewModel {
         }
         guard let command = pendingCommand else { return }; pendingCommand = nil
         guard canManage, !library.hasPendingInteraction else { return }
-        let pane = panes.activePane, browser = pane.browser
+        let browser = panes.activePane.browser
         switch command {
         case .openFolder: Task { await browser.chooseFolder() }
         case .back: Task { await browser.goBack() }
         case .forward: Task { await browser.goForward() }
         case .up: Task { await browser.goUp() }
         case .refresh: Task { await browser.refresh() }
-        case .newTab: panes.addTab()
-        case .closeTab: Task { await panes.closeTab(pane.activeTabID, in: pane) }
         case .zoom: panes.toggleZoom()
         case .onePane: panes.setLayout(.onePane)
         case .sideBySide: panes.setLayout(.verticalSplit)
         case .stacked: panes.setLayout(.horizontalSplit)
-        case .quad: panes.setLayout(.quad)
         case .inspector: inspectorVisible.toggle()
         case .shelf: shelfVisible = true; drawer = .shelf
         case .collect: Task { await collectOnShelf() }
         case .copyShelf: reviewShelf(move: false)
         case .moveShelf: reviewShelf(move: true)
-        case .centralSearch: openCentralSearch()
-        case .filenameSearch: openSearch()
-        case .ocr: openOCR()
-        case .pdf: openDocumentTools(.pdf)
-        case .archives: openDocumentTools(.archive)
-        case .compare: openComparison()
-        case .duplicates: openDuplicateFinder()
+        case .search: openSearch()
         case .batchRename: openBatchRename()
         case .newWorkspace: promptForName(rename: false)
         case .renameWorkspace: promptForName(rename: true)
@@ -402,7 +327,7 @@ final class WorkspaceViewModel {
 
     private func displayName(_ url: URL) -> String { url.lastPathComponent.isEmpty ? url.path : url.lastPathComponent }
 
-    /// Folders this window has visited, most recent first: open tabs, then their histories.
+    /// Folders this window has visited, most recent first: open panes, then their histories.
     private var knownFolders: [(url: URL, note: String)] {
         var seen = Set<URL>(), result: [(URL, String)] = []
         func add(_ url: URL?, _ note: String) {
@@ -411,11 +336,8 @@ final class WorkspaceViewModel {
         }
         for pane in panes.visiblePanes { add(pane.browser.currentURL, String(localized: "Pane \(pane.number)")) }
         for pane in panes.visiblePanes {
-            for tab in pane.tabs {
-                add(tab.browser.currentURL, String(localized: "Pane \(pane.number) tab"))
-                tab.browser.backHistory.reversed().forEach { add($0, String(localized: "Recent")) }
-                tab.browser.forwardHistory.reversed().forEach { add($0, String(localized: "Recent")) }
-            }
+            pane.browser.backHistory.reversed().forEach { add($0, String(localized: "Recent")) }
+            pane.browser.forwardHistory.reversed().forEach { add($0, String(localized: "Recent")) }
         }
         return result
     }
@@ -426,17 +348,14 @@ final class WorkspaceViewModel {
                               detail: workspace.id == activeWorkspaceID ? String(localized: "Current Workspace") : workspace.storagePolicy.title,
                               symbol: "square.grid.2x2")
         }
-        let open = Set(panes.visiblePanes.flatMap { $0.tabs.compactMap { $0.browser.currentURL?.standardizedFileURL } })
+        let open = Set(panes.visiblePanes.compactMap { $0.browser.currentURL?.standardizedFileURL })
         for folder in knownFolders where !open.contains(folder.url) {
             result.append(QuickOpenLocation(target: .folder(folder.url), group: .recent, title: displayName(folder.url),
                                             detail: abbreviated(folder.url.deletingLastPathComponent()), symbol: "clock"))
         }
-        for pane in panes.visiblePanes {
-            for (index, tab) in pane.tabs.enumerated() where tab.browser.currentURL != nil {
-                result.append(QuickOpenLocation(target: .tab(pane: pane.id, tab: tab.id), group: .tabs, title: tab.title,
-                                                detail: pane.tabs.count > 1 ? String(localized: "Pane \(pane.number) · tab \(index + 1)") : String(localized: "Pane \(pane.number)"),
-                                                symbol: "rectangle.stack"))
-            }
+        for pane in panes.visiblePanes where pane.browser.currentURL != nil {
+            result.append(QuickOpenLocation(target: .pane(pane.id), group: .panes, title: pane.activeTab.title,
+                                            detail: String(localized: "Pane \(pane.number)"), symbol: "rectangle.split.2x1"))
         }
         for location in FavoriteLocation.allCases {
             result.append(QuickOpenLocation(target: .favorite(location), group: .favorites, title: location.title,
@@ -452,10 +371,9 @@ final class WorkspaceViewModel {
         case .workspace(let id): Task { await select(id) }
         case .folder(let url): Task { await browser.navigate(to: url) }
         case .favorite(let location): Task { await browser.openFavorite(location) }
-        case .tab(let paneID, let tabID):
+        case .pane(let paneID):
             guard let pane = panes.visiblePanes.first(where: { $0.id == paneID }) else { return }
             panes.activate(pane, focus: true)
-            Task { await panes.selectTab(tabID, in: pane) }
         }
     }
 
@@ -504,53 +422,6 @@ final class WorkspaceViewModel {
             Task { await browser.submitPath() }
         }
     }
-
-    func openDocumentTools(_ tab: DocumentToolTab) {
-        guard canManage, !library.hasPendingInteraction else { return }
-        let container = panes, origin = panes.activePane, inputs = previewItems.map(\.url)
-        let access = WindowFolderAccess(access: library.access) { [weak self] in
-            guard let window = self?.nativeWindow else { return nil }; return window.attachedSheet ?? window
-        }
-        let authorize = container.documentOutputAuthorizer(evidenceGuard: library.evidenceGuard)
-        documentTools = DocumentToolsViewModel(inputs: inputs, tab: tab,
-            pdf: PDFToolsService(authorize: authorize), archives: ArchiveService(authorize: authorize),
-            access: access, session: library.operationSession,
-            picker: { [weak self] archive in
-                guard let self else { return [] }
-                return await DocumentPanels.files(archive: archive, startingAt: origin.browser.currentURL,
-                    window: nativeWindow?.attachedSheet ?? nativeWindow)
-            }, unavailable: { [weak self] in self?.library.storage.unavailableVolume(containing: $0) },
-            didWrite: { url in
-                let operations: [FileOperation] = [.newFolder(url.deletingLastPathComponent(), name: url.lastPathComponent)]
-                await container.refreshOtherPanes(after: operations)
-                await container.didFinishOperations?(operations)
-            })
-    }
-    func closeDocumentTools() {
-        guard documentTools?.canEdit != false else { return }
-        documentTools?.release(); documentTools = nil
-    }
-
-    func openOCR() {
-        guard canManage, !library.hasPendingInteraction else { return }
-        let workspaceID = activeWorkspaceID, origin = panes.activePane
-        let inputs = previewItems.filter { item in
-            !item.isDirectory && (item.url.pathExtension.caseInsensitiveCompare("pdf") == .orderedSame ||
-                UTType(filenameExtension: item.url.pathExtension)?.conforms(to: .image) == true)
-        }.map(\.url)
-        ocr = OCRViewModel(workspaceID: workspaceID, inputs: inputs, index: library.ocrIndex,
-            unavailable: { [weak self] in self?.library.storage.unavailableVolume(containing: $0) },
-            reveal: { [weak self] source in
-                guard let self, !isClosed, activeWorkspaceID == workspaceID, ocr != nil else { throw OCRFailure(String(localized: "The originating Workspace is no longer available.")) }
-                let parent = source.url.deletingLastPathComponent().standardizedFileURL
-                await origin.browser.navigate(to: parent)
-                try Task.checkCancellation()
-                guard origin.browser.currentURL == parent, origin.browser.failure == nil else { throw OCRFailure(String(localized: "Unable to show this source. Check its access and availability.")) }
-                origin.browser.selection = origin.browser.items.contains { $0.id == source.url } ? [source.url] : []
-                ocr = nil; panes.activate(origin, focus: true)
-            })
-    }
-    func closeOCR() { guard ocr?.isBusy != true else { return }; ocr?.cancelAll(); ocr = nil }
 
     func start() async {
         guard !isRestoring else { return }
@@ -612,8 +483,6 @@ final class WorkspaceViewModel {
               library.owner(of: id).map({ $0.id == self.id }) ?? true else { return }
         isRestoring = true
         defer { isRestoring = false }
-        do { try await library.ocrIndex.clear(id) }
-        catch { ocrDeletionFailure = String(localized: "The Workspace was kept because its local OCR index could not be removed: ") + error.localizedDescription; deletionCandidate = nil; return }
         library.changed(); library.removeWorkspace(id)
         if activeWorkspaceID == id {
             let replacement = workspaces.first { library.owner(of: $0.id) == nil } ?? library.createWorkspace()

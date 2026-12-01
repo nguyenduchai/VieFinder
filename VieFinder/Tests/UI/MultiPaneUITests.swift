@@ -20,38 +20,31 @@ final class MultiPaneUITests: XCTestCase {
         try await super.tearDown()
     }
 
-    func testFourIndependentBrowsersAndActiveMenuCommands() throws {
+    func testTwoIndependentBrowsersAndActiveMenuCommands() throws {
         let (app, root) = try launch(appearance: "dark")
-        layout("4", app: app, count: 4)
-        for (index, name) in ["A", "B", "C", "D"].enumerated() {
-            enter(root.appendingPathComponent(name), pane: index + 1, app: app)
-        }
+        layout("2", app: app, count: 2)
+        enter(root.appendingPathComponent("A"), pane: 1, app: app)
+        enter(root.appendingPathComponent("D"), pane: 2, app: app)
         pane(1, app).staticTexts["A.txt"].click()
-        pane(2, app).staticTexts["B.txt"].click()
         app.typeKey("d", modifierFlags: .command)
-        XCTAssertTrue(pane(2, app).staticTexts["B copy.txt"].waitForExistence(timeout: 10))
-        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("A/A copy.txt").path))
-        enter(root.appendingPathComponent("C/missing"), pane: 3, app: app, succeeds: false)
-        XCTAssertTrue(pane(3, app).staticTexts["Unable to open missing"].waitForExistence(timeout: 10))
-        pane(4, app).staticTexts["Child"].doubleClick()
-        waitForPath(root.appendingPathComponent("D/Child"), pane: 4, app: app)
+        XCTAssertTrue(pane(1, app).staticTexts["A copy.txt"].waitForExistence(timeout: 10))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("D/A copy.txt").path))
+        pane(2, app).staticTexts["Child"].doubleClick()
+        waitForPath(root.appendingPathComponent("D/Child"), pane: 2, app: app)
         app.typeKey("[", modifierFlags: .command)
-        waitForPath(root.appendingPathComponent("D"), pane: 4, app: app)
+        waitForPath(root.appendingPathComponent("D"), pane: 2, app: app)
         app.typeKey("]", modifierFlags: .command)
-        waitForPath(root.appendingPathComponent("D/Child"), pane: 4, app: app)
-        XCTAssertTrue(pane(1, app).tables["fileTable"].descendants(matching: .tableRow)
-            .matching(NSPredicate(format: "selected == true")).firstMatch.staticTexts["A.txt"].exists)
-        attach(app, name: "Phase3-Quad-Dark")
+        waitForPath(root.appendingPathComponent("D/Child"), pane: 2, app: app)
+        attach(app, name: "Phase3-Two-Panes-Dark")
         layout("1", app: app, count: 1)
         waitForPath(root.appendingPathComponent("A"), pane: 1, app: app)
-        layout("4", app: app, count: 4)
-        waitForPath(root.appendingPathComponent("D/Child"), pane: 4, app: app)
-        XCTAssertTrue(pane(3, app).staticTexts["Unable to open missing"].exists)
-        XCTAssertTrue(pane(2, app).staticTexts["B copy.txt"].exists)
-        pane(4, app).buttons["activatePane4"].click()
+        layout("2", app: app, count: 2)
+        waitForPath(root.appendingPathComponent("D/Child"), pane: 2, app: app)
+        XCTAssertTrue(pane(1, app).staticTexts["A copy.txt"].exists)
+        pane(2, app).buttons["activatePane2"].click()
         app.typeKey("n", modifierFlags: [.command, .shift])
         submitName("ActiveOnly", app: app)
-        XCTAssertTrue(pane(4, app).staticTexts["ActiveOnly"].waitForExistence(timeout: 10))
+        XCTAssertTrue(pane(2, app).staticTexts["ActiveOnly"].waitForExistence(timeout: 10))
         XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("D/Child/ActiveOnly").path))
         XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("A/ActiveOnly").path))
     }
@@ -78,13 +71,9 @@ final class MultiPaneUITests: XCTestCase {
         })
         dragDivider(app, from: CGPoint(x: horizontal.frame.midX, y: horizontal.frame.midY), dx: 0, dy: 35)
         XCTAssertGreaterThan(pane(2, app).textFields["folderPath"].frame.minY, bottom.minY + 15)
-        layout("4", app: app, count: 4)
-        XCTAssertLessThan(pane(1, app).textFields["folderPath"].frame.midX, pane(2, app).textFields["folderPath"].frame.midX)
-        XCTAssertLessThan(pane(1, app).textFields["folderPath"].frame.midY, pane(3, app).textFields["folderPath"].frame.midY)
-        XCTAssertLessThan(pane(3, app).textFields["folderPath"].frame.midX, pane(4, app).textFields["folderPath"].frame.midX)
-        attach(app, name: "Phase3-Quad-Light")
+        attach(app, name: "Phase3-Horizontal-Light")
         app.menuBars.menuBarItems["View"].click()
-        for title in ["One Pane", "Vertical Split", "Horizontal Split", "Quad Pane", "Next Pane", "Previous Pane"] {
+        for title in ["One Pane", "Vertical Split", "Horizontal Split", "Next Pane", "Previous Pane"] {
             XCTAssertTrue(app.menuItems[title].exists)
         }
         app.typeKey(.escape, modifierFlags: [])
@@ -92,7 +81,7 @@ final class MultiPaneUITests: XCTestCase {
         app.typeKey("q", modifierFlags: .command)
         XCTAssertTrue(app.wait(for: .notRunning, timeout: 10))
         app.launch()
-        XCTAssertTrue(pane(4, app).waitForExistence(timeout: 10))
+        XCTAssertTrue(pane(2, app).waitForExistence(timeout: 10))
         XCTAssertTrue(pane(1, app).tables["fileTable"].waitForExistence(timeout: 10))
         XCTAssertEqual(pane(2, app).textFields["folderPath"].value as? String, "")
     }
@@ -199,11 +188,11 @@ final class MultiPaneUITests: XCTestCase {
     private func layout(_ key: String, shifted: Bool = false, app: XCUIApplication, count: Int) {
         app.typeKey(key, modifierFlags: shifted ? [.command, .shift] : .command)
         XCTAssertTrue(pane(count, app).waitForExistence(timeout: 10))
-        if count < 4 { waitForAbsence(pane(count + 1, app)) }
+        if count < 2 { waitForAbsence(pane(count + 1, app)) }
         let window = app.windows.firstMatch.frame
         for number in 1...count {
             // The trailing control of each pane's navigation row must remain inside the window.
-            let trailing = pane(number, app).buttons["newPaneTab\(number)"].frame
+            let trailing = pane(number, app).buttons["toggleFolderFilter"].frame
             XCTAssertGreaterThanOrEqual(trailing.minX, window.minX)
             XCTAssertLessThanOrEqual(trailing.maxX, window.maxX + 1)
         }

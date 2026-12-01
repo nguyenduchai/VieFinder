@@ -20,8 +20,7 @@ struct MainWindow: View {
             withDrawer(detailContent.disabled(blocked))
                 .inspector(isPresented: Binding(get: { workspaces.inspectorVisible && !workspaces.embeddedSearch },
                                                 set: { if !workspaces.embeddedSearch { workspaces.inspectorVisible = $0 } })) {
-                    InspectorView(model: workspaces.inspector, items: browser.isLoading || panes.isBusy ? [] : workspaces.previewItems,
-                                  defaultHashAlgorithm: workspaces.library.settings.defaultHashAlgorithm)
+                    InspectorView(model: workspaces.inspector, items: browser.isLoading || panes.isBusy ? [] : workspaces.previewItems)
                         .id(panes.activePaneID)
                         .id(panes.activePane.activeTabID)
                         .id(workspaces.activeWorkspaceID)
@@ -37,20 +36,11 @@ struct MainWindow: View {
         .onAppear {
             viewModel.windowDidAppear()
         }
-        .sheet(isPresented: Binding(get: { workspaces.comparison != nil }, set: { if !$0 { workspaces.closeComparison() } })) {
-            if let model = workspaces.comparison { FolderCompareView(model: model) { workspaces.closeComparison() } }
-        }
-        .sheet(isPresented: Binding(get: { workspaces.duplicateFinder != nil }, set: { if !$0 { workspaces.closeDuplicateFinder() } })) {
-            if let model = workspaces.duplicateFinder { DuplicateFinderView(model: model) { workspaces.closeDuplicateFinder() } }
-        }
         .sheet(item: $workspaces.namePrompt) { prompt in
             WorkspaceNameSheet(model: workspaces, prompt: prompt)
         }
         .sheet(isPresented: Binding(get: { workspaces.batchRename != nil }, set: { if !$0 { workspaces.closeBatchRename() } })) {
             if let model = workspaces.batchRename { BatchRenameView(model: model) { workspaces.closeBatchRename() } }
-        }
-        .sheet(isPresented: Binding(get: { workspaces.fileSearch != nil && !workspaces.embeddedSearch }, set: { if !$0 && !workspaces.embeddedSearch { workspaces.closeSearch() } })) {
-            if let model = workspaces.fileSearch { FileSearchView(model: model) { workspaces.closeSearch() } }
         }
         .sheet(isPresented: $workspaces.commandPaletteVisible, onDismiss: workspaces.performPendingCommand) {
             CommandPaletteView(commands: workspaces.paletteCommands, locations: workspaces.paletteLocations,
@@ -65,30 +55,13 @@ struct MainWindow: View {
             FileShelfReviewView(review: review, cancel: { workspaces.shelfReview = nil },
                                confirm: { workspaces.confirmShelf(review) })
         }
-        .sheet(isPresented: Binding(get: { workspaces.ocr != nil }, set: { if !$0 { workspaces.closeOCR() } })) {
-            if let model = workspaces.ocr { OCRView(model: model) { workspaces.closeOCR() } }
-        }
-        .sheet(isPresented: Binding(get: { workspaces.documentTools != nil }, set: { if !$0 { workspaces.closeDocumentTools() } })) {
-            if let model = workspaces.documentTools { DocumentToolsView(model: model) { workspaces.closeDocumentTools() } }
-        }
-        .alert("Unable to Delete Workspace", isPresented: Binding(get: { workspaces.ocrDeletionFailure != nil }, set: { if !$0 { workspaces.ocrDeletionFailure = nil } })) {
-            Button("OK") { workspaces.ocrDeletionFailure = nil }
-        } message: { Text(workspaces.ocrDeletionFailure ?? "") }
-        .alert("Delete Smart Folder?", isPresented: Binding(get: { workspaces.searchRemoval != nil }, set: { if !$0 { workspaces.searchRemoval = nil } }), presenting: workspaces.searchRemoval) { saved in
-            Button("Cancel", role: .cancel) { workspaces.searchRemoval = nil }
-            Button("Delete Smart Folder", role: .destructive) {
-                let library = workspaces.library, workspaceID = workspaces.activeWorkspaceID
-                workspaces.searchRemoval = nil
-                Task { await library.deleteSearch(saved.id, from: workspaceID) }
-            }
-        } message: { saved in Text("Delete “\(saved.name)” and its saved query? Files on disk are kept.") }
         .alert("Delete Workspace?", isPresented: Binding(get: { workspaces.deletionCandidate != nil }, set: { if !$0 { workspaces.deletionCandidate = nil } }), presenting: workspaces.deletionCandidate) { candidate in
             Button("Cancel", role: .cancel) { workspaces.deletionCandidate = nil }
             Button("Delete Workspace", role: .destructive) {
                 Task { await workspaces.delete(candidate.id) }
             }
         } message: { candidate in
-            Text("Delete “\(candidate.name)”, its saved pane state and local OCR index? Files and folders on disk are kept.")
+            Text("Delete “\(candidate.name)” and its saved pane state? Files and folders on disk are kept.")
         }
         .alert("Remove Evidence Protection?", isPresented: Binding(get: { workspaces.evidenceRemoval != nil }, set: { if !$0 { workspaces.evidenceRemoval = nil } }), presenting: workspaces.evidenceRemoval) { source in
             Button("Cancel", role: .cancel) { workspaces.evidenceRemoval = nil }
@@ -113,7 +86,7 @@ struct MainWindow: View {
             // Navigation lives on each pane's own row; the window toolbar keeps
             // only Workspace-wide controls so commands never target an ambiguous pane.
             ToolbarItem {
-                // Natural segment widths: a forced frame clipped the selection and the Gallery glyph.
+                // Natural segment widths: a forced frame clipped the selected glyph.
                 Picker("File view", selection: Binding(get: { panes.activePane.activeTab.viewMode }, set: { panes.activePane.activeTab.viewMode = $0 })) {
                     ForEach(BrowserViewMode.allCases) { mode in
                         Image(systemName: mode.symbol)
@@ -133,21 +106,14 @@ struct MainWindow: View {
                     .disabled(!workspaces.canManage).accessibilityIdentifier("paneLayoutMenu")
             }
             ToolbarItem {
-                Button { workspaces.openCentralSearch() } label: { Label("Search", systemImage: "magnifyingglass") }
-                    .help("Search this Workspace by filename or explicitly indexed text").accessibilityIdentifier("openFileSearch")
+                Button { workspaces.openSearch() } label: { Label("Search", systemImage: "magnifyingglass") }
+                    .help("Search the folders open in this Workspace by name, type, size or date (⌘F)").accessibilityIdentifier("openFileSearch")
                     .disabled(!workspaces.canOpenSearch)
             }
             ToolbarItem {
-                Menu {
-                    Button("PDF Tools…") { workspaces.openDocumentTools(.pdf) }
-                    Button("Archive Browser & ZIP…") { workspaces.openDocumentTools(.archive) }
-                    Button("OCR & Indexed Text…") { workspaces.openOCR() }
-                    Divider()
-                    Button("Compare Folders…") { workspaces.openComparison() }
-                    Button("Duplicate Finder…") { workspaces.openDuplicateFinder() }
-                    Button("Batch Rename…") { workspaces.openBatchRename() }.disabled(!workspaces.canBatchRename)
-                } label: { Label("Tools", systemImage: "wrench.and.screwdriver").labelStyle(.titleAndIcon) }
-                    .disabled(!workspaces.canManage || workspaces.library.hasPendingInteraction).accessibilityIdentifier("documentToolsMenu")
+                Button { workspaces.openBatchRename() } label: { Label("Batch Rename…", systemImage: "pencil.line") }
+                    .help("Rename the selected items with rules and a preview")
+                    .disabled(!workspaces.canBatchRename).accessibilityIdentifier("openBatchRename")
             }
             ToolbarItem {
                 Button { workspaces.inspectorVisible.toggle() } label: { Label("Inspector", systemImage: "sidebar.right") }

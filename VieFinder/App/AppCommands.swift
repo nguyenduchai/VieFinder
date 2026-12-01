@@ -105,23 +105,9 @@ struct AppCommands: Commands {
             Button("Commands…") { workspaces.showCommandPalette() }
                 .keyboardShortcut("p", modifiers: [.command, .control])
                 .disabled(locked || !workspaces.canManage || workspaces.library.hasPendingInteraction)
-            Button("Workspace Search") { workspaces.openCentralSearch() }
-                .keyboardShortcut("f", modifiers: [.command, .control])
-                .disabled(locked || !workspaces.canOpenSearch)
-            Divider()
-            Button("PDF Tools…") { workspaces.openDocumentTools(.pdf) }
-                .disabled(locked || !workspaces.canManage || workspaces.library.hasPendingInteraction)
-            Button("Archive Browser & ZIP…") { workspaces.openDocumentTools(.archive) }
-                .disabled(locked || !workspaces.canManage || workspaces.library.hasPendingInteraction)
-            Button("OCR & Indexed Text…") { workspaces.openOCR() }
-                .disabled(locked || !workspaces.canManage || workspaces.library.hasPendingInteraction)
-            Button("Search…") { workspaces.openSearch() }
+            Button("Search") { workspaces.openSearch() }
                 .keyboardShortcut("f", modifiers: .command)
                 .disabled(locked || !workspaces.canOpenSearch)
-            Button("Duplicate Finder…") { workspaces.openDuplicateFinder() }
-                .disabled(locked || !workspaces.canManage || workspaces.library.hasPendingInteraction)
-            Button("Compare Folders…") { workspaces.openComparison() }
-                .disabled(locked || !workspaces.canManage || workspaces.library.hasPendingInteraction)
         }
         CommandMenu("Workspace") {
             Button("New Workspace…") { workspaces.promptForName(rename: false) }
@@ -188,15 +174,6 @@ struct AppCommands: Commands {
                     }))
                 }
             }.disabled(locked || !workspaces.canManage)
-            Button("New Pane Tab") { panes.addTab() }
-                .keyboardShortcut("t", modifiers: .command)
-                .disabled(locked || !workspaces.canManage || !panes.activePane.canChangeTabs || panes.activePane.tabs.count >= 16)
-            Button("Close Pane Tab") {
-                let owner = panes, pane = owner.activePane, tabID = pane.activeTabID
-                Task { await owner.closeTab(tabID, in: pane) }
-            }
-                .keyboardShortcut("w", modifiers: [.command, .control])
-                .disabled(locked || !workspaces.canManage || !panes.activePane.canChangeTabs || panes.activePane.tabs.count <= 1)
             Button(panes.zoomedPaneID == nil ? "Zoom Active Pane" : "Restore Pane Layout") { panes.toggleZoom() }
                 .keyboardShortcut(.return, modifiers: [.command, .shift])
                 .disabled(locked || !workspaces.canManage || panes.layout == .onePane)
@@ -205,7 +182,7 @@ struct AppCommands: Commands {
                 Toggle(layout.title, isOn: Binding(get: { panes.layout == layout }, set: { selected in
                     if selected { panes.setLayout(layout) }
                 }))
-                .keyboardShortcut(layout == .onePane ? "1" : layout == .quad ? "4" : "2",
+                .keyboardShortcut(layout == .onePane ? "1" : "2",
                                   modifiers: layout == .horizontalSplit ? [.command, .shift] : .command)
                 .disabled(locked || !workspaces.canManage || !panes.canChangeLayout)
             }

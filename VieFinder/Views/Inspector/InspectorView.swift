@@ -3,7 +3,6 @@ import SwiftUI
 struct InspectorView: View {
     let model: InspectorViewModel
     let items: [FileItem]
-    var defaultHashAlgorithm: HashAlgorithm = .sha256
 
     var body: some View {
         ScrollView {
@@ -11,7 +10,7 @@ struct InspectorView: View {
                 Text("Inspector").font(.headline)
                 if items.count == 1 {
                     SelectedFilePreview(item: items[0])
-                    HashInspectorView(item: items[0], defaultAlgorithm: defaultHashAlgorithm).id(items[0])
+                    HashInspectorView(item: items[0]).id(items[0])
                 }
                 if let metadata = model.metadata {
                     ForEach(metadata.sections) { section in

@@ -15,7 +15,7 @@ final class HashUITests: XCTestCase {
         try await super.tearDown()
     }
 
-    func testExplicitAlgorithmsCopyHashAndSelectionResetInLightAppearance() throws {
+    func testSHA256CopyHashAndSelectionResetInLightAppearance() throws {
         let root = try fixtures(), app = launch("light")
         let id = app.windows.firstMatch.identifier
         let window = app.windows.matching(identifier: id).firstMatch
@@ -33,13 +33,8 @@ final class HashUITests: XCTestCase {
         defer { board.clearContents(); if !saved.isEmpty { board.writeObjects(saved) } }
         window.buttons["copyHash"].click()
         XCTAssertEqual(board.string(forType: .string), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
-        window.popUpButtons["hashAlgorithm"].click(); app.menuItems["SHA-512"].click()
-        calculate.click()
-        expectHash("ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f", window)
-        window.popUpButtons["hashAlgorithm"].click(); app.menuItems["MD5 (compatibility)"].click()
-        XCTAssertTrue(window.staticTexts["MD5 is for compatibility only. Use SHA-256 for primary integrity checks."].exists)
-        calculate.click(); expectHash("900150983cd24fb0d6963f7d28e17f72", window)
-        screenshot(window, "Phase8-Hash-Light-MD5")
+        XCTAssertFalse(window.popUpButtons["hashAlgorithm"].exists)
+        screenshot(window, "Phase8-Hash-Light-SHA256")
         table.staticTexts["B-Other.txt"].click()
         XCTAssertTrue(calculate.waitForExistence(timeout: 10))
         XCTAssertFalse(window.staticTexts["hashValue"].exists)

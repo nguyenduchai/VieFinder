@@ -10,7 +10,7 @@ final class FoundationUITests: XCTestCase {
         assertLaunch(appearance: "Dark")
     }
 
-    func testSettingsMenuAndLoggingPreference() {
+    func testSettingsMenuAndActivityRetentionPreference() {
         assertSettings(appearance: "Light")
     }
 
@@ -26,26 +26,26 @@ final class FoundationUITests: XCTestCase {
             XCTAssertTrue(app.windows["VieFinder"].waitForExistence(timeout: 10))
             app.typeKey(",", modifierFlags: .command)
 
-            let diagnostics = app.descendants(matching: .any).matching(identifier: "settingsSection-diagnostics").firstMatch
-            XCTAssertTrue(diagnostics.waitForExistence(timeout: 5))
-            diagnostics.click()
+            let operations = app.descendants(matching: .any).matching(identifier: "settingsSection-operations").firstMatch
+            XCTAssertTrue(operations.waitForExistence(timeout: 5))
+            operations.click()
 
-            let picker = app.popUpButtons["loggingLevelPicker"]
+            let picker = app.popUpButtons["activityRetention"]
             XCTAssertTrue(picker.waitForExistence(timeout: 5))
-            let original = picker.value as? String ?? "Info"
+            let original = picker.value as? String ?? "90 days"
             defer {
                 if picker.exists {
                     picker.click()
                     app.menuItems[original].click()
                 }
             }
-            let replacement = original == "Error" ? "Debug" : "Error"
+            let replacement = original == "30 days" ? "180 days" : "30 days"
             app.activate()
             picker.click()
             XCTAssertTrue(app.menuItems[replacement].waitForExistence(timeout: 5))
             app.menuItems[replacement].click()
             XCTAssertEqual(picker.value as? String, replacement)
-            let settingsWindow = app.windows.containing(.popUpButton, identifier: "loggingLevelPicker").firstMatch
+            let settingsWindow = app.windows.containing(.popUpButton, identifier: "activityRetention").firstMatch
             attachScreenshot(element: settingsWindow, name: "Settings-\(appearance)")
         }
     }
@@ -107,7 +107,7 @@ final class SettingsUITests: XCTestCase {
             openSettings(app)
             XCTAssertTrue(app.popUpButtons["defaultWorkspaceLayout"].exists)
             attach(app, "Settings-General-Light")
-            for section in ["appearance", "operations", "storage", "search", "shortcuts", "diagnostics", "general"] {
+            for section in ["appearance", "operations", "storage", "general"] {
                 select(section, app)
                 XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "settingsSection-" + section).firstMatch.exists)
             }
@@ -129,27 +129,26 @@ final class SettingsUITests: XCTestCase {
     func testDefaultsPersistAndOnlyNewWorkspacesAdoptThem() {
         withApplication { app in
             openSettings(app)
-            choose("defaultWorkspaceLayout", "Review · 4 panes", app)
+            choose("defaultWorkspaceLayout", "One pane", app)
             app.checkBoxes["defaultInspectorVisible"].click(); app.checkBoxes["defaultShelfVisible"].click()
             select("appearance", app)
             choose("defaultBrowserViewMode", "Icons", app)
             app.checkBoxes["defaultShowHiddenFiles"].click()
             select("storage", app); choose("defaultStoragePolicy", "Unrestricted", app)
-            select("search", app); choose("defaultSearchMode", "Indexed text & OCR", app)
             app.typeKey("w", modifierFlags: .command)
-            XCTAssertTrue(pane(2, app).exists && !pane(3, app).exists)
+            XCTAssertTrue(pane(2, app).exists)
             XCTAssertTrue(app.scrollViews["fileInspector"].exists && app.buttons["hideShelf"].exists)
             app.menuBars.menuBarItems["Workspace"].click(); app.menuItems["New Workspace…"].click()
             let name = app.textFields["workspaceName"]
             XCTAssertTrue(name.waitForExistence(timeout: 5)); name.click(); name.typeKey("a", modifierFlags: .command); name.typeText("Settings Fixture")
             app.buttons["Save"].click()
-            XCTAssertTrue(pane(4, app).waitForExistence(timeout: 10))
+            XCTAssertTrue(pane(1, app).waitForExistence(timeout: 10) && !pane(2, app).exists)
             XCTAssertFalse(app.scrollViews["fileInspector"].exists || app.buttons["hideShelf"].exists)
             XCTAssertTrue(app.staticTexts["Unrestricted"].firstMatch.exists)
             app.typeKey("q", modifierFlags: .command); XCTAssertTrue(app.wait(for: .notRunning, timeout: 15))
-            app.launch(); app.activate(); XCTAssertTrue(pane(4, app).waitForExistence(timeout: 15))
+            app.launch(); app.activate(); XCTAssertTrue(pane(1, app).waitForExistence(timeout: 15) && !pane(2, app).exists)
             openSettings(app)
-            XCTAssertEqual(app.popUpButtons["defaultWorkspaceLayout"].value as? String, "Review · 4 panes")
+            XCTAssertEqual(app.popUpButtons["defaultWorkspaceLayout"].value as? String, "One pane")
             assertChecked(app.checkBoxes["defaultInspectorVisible"], false)
             select("appearance", app)
             XCTAssertEqual(app.popUpButtons["defaultBrowserViewMode"].value as? String, "Icons")
@@ -157,12 +156,8 @@ final class SettingsUITests: XCTestCase {
             app.typeKey("w", modifierFlags: .command)
             let old = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'workspace-' AND label == 'Workspace'")).firstMatch
             XCTAssertTrue(old.exists); old.click()
-            XCTAssertTrue(pane(2, app).waitForExistence(timeout: 10) && !pane(3, app).exists)
+            XCTAssertTrue(pane(2, app).waitForExistence(timeout: 10))
             XCTAssertTrue(app.scrollViews["fileInspector"].exists && app.buttons["hideShelf"].exists)
-            app.typeKey("f", modifierFlags: [.command, .control])
-            XCTAssertTrue(app.radioButtons["Indexed Text & OCR"].waitForExistence(timeout: 10))
-            assertChecked(app.radioButtons["Indexed Text & OCR"], true)
-            app.buttons["closeWorkspaceSearch"].click()
         }
     }
 

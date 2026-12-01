@@ -18,7 +18,6 @@ final class WorkspaceLibrary {
     let transfers: TransferManager
     let evidence: EvidenceProtection
     let evidenceGuard: EvidenceAccessGuard
-    let ocrIndex: any OCRIndexing
     let activity: ActivityJournal
     private var containers: [UUID: PaneContainerViewModel] = [:]
     private var restoringContainers: Set<UUID> = []
@@ -51,13 +50,13 @@ final class WorkspaceLibrary {
          operations: (any FileOperationsProviding)? = nil,
          storage: VolumeService = VolumeService(),
          opener: any FileOpening = FileOpeningService(), clipboard: FileClipboardService = FileClipboardService(),
-         ocrIndex: any OCRIndexing = OCRIndexStore(), settings: SettingsService = SettingsService(),
+         settings: SettingsService = SettingsService(),
          activity: ActivityJournal? = nil) {
         self.settings = settings
         self.activity = activity ?? ActivityJournal(url: ActivityJournal.defaultURL, retentionDays: settings.activityRetentionDays)
         let session = FileOperationSession()
         operationSession = session; transfers = TransferManager(session: session)
-        self.storage = storage; self.ocrIndex = ocrIndex
+        self.storage = storage
         self.store = store; self.access = access; self.files = files
         let evidence = EvidenceProtection()
         let evidenceGuard = EvidenceAccessGuard(protection: evidence)
@@ -73,13 +72,8 @@ final class WorkspaceLibrary {
             guard let self else { return }
             transfers.storageDidUnmount(root)
             for model in liveModels {
-                model.comparison?.storageDidUnmount(root)
-                model.duplicateFinder?.storageDidUnmount(root)
                 model.batchRename?.storageDidUnmount(root)
                 model.fileSearch?.storageDidUnmount(root)
-                model.indexedSearch?.storageDidUnmount(root)
-                model.ocr?.storageDidUnmount(root)
-                model.documentTools?.storageDidUnmount(root)
             }
             for container in containers.values {
                 for tab in container.allTabs {
@@ -285,24 +279,6 @@ final class WorkspaceLibrary {
         workspaces[index].storagePolicy = policy; workspaces[index].modifiedAt = Date(); changed()
     }
 
-    func saveSearch(_ value: SavedFileSearch, for id: UUID) async throws {
-        guard isReady, !isTerminating, value.isValid,
-              let index = workspaces.firstIndex(where: { $0.id == id }) else { throw FileSearchFailure(String(localized: "The Workspace or saved query is unavailable.")) }
-        guard !workspaces[index].smartFolders.contains(where: { $0.id != value.id && $0.name.caseInsensitiveCompare(value.name) == .orderedSame }) else {
-            throw FileSearchFailure(String(localized: "A Smart Folder with this name already exists in this Workspace."))
-        }
-        if let saved = workspaces[index].smartFolders.firstIndex(where: { $0.id == value.id }) { workspaces[index].smartFolders[saved] = value }
-        else { workspaces[index].smartFolders.append(value) }
-        workspaces[index].modifiedAt = Date(); changed()
-        guard await flush() else { throw FileSearchFailure(String(localized: "The query is kept in memory but could not be saved. Retry Save before quitting. ") + (saveFailure ?? "")) }
-    }
-    func deleteSearch(_ searchID: UUID, from id: UUID) async {
-        guard isReady, !isTerminating, !hasPendingInteraction,
-              let index = workspaces.firstIndex(where: { $0.id == id }) else { return }
-        workspaces[index].smartFolders.removeAll { $0.id == searchID }
-        workspaces[index].modifiedAt = Date(); changed(); _ = await flush()
-    }
-
     func markEvidence(_ url: URL) async throws {
         guard isReady, !isTerminating, !hasPendingInteraction, operationSession.begin() else { return }
         defer { operationSession.end() }
@@ -338,7 +314,7 @@ final class WorkspaceLibrary {
             container.snapshot(into: &snapshot)
             if snapshot != workspaces[index] { snapshot.modifiedAt = Date(); workspaces[index] = snapshot }
         }
-        pendingArchive = WorkspaceArchive(version: 4, workspaces: workspaces, activeWorkspaceID: lastWorkspaceID,
+        pendingArchive = WorkspaceArchive(version: WorkspaceArchive.currentVersion, workspaces: workspaces, activeWorkspaceID: lastWorkspaceID,
             bookmarks: access.bookmarks, windows: windows, activeWindowID: activeWindowID, evidenceSources: evidence.sources)
         dirty = true
         guard saveTask == nil else { return }

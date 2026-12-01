@@ -34,45 +34,36 @@ struct FileSearchForm: Equatable {
 @MainActor
 @Observable
 final class FileSearchViewModel {
-    typealias Saver = @MainActor (SavedFileSearch) async throws -> Void
     private let service: any FileSearching
     private let workspaceRoots: [URL]
     let folderRoot: URL?
     private let unavailable: @MainActor (URL) -> URL?
-    private let saveAction: Saver
     private let revealAction: @MainActor (FileSearchHit) async throws -> Void
     private var task: Task<Void, Never>?
     private var revision = UUID()
     private var cancellationRequested = false
-    private var pendingSaveID: UUID?
     private(set) var snapshot: FileSearchSnapshot?
     private(set) var isBusy = false
-    private(set) var isSaving = false
     private(set) var failure: String?
     private(set) var progress: FileSearchProgress?
     private(set) var message = String(localized: "Enter a filename or filters, then press Search. File contents are never read.")
-    private(set) var savedID: UUID?
-    var savedName = ""
     var selection: Data?
     var scope: FileSearchScope { didSet { if scope != oldValue { invalidate() } } }
     var form: FileSearchForm { didSet { if form != oldValue { invalidate() } } }
     var hits: [FileSearchHit] { snapshot?.hits ?? [] }
     var selectedHit: FileSearchHit? { hits.first { $0.id == selection } }
     var roots: [URL] { scope == .workspace ? workspaceRoots : folderRoot.map { [$0] } ?? [] }
-    var canEdit: Bool { !isBusy && !isSaving }
+    var canEdit: Bool { !isBusy }
     var validationMessage: String? { do { _ = try definition(); return nil } catch { return error.localizedDescription } }
     var canSearch: Bool { canEdit && !roots.isEmpty && validationMessage == nil }
-    var canSave: Bool { canEdit && validationMessage == nil && WorkspaceArchive.validName(savedName.trimmingCharacters(in: .whitespacesAndNewlines)) }
 
     init(service: any FileSearching = FileSearchService(), workspaceRoots: [URL], currentFolder: URL?,
-         saved: SavedFileSearch? = nil, unavailable: @escaping @MainActor (URL) -> URL? = { _ in nil },
-         save: @escaping Saver, reveal: @escaping @MainActor (FileSearchHit) async throws -> Void) {
+         unavailable: @escaping @MainActor (URL) -> URL? = { _ in nil },
+         reveal: @escaping @MainActor (FileSearchHit) async throws -> Void) {
         self.service = service; self.workspaceRoots = workspaceRoots
-        folderRoot = saved?.definition.scope == .folder ? saved?.definition.folderURL : currentFolder
-        scope = saved?.definition.scope ?? .workspace; form = FileSearchForm(query: saved?.definition.query ?? FileSearchQuery())
-        savedID = saved?.id; savedName = saved?.name ?? ""; self.unavailable = unavailable
-        saveAction = save; revealAction = reveal
-        if saved != nil { message = String(localized: "Saved query loaded. Press Search to read current metadata; no results were restored.") }
+        folderRoot = currentFolder
+        scope = .workspace; form = FileSearchForm()
+        self.unavailable = unavailable; revealAction = reveal
     }
 
     func search() {
@@ -91,17 +82,6 @@ final class FileSearchViewModel {
             } catch { if revision == id { failure = error.localizedDescription; message = String(localized: "Search incomplete. No partial results were published.") } }
         }
     }
-    func save() {
-        guard canSave, let definition = try? definition() else { return }
-        let value = SavedFileSearch(id: savedID ?? pendingSaveID ?? UUID(), name: savedName.trimmingCharacters(in: .whitespacesAndNewlines), definition: definition)
-        pendingSaveID = value.id
-        isSaving = true; failure = nil
-        Task { [self] in
-            defer { isSaving = false }
-            do { try await saveAction(value); savedID = value.id; pendingSaveID = nil; savedName = value.name; message = String(localized: "Smart Folder saved. Only the query is stored; run it explicitly for current results.") }
-            catch { failure = error.localizedDescription }
-        }
-    }
     func showInPane() {
         guard canEdit, let hit = selectedHit else { return }
         let id = UUID(); revision = id; isBusy = true; failure = nil; cancellationRequested = false
@@ -116,7 +96,6 @@ final class FileSearchViewModel {
         }
     }
     func cancel() {
-        guard !isSaving else { return }
         revision = UUID(); task?.cancel(); cancellationRequested = isBusy
         snapshot = nil; selection = nil; progress = nil
         message = isBusy ? String(localized: "Cancelling. Waiting for the current metadata read to settle…") : String(localized: "Cancelled. No results retained.")

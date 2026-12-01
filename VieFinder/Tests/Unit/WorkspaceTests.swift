@@ -9,9 +9,9 @@ struct WorkspaceStoreTests {
         let store = WorkspaceStore(url: disk.root.appendingPathComponent("state/workspaces.json"))
         #expect(try await store.load() == nil)
         var a = Workspace(name: "Hồ sơ A")
-        a.layout = .quad; a.activePaneIndex = 3; a.storagePolicy = .iCloudAllowed
-        a.splitSizes = PaneSplitSizes(vertical: 0.6, horizontal: 0.4, quadRows: 0.55, quadTop: 0.65, quadBottom: 0.35)
-        for index in 0..<4 {
+        a.layout = .horizontalSplit; a.activePaneIndex = 1; a.storagePolicy = .iCloudAllowed
+        a.splitSizes = PaneSplitSizes(vertical: 0.6, horizontal: 0.4)
+        for index in 0..<2 {
             a.panes[index].url = disk.root.appendingPathComponent("Pane\(index)")
             a.panes[index].backHistory = [disk.root]
         }
@@ -166,11 +166,11 @@ struct WorkspaceViewModelTests {
         await model.start()
         let first = model.activeWorkspaceID
         #expect(model.activeWorkspace.storagePolicy == .localOnly)
-        model.panes.setLayout(.quad)
+        model.panes.setLayout(.horizontalSplit)
         let root = URL(fileURLWithPath: "/synthetic/A")
-        await model.panes.panes[3].browser.navigate(to: root)
-        model.panes.activate(model.panes.panes[3])
-        model.panes.splitSizes.quadTop = 0.6
+        await model.panes.panes[1].browser.navigate(to: root)
+        model.panes.activate(model.panes.panes[1])
+        model.panes.splitSizes.horizontal = 0.6
         let original = model.panes
         await model.submitName(WorkspaceNamePrompt(name: "B"))
         let second = model.activeWorkspaceID
@@ -182,9 +182,9 @@ struct WorkspaceViewModelTests {
         await model.submitName(WorkspaceNamePrompt(workspaceID: second, name: "Renamed"))
         await model.select(first)
         #expect(model.panes === original)
-        #expect(model.panes.layout == .quad)
+        #expect(model.panes.layout == .horizontalSplit)
         #expect(model.panes.activePane.browser.currentURL == root)
-        #expect(model.panes.splitSizes.quadTop == 0.6)
+        #expect(model.panes.splitSizes.horizontal == 0.6)
         #expect(model.activeWorkspace.storagePolicy == .localOnly)
         await model.delete(second)
         #expect(model.workspaces.count == 1)
@@ -202,7 +202,7 @@ struct WorkspaceViewModelTests {
         defer { fixture.release() }
         await fixture.model.start()
         let model = fixture.model
-        model.panes.setLayout(.quad)
+        model.panes.setLayout(.horizontalSplit)
         for pane in model.panes.panes {
             await pane.browser.navigate(to: URL(fileURLWithPath: "/synthetic/\(pane.number)"))
             await pane.browser.navigate(to: URL(fileURLWithPath: "/synthetic/\(pane.number)/Child"))
@@ -285,11 +285,11 @@ struct WorkspaceViewModelTests {
         #expect(!(await fixture.model.flush()))
         #expect(fixture.model.saveFailure != nil)
         await store.allowSaving()
-        fixture.model.panes.setLayout(.quad)
-        fixture.model.panes.splitSizes.quadBottom = 0.7
+        fixture.model.panes.setLayout(.horizontalSplit)
+        fixture.model.panes.splitSizes.horizontal = 0.7
         #expect(await fixture.model.flush())
         #expect(fixture.model.saveFailure == nil)
-        #expect(await store.archive?.workspaces[0].splitSizes.quadBottom == 0.7)
+        #expect(await store.archive?.workspaces[0].splitSizes.horizontal == 0.7)
     }
 
     @Test func rapidChangesDuringWriterSuspensionPersistLatestSnapshot() async throws {
@@ -299,12 +299,12 @@ struct WorkspaceViewModelTests {
         await fixture.model.start()
         for await _ in store.started.prefix(1) { }
         for index in 0..<15 {
-            fixture.model.panes.setLayout(index.isMultiple(of: 2) ? .quad : .verticalSplit)
+            fixture.model.panes.setLayout(index.isMultiple(of: 2) ? .horizontalSplit : .verticalSplit)
         }
         fixture.model.panes.splitSizes.vertical = 0.61
         await store.release()
         #expect(await fixture.model.flush())
-        #expect(await store.archive?.workspaces[0].layout == .quad)
+        #expect(await store.archive?.workspaces[0].layout == .horizontalSplit)
         #expect(await store.archive?.workspaces[0].splitSizes.vertical == 0.61)
         #expect(await store.saves <= 3)
     }

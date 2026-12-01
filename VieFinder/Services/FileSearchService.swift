@@ -2,8 +2,8 @@ import Foundation
 
 /// Reuses the established anchored no-follow metadata walker. Never reads file content.
 actor FileSearchService: FileSearching {
-    private let tree: FolderCompareService
-    init(tree: FolderCompareService = FolderCompareService()) { self.tree = tree }
+    private let tree: FolderMetadataWalker
+    init(tree: FolderMetadataWalker = FolderMetadataWalker()) { self.tree = tree }
 
     func search(_ request: FileSearchRequest, progress: @escaping @Sendable (FileSearchProgress) async -> Void) async throws -> FileSearchSnapshot {
         try Task.checkCancellation()

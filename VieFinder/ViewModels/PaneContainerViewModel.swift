@@ -1,7 +1,7 @@
 import AppKit
 import Observation
 
-/// Owns four independent panes; WorkspaceViewModel persists their value snapshots.
+/// Owns two independent panes; WorkspaceViewModel persists their value snapshots.
 @MainActor
 @Observable
 final class PaneContainerViewModel {
@@ -47,49 +47,33 @@ final class PaneContainerViewModel {
         }
         self.policyService = policyService
         let operationService: any FileOperationsProviding = policyService ?? operations
-        var factories: [@MainActor (UUID) -> FilePaneTabViewModel] = []
-        panes = (1...4).map { number in
-            let owner = PaneTabOwner()
-            let make: @MainActor (UUID) -> FilePaneTabViewModel = { id in
-                let permitted = { @MainActor in allowsOperations() && owner.pane?.activeTabID == id }
-                let browser = FileBrowserViewModel(files: files(), access: access, opener: opener, evidence: evidence, evidenceGuard: evidenceGuard,
-                    unavailableVolume: unavailableVolume, allowsFolderChoosing: { !session.isBusy && permitted() })
-                browser.showHiddenFiles = settings?.defaultShowHiddenFiles ?? false
-                let model = FileOperationsViewModel(browser: browser, service: operationService, access: access,
-                    clipboard: clipboard, session: session, transfers: transfers, evidence: evidence, evidenceGuard: evidenceGuard,
-                    policyService: policyService, nativeWindow: nativeWindow, unavailableVolume: unavailableVolume, allowsOperations: permitted,
-                    copyVerification: { settings?.verifyRegularCopies == true ? settings?.defaultHashAlgorithm : nil })
-                let tab = FilePaneTabViewModel(id: id, browser: browser, operations: model)
-                tab.viewMode = settings?.defaultViewMode ?? .list
-                return tab
-            }
-            factories.append(make)
-            let tab = make(UUID())
+        panes = (1...Workspace.paneCount).map { number in
+            let browser = FileBrowserViewModel(files: files(), access: access, opener: opener, evidence: evidence, evidenceGuard: evidenceGuard,
+                unavailableVolume: unavailableVolume, allowsFolderChoosing: { !session.isBusy && allowsOperations() })
+            browser.showHiddenFiles = settings?.defaultShowHiddenFiles ?? false
+            let model = FileOperationsViewModel(browser: browser, service: operationService, access: access,
+                clipboard: clipboard, session: session, transfers: transfers, evidence: evidence, evidenceGuard: evidenceGuard,
+                policyService: policyService, nativeWindow: nativeWindow, unavailableVolume: unavailableVolume, allowsOperations: allowsOperations,
+                copyVerification: { settings?.verifyRegularCopies == true ? .sha256 : nil })
             let pane = FilePaneViewModel(id: workspace?.panes[number - 1].id ?? UUID(), number: number,
-                                        browser: tab.browser, operations: tab.operations, tabID: tab.id)
-            pane.activeTab.viewMode = tab.viewMode
-            owner.pane = pane
+                                        browser: browser, operations: model)
+            pane.activeTab.viewMode = settings?.defaultViewMode ?? .list
             return pane
         }
         layout = workspace?.layout ?? .onePane
         splitSizes = workspace?.splitSizes ?? PaneSplitSizes()
         activePaneID = panes[workspace?.activePaneIndex ?? 0].id
-        for (pane, factory) in zip(panes, factories) {
-            let configure: @MainActor (FilePaneTabViewModel) -> Void = { [weak self, weak pane] tab in
-                guard let self, let pane else { return }
-                self.configure(tab, in: pane, workspaceName: workspace?.name)
-            }
-            pane.tabFactory = { id in let tab = factory(id); configure(tab); return tab }
+        for pane in panes {
             pane.didChange = { [weak self] in self?.didChange?() }
-            configure(pane.activeTab)
+            configure(pane.activeTab, in: pane, workspaceName: workspace?.name)
         }
     }
 
     private func configure(_ tab: FilePaneTabViewModel, in pane: FilePaneViewModel, workspaceName: String?) {
             tab.operations.transferOrigin = (workspaceName.map { $0 + " · " } ?? "") + String(localized: "Pane \(pane.number)")
-            tab.operations.transferContextAvailable = { [weak self, weak pane, weak tab] in
+            tab.operations.transferContextAvailable = { [weak self, weak pane] in
                 guard let self, let pane else { return false }
-                return visiblePanes.contains { $0.id == pane.id } && pane.activeTabID == tab?.id
+                return visiblePanes.contains { $0.id == pane.id }
             }
             tab.didChange = { [weak self] in self?.didChange?() }
             tab.browser.didChange = { [weak self] in self?.didChange?() }
@@ -128,22 +112,6 @@ final class PaneContainerViewModel {
         if changed { didChange?() }
     }
 
-    func addTab(in pane: FilePaneViewModel? = nil) {
-        guard canChangeLayout, allowsPresentationChanges() else { return }
-        let pane = pane ?? activePane
-        guard visiblePanes.contains(where: { $0.id == pane.id }) else { return }
-        activate(pane); pane.addTab()
-    }
-    func selectTab(_ id: UUID, in pane: FilePaneViewModel) async {
-        guard canChangeLayout, allowsPresentationChanges() else { return }
-        guard visiblePanes.contains(where: { $0.id == pane.id }) else { return }
-        activate(pane); await pane.selectTab(id)
-    }
-    func closeTab(_ id: UUID, in pane: FilePaneViewModel) async {
-        guard canChangeLayout, allowsPresentationChanges() else { return }
-        guard visiblePanes.contains(where: { $0.id == pane.id }) else { return }
-        activate(pane); await pane.closeTab(id)
-    }
     func toggleZoom() {
         guard canChangeLayout, allowsPresentationChanges(), layout != .onePane else { return }
         zoomedPaneID = zoomedPaneID == nil ? activePaneID : nil
@@ -151,14 +119,6 @@ final class PaneContainerViewModel {
     }
 
     func setStoragePolicy(_ policy: StoragePolicy) async { await policyService?.setPolicy(policy) }
-
-    func documentOutputAuthorizer(evidenceGuard: EvidenceAccessGuard) -> DocumentWriteAuthorization {
-        let policy = policyService
-        return { url in
-            try await policy?.checkWrite(url)
-            try await evidenceGuard.checkWrite(url)
-        }
-    }
 
     func batchRenameService(evidenceGuard: EvidenceAccessGuard) -> BatchRenameService {
         let policy = policyService
@@ -204,9 +164,8 @@ final class PaneContainerViewModel {
             }
             if operation.removesSource, let source = operation.source { changedRoots.append(source.standardizedFileURL) }
         }
-        for pane in panes {
-          for tab in pane.tabs where pane.id != owner || tab.id != pane.activeTabID {
-            let browser = tab.browser
+        for pane in panes where pane.id != owner {
+            let browser = pane.browser
             let affected = browser.currentURL.map { current in
                 changed.contains(current.path) || changedRoots.contains { source in
                     current.path == source.path || current.path.hasPrefix(source.path + "/")
@@ -214,10 +173,7 @@ final class PaneContainerViewModel {
             } ?? false
             // A pending navigation can target a changed directory before currentURL commits.
             if affected || browser.isLoading { await browser.refreshFromOtherPane() }
-          }
         }
     }
 }
 
-@MainActor
-private final class PaneTabOwner { weak var pane: FilePaneViewModel? }

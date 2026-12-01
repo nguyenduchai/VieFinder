@@ -45,47 +45,8 @@
 		F9B57DCED454ADC405E9F3D6 /* VieFinder/Models/BrowserPresentation.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BrowserPresentation.swift"; sourceTree = "<group>"; };
 		0CD69D78F82ED096A8A24FD1 /* build VieFinder/Models/BrowserPresentation.swift */ = { isa = PBXBuildFile; fileRef = F9B57DCED454ADC405E9F3D6; };
 
-		35D0532902DE2D2AA67F6B5C /* SystemArchive.h */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "SystemArchive.h"; sourceTree = "<group>"; };
-		D1ED6A50ED802719FE9568B6 /* module.modulemap */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.module-map; path = "module.modulemap"; sourceTree = "<group>"; };
-		4F58AB9053EA3A8B64EC04C1 /* SystemArchive */ = { isa = PBXGroup; children = (35D0532902DE2D2AA67F6B5C /* SystemArchive.h */, D1ED6A50ED802719FE9568B6 /* module.modulemap */,); path = SystemArchive; sourceTree = "<group>"; };
 
-		433777154634AE1AC6A219B0 /* VieFinder/Tests/UI/DocumentToolsUITests.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DocumentToolsUITests.swift"; sourceTree = "<group>"; };
-		B1E61177A5283C139C542658 /* build VieFinder/Tests/UI/DocumentToolsUITests.swift */ = { isa = PBXBuildFile; fileRef = 433777154634AE1AC6A219B0 /* VieFinder/Tests/UI/DocumentToolsUITests.swift */; };
-		5B73B63786DBB46BDE9575F2 /* VieFinder/Tests/Unit/DocumentToolsTests.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DocumentToolsTests.swift"; sourceTree = "<group>"; };
-		7733EFDFEAF5D6BC034068BE /* build VieFinder/Tests/Unit/DocumentToolsTests.swift */ = { isa = PBXBuildFile; fileRef = 5B73B63786DBB46BDE9575F2 /* VieFinder/Tests/Unit/DocumentToolsTests.swift */; };
-		4875A7C3F8A563474E015347 /* VieFinder/Models/DocumentTools.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DocumentTools.swift"; sourceTree = "<group>"; };
-		6E6ACD685C796B142E8CEE77 /* build VieFinder/Models/DocumentTools.swift */ = { isa = PBXBuildFile; fileRef = 4875A7C3F8A563474E015347 /* VieFinder/Models/DocumentTools.swift */; };
-		B24AC0180130F5B0A4DA8091 /* VieFinder/Services/DocumentFileIO.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DocumentFileIO.swift"; sourceTree = "<group>"; };
-		8CDA8582CF2AD328799A175D /* build VieFinder/Services/DocumentFileIO.swift */ = { isa = PBXBuildFile; fileRef = B24AC0180130F5B0A4DA8091 /* VieFinder/Services/DocumentFileIO.swift */; };
-		8931D0A99ED1FCAE3F445FF6 /* VieFinder/Services/PDFToolsService.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PDFToolsService.swift"; sourceTree = "<group>"; };
-		F6C5300A770A921174CC2DA5 /* build VieFinder/Services/PDFToolsService.swift */ = { isa = PBXBuildFile; fileRef = 8931D0A99ED1FCAE3F445FF6 /* VieFinder/Services/PDFToolsService.swift */; };
-		4776D559535EFF77EA1E8AE0 /* VieFinder/Services/ArchiveService.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ArchiveService.swift"; sourceTree = "<group>"; };
-		75ACE61CC5EBC5A009F6C299 /* build VieFinder/Services/ArchiveService.swift */ = { isa = PBXBuildFile; fileRef = 4776D559535EFF77EA1E8AE0 /* VieFinder/Services/ArchiveService.swift */; };
-		52EA6D15F25BEC94831B48F0 /* VieFinder/Services/DocumentPanels.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DocumentPanels.swift"; sourceTree = "<group>"; };
-		3B5C51E60E101044F3133BF8 /* build VieFinder/Services/DocumentPanels.swift */ = { isa = PBXBuildFile; fileRef = 52EA6D15F25BEC94831B48F0 /* VieFinder/Services/DocumentPanels.swift */; };
-		0C79B2E8590A0C65BFC348E3 /* VieFinder/ViewModels/DocumentToolsViewModel.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DocumentToolsViewModel.swift"; sourceTree = "<group>"; };
-		27257858BF810A52AE12D0C3 /* build VieFinder/ViewModels/DocumentToolsViewModel.swift */ = { isa = PBXBuildFile; fileRef = 0C79B2E8590A0C65BFC348E3 /* VieFinder/ViewModels/DocumentToolsViewModel.swift */; };
-		C917CBE8B6844607A80B72DA /* VieFinder/Views/DocumentTools/DocumentToolsView.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DocumentToolsView.swift"; sourceTree = "<group>"; };
-		C34B51D6C54A6778A7E027F1 /* build VieFinder/Views/DocumentTools/DocumentToolsView.swift */ = { isa = PBXBuildFile; fileRef = C917CBE8B6844607A80B72DA /* VieFinder/Views/DocumentTools/DocumentToolsView.swift */; };
-		83788529E15A1D41AF397FD0 /* DocumentTools */ = { isa = PBXGroup; children = (C917CBE8B6844607A80B72DA /* VieFinder/Views/DocumentTools/DocumentToolsView.swift */,); path = DocumentTools; sourceTree = "<group>"; };
 
-		629029B36FF9AD0F9B3B0B3B /* VieFinder/Tests/UI/OCRUITests.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OCRUITests.swift"; sourceTree = "<group>"; };
-		74176F70809BEAF2AB96AAEB /* build VieFinder/Tests/UI/OCRUITests.swift */ = { isa = PBXBuildFile; fileRef = 629029B36FF9AD0F9B3B0B3B /* VieFinder/Tests/UI/OCRUITests.swift */; };
-		EEAF9A192C1BD6277A839231 /* VieFinder/Tests/Unit/OCRTests.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OCRTests.swift"; sourceTree = "<group>"; };
-		85C1B414734050954FDD9D96 /* build VieFinder/Tests/Unit/OCRTests.swift */ = { isa = PBXBuildFile; fileRef = EEAF9A192C1BD6277A839231 /* VieFinder/Tests/Unit/OCRTests.swift */; };
-		39CD665FA041DE344CDF5962 /* VieFinder/Models/OCRDocument.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OCRDocument.swift"; sourceTree = "<group>"; };
-		A693CD103B001FFFB1C905A1 /* build VieFinder/Models/OCRDocument.swift */ = { isa = PBXBuildFile; fileRef = 39CD665FA041DE344CDF5962 /* VieFinder/Models/OCRDocument.swift */; };
-		83568704448CC3E846CB7000 /* VieFinder/Services/OCRSourceReader.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OCRSourceReader.swift"; sourceTree = "<group>"; };
-		03382720863EF09B82960356 /* build VieFinder/Services/OCRSourceReader.swift */ = { isa = PBXBuildFile; fileRef = 83568704448CC3E846CB7000 /* VieFinder/Services/OCRSourceReader.swift */; };
-		6D913886CB8314DF203210EC /* VieFinder/Services/OCRService.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OCRService.swift"; sourceTree = "<group>"; };
-		D2936B522F75AA2828A1A551 /* build VieFinder/Services/OCRService.swift */ = { isa = PBXBuildFile; fileRef = 6D913886CB8314DF203210EC /* VieFinder/Services/OCRService.swift */; };
-		74E9209CCDD0D56832CB1ECD /* VieFinder/Services/OCRIndexStore.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OCRIndexStore.swift"; sourceTree = "<group>"; };
-		BD28CF26A28C8F65CB4992CB /* build VieFinder/Services/OCRIndexStore.swift */ = { isa = PBXBuildFile; fileRef = 74E9209CCDD0D56832CB1ECD /* VieFinder/Services/OCRIndexStore.swift */; };
-		2F45F5DAA3291A228307B36E /* VieFinder/ViewModels/OCRViewModel.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OCRViewModel.swift"; sourceTree = "<group>"; };
-		831A8D68D2590CF8B73854BF /* build VieFinder/ViewModels/OCRViewModel.swift */ = { isa = PBXBuildFile; fileRef = 2F45F5DAA3291A228307B36E /* VieFinder/ViewModels/OCRViewModel.swift */; };
-		E5603EFB46A87414619D8C73 /* VieFinder/Views/OCR/OCRView.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OCRView.swift"; sourceTree = "<group>"; };
-		243E93FD95C9BCBB3EA3706D /* build VieFinder/Views/OCR/OCRView.swift */ = { isa = PBXBuildFile; fileRef = E5603EFB46A87414619D8C73 /* VieFinder/Views/OCR/OCRView.swift */; };
-		41ECA689D05776BCB1C51002 /* OCR */ = { isa = PBXGroup; children = (E5603EFB46A87414619D8C73 /* VieFinder/Views/OCR/OCRView.swift */,); path = OCR; sourceTree = "<group>"; };
 
 		C098224153277E81C430D08E /* VieFinder/Tests/UI/FileSearchUITests.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FileSearchUITests.swift"; sourceTree = "<group>"; };
 		5DBEAB899888056515557BAF /* build VieFinder/Tests/UI/FileSearchUITests.swift */ = { isa = PBXBuildFile; fileRef = C098224153277E81C430D08E /* VieFinder/Tests/UI/FileSearchUITests.swift */; };
@@ -129,46 +90,18 @@
 
 		F13F13F13F13F13F13F13F13 /* BatchRename */ = { isa = PBXGroup; children = (
 				E4500232923467BAC29E1FC0 /* VieFinder/Views/BatchRename/BatchRenameView.swift */,); path = BatchRename; sourceTree = "<group>"; };
-		EF586F73E28E1F3FECAA3342 /* VieFinder/Tests/UI/DuplicateFinderUITests.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DuplicateFinderUITests.swift"; sourceTree = "<group>"; };
-		6BF662AA31E3AC4B69FDF931 /* build VieFinder/Tests/UI/DuplicateFinderUITests.swift */ = { isa = PBXBuildFile; fileRef = EF586F73E28E1F3FECAA3342 /* VieFinder/Tests/UI/DuplicateFinderUITests.swift */; };
 
-		6314FE006D730FF7AEA90FF0 /* VieFinder/Tests/Unit/DuplicateFinderTests.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DuplicateFinderTests.swift"; sourceTree = "<group>"; };
-		74844760277FE4D9D6F33542 /* build VieFinder/Tests/Unit/DuplicateFinderTests.swift */ = { isa = PBXBuildFile; fileRef = 6314FE006D730FF7AEA90FF0 /* VieFinder/Tests/Unit/DuplicateFinderTests.swift */; };
 
-		EB3BE1A5D3F7805E8F9B2EE3 /* VieFinder/Views/Duplicates/DuplicateFinderView.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DuplicateFinderView.swift"; sourceTree = "<group>"; };
-		FC3772A1D29CFF4B4F589D87 /* build VieFinder/Views/Duplicates/DuplicateFinderView.swift */ = { isa = PBXBuildFile; fileRef = EB3BE1A5D3F7805E8F9B2EE3 /* VieFinder/Views/Duplicates/DuplicateFinderView.swift */; };
 
-		3B4AC7B5486B1E0FA87E1863 /* VieFinder/ViewModels/DuplicateFinderViewModel.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DuplicateFinderViewModel.swift"; sourceTree = "<group>"; };
-		E6784ED2AB85FFA8A3808958 /* build VieFinder/ViewModels/DuplicateFinderViewModel.swift */ = { isa = PBXBuildFile; fileRef = 3B4AC7B5486B1E0FA87E1863 /* VieFinder/ViewModels/DuplicateFinderViewModel.swift */; };
 
-		CAD4D0781D48A58E74F15C36 /* VieFinder/Services/DuplicateFinderService.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DuplicateFinderService.swift"; sourceTree = "<group>"; };
-		A8F0B3D659E7F1003B60D8B7 /* build VieFinder/Services/DuplicateFinderService.swift */ = { isa = PBXBuildFile; fileRef = CAD4D0781D48A58E74F15C36 /* VieFinder/Services/DuplicateFinderService.swift */; };
 
-		4BE7E002CF81CE7B61DA5FEA /* VieFinder/Models/DuplicateScan.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DuplicateScan.swift"; sourceTree = "<group>"; };
-		A945733A01D4C83031A95B3E /* build VieFinder/Models/DuplicateScan.swift */ = { isa = PBXBuildFile; fileRef = 4BE7E002CF81CE7B61DA5FEA /* VieFinder/Models/DuplicateScan.swift */; };
 
-		F12F12F12F12F12F12F12F12 /* Duplicates */ = { isa = PBXGroup; children = (
-				EB3BE1A5D3F7805E8F9B2EE3 /* VieFinder/Views/Duplicates/DuplicateFinderView.swift */,); path = Duplicates; sourceTree = "<group>"; };
-		4A9B4771589DE2017B643575 /* VieFinder/Tests/UI/FolderCompareUITests.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FolderCompareUITests.swift"; sourceTree = "<group>"; };
-		82B90BA5A188C07A3776B7D3 /* build VieFinder/Tests/UI/FolderCompareUITests.swift */ = { isa = PBXBuildFile; fileRef = 4A9B4771589DE2017B643575 /* VieFinder/Tests/UI/FolderCompareUITests.swift */; };
 
-		A907C3B74A23A2BF4972182C /* VieFinder/Tests/Unit/FolderCompareTests.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FolderCompareTests.swift"; sourceTree = "<group>"; };
-		412A8383A6B98B1435DE964A /* build VieFinder/Tests/Unit/FolderCompareTests.swift */ = { isa = PBXBuildFile; fileRef = A907C3B74A23A2BF4972182C /* VieFinder/Tests/Unit/FolderCompareTests.swift */; };
 
-		684AD5DD64842EC82EA69DE6 /* VieFinder/Views/Compare/FolderCompareView.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FolderCompareView.swift"; sourceTree = "<group>"; };
-		2B5613AE3E1A613A0DA4C960 /* build VieFinder/Views/Compare/FolderCompareView.swift */ = { isa = PBXBuildFile; fileRef = 684AD5DD64842EC82EA69DE6 /* VieFinder/Views/Compare/FolderCompareView.swift */; };
 
-		46834C4DF71C27539609047A /* VieFinder/ViewModels/FolderCompareViewModel.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FolderCompareViewModel.swift"; sourceTree = "<group>"; };
-		FC7BCCF787FA27B949E075E3 /* build VieFinder/ViewModels/FolderCompareViewModel.swift */ = { isa = PBXBuildFile; fileRef = 46834C4DF71C27539609047A /* VieFinder/ViewModels/FolderCompareViewModel.swift */; };
 
-		8FD82EFB90FEB928FA5CE803 /* VieFinder/Services/FolderCompareService.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FolderCompareService.swift"; sourceTree = "<group>"; };
-		CAF71D2F2B4C10051BF58B88 /* build VieFinder/Services/FolderCompareService.swift */ = { isa = PBXBuildFile; fileRef = 8FD82EFB90FEB928FA5CE803 /* VieFinder/Services/FolderCompareService.swift */; };
 
-		DC0AD39CBFB70AFC3EE37443 /* VieFinder/Models/FolderComparison.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FolderComparison.swift"; sourceTree = "<group>"; };
-		548CC17E69EAAD96E1B974E1 /* build VieFinder/Models/FolderComparison.swift */ = { isa = PBXBuildFile; fileRef = DC0AD39CBFB70AFC3EE37443 /* VieFinder/Models/FolderComparison.swift */; };
 
-		F11F11F11F11F11F11F11F11 /* Compare */ = { isa = PBXGroup; children = (
-				684AD5DD64842EC82EA69DE6 /* VieFinder/Views/Compare/FolderCompareView.swift */,); path = Compare; sourceTree = "<group>"; };
 		30F78885DD5935D969FF73E3 /* VieFinder/Tests/UI/TransferUITests.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TransferUITests.swift"; sourceTree = "<group>"; };
 		568E16DBF09DCA3C033B910B /* build VieFinder/Tests/UI/TransferUITests.swift */ = { isa = PBXBuildFile; fileRef = 30F78885DD5935D969FF73E3 /* VieFinder/Tests/UI/TransferUITests.swift */; };
 
@@ -714,6 +647,16 @@
 			isa = PBXBuildFile;
 			fileRef = 26AB45A783E54100B9AF105F /* VieFinder/Tests/Unit/ActivityJournalTests.swift */;
 		};
+		607162BF9DFD45C19EBE3A22 /* VieFinder/Services/FolderMetadataWalker.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "FolderMetadataWalker.swift";
+			sourceTree = "<group>";
+		};
+		1DF76218147142C3974A1AB2 /* build VieFinder/Services/FolderMetadataWalker.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 607162BF9DFD45C19EBE3A22 /* VieFinder/Services/FolderMetadataWalker.swift */;
+		};
 		C1A55E0F2D6B4A1E9F3B7C01 /* VieFinder/Utilities/GlassStyle.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -868,12 +811,8 @@
 				F9B57DCED454ADC405E9F3D6 /* VieFinder/Models/BrowserPresentation.swift */,
 				EDECD7CF694C97AA56D04984 /* VieFinder/Models/FileShelf.swift */,
 				BCC5CA51E49D0AE950FA526B /* VieFinder/Models/WorkspaceCommand.swift */,
-				4875A7C3F8A563474E015347 /* VieFinder/Models/DocumentTools.swift */,
-				39CD665FA041DE344CDF5962 /* VieFinder/Models/OCRDocument.swift */,
 				D5F3EFBA7EB7571F3EEC4F13 /* VieFinder/Models/FileSearch.swift */,
 				68D8F9DF3D2C97C94FEAC1EF /* VieFinder/Models/BatchRename.swift */,
-				4BE7E002CF81CE7B61DA5FEA /* VieFinder/Models/DuplicateScan.swift */,
-				DC0AD39CBFB70AFC3EE37443 /* VieFinder/Models/FolderComparison.swift */,
 				9F84C5D66319FCA05D10E034 /* VieFinder/Models/TransferTask.swift */,
 				93E9BA3C6A21C0627D9B4895 /* VieFinder/Models/VerificationRecord.swift */,
 				26CB30605E00CB7BAAB1CF41 /* VieFinder/Models/EvidenceSource.swift */,
@@ -897,12 +836,8 @@
 			isa = PBXGroup;
 			children = (
 				356D38C13ED242BFA902B79F /* VieFinder/Views/Activity */,
-				83788529E15A1D41AF397FD0 /* DocumentTools */,
-				41ECA689D05776BCB1C51002 /* OCR */,
 				F14F14F14F14F14F14F14F14 /* Search */,
 				F13F13F13F13F13F13F13F13 /* BatchRename */,
-				F12F12F12F12F12F12F12F12 /* Duplicates */,
-				F11F11F11F11F11F11F11F11 /* Compare */,
 				F10F10F10F10F10F10F10F10 /* TransferQueue */,
 				58AC7392D046DCAD442D568E /* VieFinder/Views/Inspector */,
 				5D97F446A47B443ED34BDDC3 /* VieFinder/Views/Sidebar */,
@@ -936,12 +871,8 @@
 			isa = PBXGroup;
 			children = (
 				669167E460BA354F54DFF5B9 /* VieFinder/ViewModels/FileShelfViewModel.swift */,
-				0C79B2E8590A0C65BFC348E3 /* VieFinder/ViewModels/DocumentToolsViewModel.swift */,
-				2F45F5DAA3291A228307B36E /* VieFinder/ViewModels/OCRViewModel.swift */,
 				FF6D5B4ACEE458FF7DB14669 /* VieFinder/ViewModels/FileSearchViewModel.swift */,
 				256022A8B461F56C55855597 /* VieFinder/ViewModels/BatchRenameViewModel.swift */,
-				3B4AC7B5486B1E0FA87E1863 /* VieFinder/ViewModels/DuplicateFinderViewModel.swift */,
-				46834C4DF71C27539609047A /* VieFinder/ViewModels/FolderCompareViewModel.swift */,
 				D49F5854057D07DF099782C3 /* VieFinder/ViewModels/HashViewModel.swift */,
 				DB5F6986C75E941CEF04384C /* VieFinder/ViewModels/InspectorViewModel.swift */,
 				C91EECACF755986892531EEA /* VieFinder/ViewModels/WorkspaceLibrary.swift */,
@@ -959,20 +890,12 @@
 		93A29FEBB266A4A35D9040EE /* VieFinder/Services */ = {
 			isa = PBXGroup;
 			children = (
+				607162BF9DFD45C19EBE3A22 /* VieFinder/Services/FolderMetadataWalker.swift */,
 				C44E3FF156E742AD9718C5FD /* VieFinder/Services/ActivityUndoPlanner.swift */,
 				5353EB3F8F467A11D876D7D1 /* CopyVerificationService.swift */,
 				BFCBBE226584536800FCEC83 /* VieFinder/Services/FileShelfService.swift */,
-				52EA6D15F25BEC94831B48F0 /* VieFinder/Services/DocumentPanels.swift */,
-				4776D559535EFF77EA1E8AE0 /* VieFinder/Services/ArchiveService.swift */,
-				8931D0A99ED1FCAE3F445FF6 /* VieFinder/Services/PDFToolsService.swift */,
-				B24AC0180130F5B0A4DA8091 /* VieFinder/Services/DocumentFileIO.swift */,
-				74E9209CCDD0D56832CB1ECD /* VieFinder/Services/OCRIndexStore.swift */,
-				6D913886CB8314DF203210EC /* VieFinder/Services/OCRService.swift */,
-				83568704448CC3E846CB7000 /* VieFinder/Services/OCRSourceReader.swift */,
 				0000BD32AB9A13E9DF0D1EAA /* VieFinder/Services/FileSearchService.swift */,
 				4BB737565504597D8A864A00 /* VieFinder/Services/BatchRenameService.swift */,
-				CAD4D0781D48A58E74F15C36 /* VieFinder/Services/DuplicateFinderService.swift */,
-				8FD82EFB90FEB928FA5CE803 /* VieFinder/Services/FolderCompareService.swift */,
 				3FB7E90786D554B47F762679 /* VieFinder/Services/TransferManager.swift */,
 				960B9CD436BF317E4429DB99 /* VieFinder/Services/TransferCopyService.swift */,
 				8467F1B474C4671782EF4A98 /* VieFinder/Services/VerificationReportService.swift */,
@@ -1001,7 +924,6 @@
 		B56A84687D956223E9DF967C /* VieFinder/Utilities */ = {
 			isa = PBXGroup;
 			children = (
-				4F58AB9053EA3A8B64EC04C1 /* SystemArchive */,
 				54D886024BCA2740D3A227AD /* VieFinder/Utilities/FilenameConflictResolver.swift */,
 				B6C8DFF665244662BC6802D2 /* VieFinder/Utilities/AppIdentity.swift */,
 				C1A55E0F2D6B4A1E9F3B7C01 /* VieFinder/Utilities/GlassStyle.swift */,
@@ -1023,12 +945,8 @@
 			children = (
 				26AB45A783E54100B9AF105F /* VieFinder/Tests/Unit/ActivityJournalTests.swift */,
 				905DA1257D4002F643BDB305 /* DocumentsWorkspaceTests.swift */,
-				5B73B63786DBB46BDE9575F2 /* VieFinder/Tests/Unit/DocumentToolsTests.swift */,
-				EEAF9A192C1BD6277A839231 /* VieFinder/Tests/Unit/OCRTests.swift */,
 				A53D482CA79F3359EFEB0732 /* VieFinder/Tests/Unit/FileSearchTests.swift */,
 				69F114AB3544220BAD12CE6D /* VieFinder/Tests/Unit/BatchRenameTests.swift */,
-				6314FE006D730FF7AEA90FF0 /* VieFinder/Tests/Unit/DuplicateFinderTests.swift */,
-				A907C3B74A23A2BF4972182C /* VieFinder/Tests/Unit/FolderCompareTests.swift */,
 				29CE9735FE84F07E918D67AB /* VieFinder/Tests/Unit/TransferTests.swift */,
 				98BF8340E7275910337209BF /* VieFinder/Tests/Unit/EvidenceTests.swift */,
 				C4948E8AB20E786A004F3E83 /* VieFinder/Tests/Unit/HashTests.swift */,
@@ -1055,12 +973,8 @@
 			children = (
 				3A6357604F644FB51B5102D7 /* DocumentsWorkspaceUITests.swift */,
 				1FF55BA86E87CAC1FC5D3949 /* BrowserTestSupport.swift */,
-				433777154634AE1AC6A219B0 /* VieFinder/Tests/UI/DocumentToolsUITests.swift */,
-				629029B36FF9AD0F9B3B0B3B /* VieFinder/Tests/UI/OCRUITests.swift */,
 				C098224153277E81C430D08E /* VieFinder/Tests/UI/FileSearchUITests.swift */,
 				5A94E05993A5532177D7EDEF /* VieFinder/Tests/UI/BatchRenameUITests.swift */,
-				EF586F73E28E1F3FECAA3342 /* VieFinder/Tests/UI/DuplicateFinderUITests.swift */,
-				4A9B4771589DE2017B643575 /* VieFinder/Tests/UI/FolderCompareUITests.swift */,
 				30F78885DD5935D969FF73E3 /* VieFinder/Tests/UI/TransferUITests.swift */,
 				AA8C7D77ED72C1C62B0038CD /* VieFinder/Tests/UI/EvidenceUITests.swift */,
 				FBEC4162C51973E6E184374E /* VieFinder/Tests/UI/HashUITests.swift */,
@@ -1159,19 +1073,6 @@
 				D7240374B1C62597B53A9C2E /* build VieFinder/Models/WorkspaceCommand.swift */,
 				768BCCA245FAF410FE0D7C35 /* build VieFinder/Models/FileShelf.swift */,
 				0CD69D78F82ED096A8A24FD1 /* build VieFinder/Models/BrowserPresentation.swift */,
-				6E6ACD685C796B142E8CEE77 /* build VieFinder/Models/DocumentTools.swift */,
-				8CDA8582CF2AD328799A175D /* build VieFinder/Services/DocumentFileIO.swift */,
-				F6C5300A770A921174CC2DA5 /* build VieFinder/Services/PDFToolsService.swift */,
-				75ACE61CC5EBC5A009F6C299 /* build VieFinder/Services/ArchiveService.swift */,
-				3B5C51E60E101044F3133BF8 /* build VieFinder/Services/DocumentPanels.swift */,
-				27257858BF810A52AE12D0C3 /* build VieFinder/ViewModels/DocumentToolsViewModel.swift */,
-				C34B51D6C54A6778A7E027F1 /* build VieFinder/Views/DocumentTools/DocumentToolsView.swift */,
-				243E93FD95C9BCBB3EA3706D /* VieFinder/Views/OCR/OCRView.swift */,
-				831A8D68D2590CF8B73854BF /* VieFinder/ViewModels/OCRViewModel.swift */,
-				BD28CF26A28C8F65CB4992CB /* VieFinder/Services/OCRIndexStore.swift */,
-				D2936B522F75AA2828A1A551 /* VieFinder/Services/OCRService.swift */,
-				03382720863EF09B82960356 /* VieFinder/Services/OCRSourceReader.swift */,
-				A693CD103B001FFFB1C905A1 /* VieFinder/Models/OCRDocument.swift */,
 				632DD653871A339C80F1BBB0 /* VieFinder/Views/Search/FileSearchView.swift */,
 				BAF3F9653C1A58F5588ED4B5 /* VieFinder/ViewModels/FileSearchViewModel.swift */,
 				9C88905927484F966639E6C0 /* VieFinder/Services/FileSearchService.swift */,
@@ -1180,14 +1081,6 @@
 				563F5319EF4867D6B67E1CD2 /* VieFinder/ViewModels/BatchRenameViewModel.swift */,
 				65A03A79610420276F66B6AF /* VieFinder/Services/BatchRenameService.swift */,
 				349F4D3649986426F7BE1675 /* VieFinder/Models/BatchRename.swift */,
-				FC3772A1D29CFF4B4F589D87 /* VieFinder/Views/Duplicates/DuplicateFinderView.swift */,
-				E6784ED2AB85FFA8A3808958 /* VieFinder/ViewModels/DuplicateFinderViewModel.swift */,
-				A8F0B3D659E7F1003B60D8B7 /* VieFinder/Services/DuplicateFinderService.swift */,
-				A945733A01D4C83031A95B3E /* VieFinder/Models/DuplicateScan.swift */,
-				2B5613AE3E1A613A0DA4C960 /* VieFinder/Views/Compare/FolderCompareView.swift */,
-				FC7BCCF787FA27B949E075E3 /* VieFinder/ViewModels/FolderCompareViewModel.swift */,
-				CAF71D2F2B4C10051BF58B88 /* VieFinder/Services/FolderCompareService.swift */,
-				548CC17E69EAAD96E1B974E1 /* VieFinder/Models/FolderComparison.swift */,
 				C8B34498C56F53E0DF01D177 /* VieFinder/Views/TransferQueue/TransferQueueView.swift */,
 				8D56779BB7FCBFBC2CD8BD69 /* VieFinder/Services/TransferManager.swift */,
 				123C6166FA603A77D8EFAC28 /* VieFinder/Services/TransferCopyService.swift */,
@@ -1250,6 +1143,7 @@
 				B37D596DCB69618AEBAEF0A0 /* build VieFinder/Services/SettingsService.swift */,
 				85970C0606DFAA9FB98C7F55 /* build VieFinder/Utilities/AppIdentity.swift */,
 				C1A55E0F2D6B4A1E9F3B7C02 /* build VieFinder/Utilities/GlassStyle.swift */,
+				1DF76218147142C3974A1AB2 /* build VieFinder/Services/FolderMetadataWalker.swift */,
 				02FF889AB0384022AFF98133 /* build VieFinder/Views/Activity/ActivityLogView.swift */,
 				B404958FCA6643D5B32C880D /* build VieFinder/Views/Activity/ActivityViews.swift */,
 				CE090F960DB9422295931B57 /* build VieFinder/Services/ActivityUndoPlanner.swift */,
@@ -1299,12 +1193,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				BB6D879D6D197139B4310D27 /* DocumentsWorkspaceTests.swift in Sources */,
-				7733EFDFEAF5D6BC034068BE /* build VieFinder/Tests/Unit/DocumentToolsTests.swift */,
-				85C1B414734050954FDD9D96 /* VieFinder/Tests/Unit/OCRTests.swift */,
 				1E1FAB1597C0F8D125384299 /* VieFinder/Tests/Unit/FileSearchTests.swift */,
 				88B7B90BD72A74E2B8996A35 /* VieFinder/Tests/Unit/BatchRenameTests.swift */,
-				74844760277FE4D9D6F33542 /* VieFinder/Tests/Unit/DuplicateFinderTests.swift */,
-				412A8383A6B98B1435DE964A /* VieFinder/Tests/Unit/FolderCompareTests.swift */,
 				F6B6194E9FC1B7E95E568D9E /* VieFinder/Tests/Unit/TransferTests.swift */,
 				0DABEA7B86D5A115E6E6386D /* VieFinder/Tests/Unit/EvidenceTests.swift */,
 				866996C475CC5C6E57BD5420 /* VieFinder/Tests/Unit/HashTests.swift */,
@@ -1376,12 +1266,8 @@
 			files = (
 				264A5A62CAB4C9D4EF3DFDB5 /* DocumentsWorkspaceUITests.swift in Sources */,
 				45DCED6379EB7FD80356BF44 /* BrowserTestSupport.swift in Sources */,
-				B1E61177A5283C139C542658 /* build VieFinder/Tests/UI/DocumentToolsUITests.swift */,
-				74176F70809BEAF2AB96AAEB /* VieFinder/Tests/UI/OCRUITests.swift */,
 				5DBEAB899888056515557BAF /* VieFinder/Tests/UI/FileSearchUITests.swift */,
 				02C3177C51B650D43D970863 /* VieFinder/Tests/UI/BatchRenameUITests.swift */,
-				6BF662AA31E3AC4B69FDF931 /* VieFinder/Tests/UI/DuplicateFinderUITests.swift */,
-				82B90BA5A188C07A3776B7D3 /* VieFinder/Tests/UI/FolderCompareUITests.swift */,
 				568E16DBF09DCA3C033B910B /* VieFinder/Tests/UI/TransferUITests.swift */,
 				62EFBE95499D6934FD42B236 /* VieFinder/Tests/UI/EvidenceUITests.swift */,
 				5FC5826755D6BBB95D73F2EE /* VieFinder/Tests/UI/HashUITests.swift */,
@@ -1481,7 +1367,6 @@
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
 				SWIFT_VERSION = 6.0;
-				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/VieFinder/Utilities/SystemArchive";
 			};
 			name = Debug;
 		};
@@ -1526,7 +1411,6 @@
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
 				SWIFT_VERSION = 6.0;
-				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/VieFinder/Utilities/SystemArchive";
 			};
 			name = Release;
 		};

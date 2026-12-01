@@ -1,13 +1,17 @@
 import Foundation
 
 enum BrowserViewMode: String, Codable, CaseIterable, Identifiable, Sendable {
-    case list, icons, columns, gallery
+    case list, icons, columns
     var id: Self { self }
     var title: String {
-        switch self { case .list: String(localized: "List"); case .icons: String(localized: "Icons"); case .columns: String(localized: "Columns"); case .gallery: String(localized: "Gallery") }
+        switch self { case .list: String(localized: "List"); case .icons: String(localized: "Icons"); case .columns: String(localized: "Columns") }
     }
     var symbol: String {
-        switch self { case .list: "list.bullet"; case .icons: "square.grid.2x2"; case .columns: "rectangle.split.3x1"; case .gallery: "photo.on.rectangle" }
+        switch self { case .list: "list.bullet"; case .icons: "square.grid.2x2"; case .columns: "rectangle.split.3x1" }
+    }
+    /// Views saved by earlier versions (such as the removed Gallery) open as List.
+    init(from decoder: any Decoder) throws {
+        self = Self(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .list
     }
 }
 
@@ -25,11 +29,6 @@ struct SavedBrowserTab: Codable, Equatable, Identifiable, Sendable {
             $0.isFileURL && $0.path.hasPrefix("/") && !$0.path.utf8.contains(0)
         }
     }
-}
-
-enum WorkspaceSearchMode: String, CaseIterable, Identifiable {
-    case filenames = "Names & Metadata", indexedText = "Indexed Text & OCR"
-    var id: Self { self }
 }
 
 enum WorkspaceDrawer: String, CaseIterable, Identifiable {

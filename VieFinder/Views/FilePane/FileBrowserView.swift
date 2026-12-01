@@ -10,7 +10,6 @@ struct FileBrowserView: View {
     /// Pane-owned controls placed on the same row as the path field, so each
     /// pane has one navigation row instead of separate title, breadcrumb and path rows.
     var leading: AnyView = AnyView(EmptyView())
-    var trailing: AnyView = AnyView(EmptyView())
     @FocusState private var pathFocused: Bool
     @FocusState private var filterFocused: Bool
 
@@ -183,9 +182,6 @@ struct FileBrowserView: View {
             }
             .padding(.leading, 8).padding(.trailing, 6).frame(height: 30)
             .caseGlass(in: Capsule(), fallbackFill: true)
-            trailing
-                .frame(width: 30, height: 30)
-                .caseGlass(in: Circle())
         }
         .caseGlassContainer(spacing: 8)
         .buttonStyle(.borderless)
@@ -274,8 +270,6 @@ struct FileBrowserView: View {
             FileIconView(browser: browser, operations: operations, activate: activate, focusRequest: focusRequest, isActive: isActive)
         case .columns:
             FileColumnsView(browser: browser, operations: operations, activate: activate, focusRequest: focusRequest, isActive: isActive)
-        case .gallery:
-            FileGalleryView(browser: browser, operations: operations, activate: activate, focusRequest: focusRequest, isActive: isActive)
         }
     }
 

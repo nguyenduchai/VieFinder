@@ -1,29 +1,5 @@
 import SwiftUI
 
-struct FileGalleryView: View {
-    let browser: FileBrowserViewModel
-    let operations: FileOperationsViewModel
-    let activate: () -> Void
-    let focusRequest: Int
-    let isActive: Bool
-    private var selected: FileItem? { browser.items.first { browser.selection.contains($0.id) } }
-    var body: some View {
-        GeometryReader { geometry in
-            VStack(spacing: 0) {
-                if let selected {
-                    SelectedFilePreview(item: selected, minimumHeight: 60, maximumHeight: nil)
-                        .id(selected).frame(height: max(60, min(280, geometry.size.height * 0.58)))
-                } else {
-                    Label("Select a local file to preview", systemImage: "photo.on.rectangle")
-                        .foregroundStyle(.secondary).frame(height: max(50, geometry.size.height * 0.35))
-                }
-                Divider()
-                FileIconView(browser: browser, operations: operations, activate: activate, focusRequest: focusRequest, isActive: isActive)
-            }
-        }.accessibilityElement(children: .contain).accessibilityIdentifier("fileGallery")
-    }
-}
-
 /// A shallow parent/current hierarchy. Parent access is never requested or
 /// expanded recursively; inaccessible parents leave the current browser usable.
 struct FileColumnsView: View {

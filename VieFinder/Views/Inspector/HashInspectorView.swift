@@ -3,18 +3,10 @@ import SwiftUI
 struct HashInspectorView: View {
     let item: FileItem
     @State private var model = HashViewModel()
-    var defaultAlgorithm: HashAlgorithm = .sha256
 
     var body: some View {
         GroupBox("Hash") {
             VStack(alignment: .leading, spacing: 10) {
-                Picker("Algorithm", selection: $model.algorithm) {
-                    ForEach(HashAlgorithm.allCases) { Text($0.title).tag($0) }
-                }.disabled(model.isRunning).accessibilityIdentifier("hashAlgorithm")
-                if model.algorithm == .md5 {
-                    Text("MD5 is for compatibility only. Use SHA-256 for primary integrity checks.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
                 if HashViewModel.canHash(item) {
                     HStack {
                         Button("Calculate") { model.request() }.disabled(model.isRunning)
@@ -51,7 +43,6 @@ struct HashInspectorView: View {
         .task(id: model.requestID) {
             if let request = model.requestID { await model.calculate(item, request: request) }
         }
-        .onAppear { model.algorithm = defaultAlgorithm }
         .onDisappear { model.cancel() }
     }
 }

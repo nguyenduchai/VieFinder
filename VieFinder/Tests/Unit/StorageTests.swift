@@ -220,7 +220,7 @@ struct StorageTests {
         await second.start()
         let inactiveWorkspace = library.addWorkspace(name: "Inactive")
         let inactive = await library.container(for: inactiveWorkspace)
-        let browsers = [first.panes.panes[0].browser, first.panes.panes[3].browser, second.panes.panes[0].browser, inactive.panes[2].browser]
+        let browsers = [first.panes.panes[0].browser, first.panes.panes[1].browser, second.panes.panes[0].browser, inactive.panes[1].browser]
         for browser in browsers { await browser.navigate(to: root); browser.selection = [file] }
         storage.receive(NSWorkspace.didUnmountNotification, url: root)
         for browser in browsers {
@@ -230,9 +230,9 @@ struct StorageTests {
         }
         #expect(await library.flush())
         let saved = await store.archive
-        #expect(saved?.workspaces.first { $0.id == first.activeWorkspaceID }?.panes[3].url == root)
+        #expect(saved?.workspaces.first { $0.id == first.activeWorkspaceID }?.panes[1].url == root)
         #expect(saved?.workspaces.first { $0.id == secondWorkspace.id }?.panes[0].url == root)
-        #expect(saved?.workspaces.first { $0.id == inactiveWorkspace.id }?.panes[2].url == root)
+        #expect(saved?.workspaces.first { $0.id == inactiveWorkspace.id }?.panes[1].url == root)
     }
 
     @Test func iCloudSourceUsesGrantOrActualNativeSelectionAndCancelPreservesState() async {

@@ -119,7 +119,7 @@ struct EvidenceProtectionTests {
         await window.start()
         #expect(window.panes.panes.allSatisfy { $0.operations.evidence === library.evidence })
         let saved = try #require(await store.archive)
-        #expect(saved.version == 4 && saved.evidenceSources == initial)
+        #expect(saved.version == WorkspaceArchive.currentVersion && saved.evidenceSources == initial)
         await store.setFailure(true)
         await library.removeEvidence(try #require(initial.first?.id))
         #expect(library.evidence.sources == initial)
