@@ -1,177 +1,177 @@
+<div align="center">
+
+<img src="docs/images/icon.png" width="128" alt="VieFinder icon">
+
 # VieFinder
 
-Native macOS file browser, implemented in Swift and SwiftUI. The product was renamed from CaseFinder to **VieFinder** on 2026-11-19; earlier records in `PROGRESS.md`, `MASTER_SPEC.md` and `docs/` keep the old name. The bundle identifier stays `com.local.casefinder` so existing Workspaces, folder grants, Evidence Sources and settings in the app's sandbox container keep working. The app icon is an Icon Composer document (`VieFinder/AppIcon.icon`): Xcode builds the Liquid Glass icon for macOS 26+ and a standard `.icns` fallback for earlier systems. **2026-11-30:** PDF tools, archive/ZIP, OCR, Duplicate Finder, Folder Compare, saved searches, pane tabs, Gallery view, MD5/SHA-512 and the Diagnostics/Shortcuts settings were removed to keep the app focused (see ADR-021 follow-up in PROGRESS.md). The four-pane layout was restored on 2026-12-01. See [PROGRESS.md](PROGRESS.md) for verified status and [MASTER_SPEC.md](MASTER_SPEC.md) for the full roadmap.
+**A native, multi-pane file manager for macOS, written in Swift and SwiftUI.**
 
-## Languages
+Browse up to four folders side by side, move files through a safe transfer queue,
+protect evidence folders from accidental writes, and undo what you did, all on your Mac with no network calls.
 
-VieFinder ships in **English** and **Vietnamese**. Source strings are English; every interface string, menu, dialog and error message has a Vietnamese translation in `VieFinder/Localizable.xcstrings`. The app follows the macOS language (System Settings › General › Language & Region, including the per-app language list). **Settings › General › Interface language** can override it for VieFinder only (Same as macOS / English / Tiếng Việt); the choice applies the next time VieFinder opens. System-provided text such as file kinds and standard menu items follows the same language. Exported verification reports (TXT/CSV), log messages and on-disk names such as the Keep Both “ copy” suffix stay in English so records remain stable. The default Workspace created before localization keeps its stored name and is shown as “Workspace” / “Hồ sơ”. Tests run with the scheme language set to English.
+![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)
+![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
+![SwiftUI](https://img.shields.io/badge/UI-SwiftUI%20%2B%20AppKit-0A84FF)
+![No dependencies](https://img.shields.io/badge/dependencies-none-success)
+![Languages](https://img.shields.io/badge/lang-English%20%7C%20Ti%E1%BA%BFng%20Vi%E1%BB%87t-blueviolet)
+
+[Features](#features) · [Shortcuts](#keyboard-shortcuts) · [Build](#build-and-run) · [Tests](#tests) · [Docs](#documentation) · [Tiếng Việt](#tiếng-việt)
+
+</div>
+
+---
+
+## Features
+
+### 🗂 Browse
+- **One, two or four panes.** Each pane has its own folder, history, selection and view (List, Icons or Columns). Drag the dividers to resize, and zoom one pane with `⌘⇧↩`.
+- **Breadcrumb path bar.** Click a folder to jump to it, or type a path (`/…`, `~/…`, `file://…`). **Go to Folder** (`⌘⇧G`) suggests recent folders, Favorites and volumes.
+- **Filter as you type** (`⌥⌘F`): narrow the current folder by name, ignoring case and accents.
+- **Finder-style icons and columns:** Size, Kind, Date Modified/Created/Added and iCloud status. Right-click the header to pick columns.
+- **Live refresh:** panes update when files change on disk (FSEvents) and keep your selection.
+
+### 📦 Manage files
+- Copy, Cut, Paste, Duplicate, Rename, New Folder and Move to Trash, from the menu, context menu or drag and drop between panes.
+- **Conflict handling:** Replace, Keep Both, Skip or Cancel, with *Apply to all*. Replaced items go to the Trash and are never deleted outright.
+- **Transfer Queue:** up to two transfers run at once with real byte progress and speed, plus Cancel and Retry.
+- **File Shelf:** collect files from several folders, then copy or move them all to the active pane.
+- **Batch Rename** with a live preview: prefix/suffix, find & replace, date and counter rules.
+- **Activity Log & Undo** (`⌥⌘L`, `⌘Z`): every operation is recorded locally. Undo checks each item first and never overwrites anything.
+
+### 🔍 Inspect and search
+- **Quick Look** (Space) and an **Inspector** (`⌘I`) with file-system, image EXIF/GPS, media and PDF metadata.
+- **SHA-256 hashing** on demand, with optional hash verification after copies.
+- **Search** (`⌘F`) by name, extension, kind, size and modified date across the Workspace's folders. It reads metadata only, never file contents.
+- **Quick Open** (`⌃⌘P`): jump to any Workspace, recent folder, pane, Favorite or command.
+
+### 🛡 Workspaces and safety
+- **Workspaces** remember panes, history, layout and dividers. Each one can open in its own window, and the whole session is restored on relaunch.
+- **Storage policy** per Workspace: *Local Only*, *iCloud Allowed* or *Unrestricted*, checked before every write.
+- **Evidence Mode:** mark folders as read-only Evidence Sources, copy out with SHA-256 verification and export TXT/CSV reports.
+- **iCloud Drive and external volumes** in the sidebar, with capacity bars, eject, download-from-iCloud and safe recovery when a disk disconnects.
+- **Sandboxed** with per-folder access grants. No Full Disk Access, telemetry or network use.
+
+### 🎨 Native look
+- **Liquid Glass** toolbar and controls on macOS 26, with an opaque fallback on macOS 14–15.
+- Fully localized in **English** and **Tiếng Việt**. The interface follows the system language, or you can choose one in Settings.
+
+---
+
+## Keyboard shortcuts
+
+| Action | Shortcut | | Action | Shortcut |
+| --- | :---: | --- | --- | :---: |
+| New Window | `⌘N` | | One / Two / Four panes | `⌘1` / `⌘2` / `⌘4` |
+| Open Folder… | `⌘⇧O` | | Horizontal split | `⌘⇧2` |
+| Go to Folder… | `⌘⇧G` | | Zoom / restore pane | `⌘⇧↩` |
+| Back / Forward | `⌘[` / `⌘]` | | Next / previous pane | `⌃⇥` / `⌃⇧⇥` |
+| Enclosing Folder | `⌘↑` | | Show Inspector | `⌘I` |
+| Refresh | `⌘R` | | Show Sidebar | `⌃⌘S` |
+| New Folder | `⌘⇧N` | | Filter current folder | `⌥⌘F` |
+| Duplicate | `⌘D` | | Search | `⌘F` |
+| Undo / Redo | `⌘Z` / `⌘⇧Z` | | Quick Open / Commands | `⌃⌘P` |
+| Activity Log | `⌥⌘L` | | New Workspace | `⌘⌥N` |
+| Quick Look | `Space` | | Show Main Window | `⌘0` |
+
+---
 
 ## Requirements
 
-- macOS 14.0 or later.
-- Xcode with the macOS SDK and a Swift 6 compiler. The current validation environment is recorded in `PROGRESS.md`.
-- No third-party dependencies, package installation, network services, or developer-specific paths.
+| | |
+| --- | --- |
+| **macOS** | 14.0 Sonoma or later (Liquid Glass on macOS 26+) |
+| **Xcode** | A version with the macOS SDK and Swift 6 compiler |
+| **Dependencies** | None: no packages, services or network access |
 
-## Open and run
+## Build and run
 
-Open `VieFinder.xcodeproj`, select the shared **VieFinder** scheme and **My Mac**, then Run. Automatic signing is configured; choose your own development team if Xcode requests one. For a local command-line build, ad-hoc signing requires no team:
+**In Xcode:** open `VieFinder.xcodeproj`, choose the **VieFinder** scheme and **My Mac**, then press **Run** (`⌘R`). If Xcode asks, pick your own development team.
 
-```sh
+**From the command line** (ad-hoc signed, no team needed):
+
+```bash
 xcodebuild -project VieFinder.xcodeproj -scheme VieFinder \
-  -configuration Debug -destination 'platform=macOS' \
-  -derivedDataPath "${TMPDIR:-/tmp}/VieFinderBuild/DerivedData" CODE_SIGN_IDENTITY=- build
-
-open "${TMPDIR:-/tmp}/VieFinderBuild/DerivedData/Build/Products/Debug/VieFinder.app"
+  -configuration Release -destination 'platform=macOS' \
+  -derivedDataPath "${TMPDIR:-/tmp}/VieFinderBuild/DerivedData" \
+  CODE_SIGN_IDENTITY=- clean build
 ```
 
-The app restores its browser windows, or opens one empty window on a fresh store. Standard macOS commands provide About, Settings (`⌘,`), Hide, Quit, Edit, and Window behavior. **File → Show Main Window** (`⌘0`) raises the most recently active browser window. Closing the final browser window invokes normal Quit and saves that window for the next launch.
+```bash
+open "${TMPDIR:-/tmp}/VieFinderBuild/DerivedData/Build/Products/Release/VieFinder.app"
+```
 
-## Browse files
+> [!TIP]
+> Keep build products outside iCloud or other synced folders. Finder metadata injected by sync providers can make code signing reject the app bundle.
 
-- Choose **File → Open Folder…** (`⌘⇧O`), the **Open Folder…** button in an empty pane, or **Open Folder…** from the folder menu at the start of a pane's path field, then select a directory in the native chooser.
-- Desktop, Documents, and Downloads appear under Favorites. The first visit to a location outside an existing grant opens the system chooser at that location. The app always uses the folder actually chosen.
-- The native list shows Name, Size, Kind, and Date Modified, with folders first and natural filename ordering. Hidden entries are omitted. The listing is shallow; it does not recursively inspect folders or read file contents.
-- Double-click a folder to navigate. Double-click a file, package, or symbolic link to open it with its default macOS application. **File → Open** (`⌘O`) opens the selected item.
-- Each pane shows its location as a breadcrumb of the last three folders; click a folder name to go there. Click the free space in the breadcrumb (or the current folder's name) to type an absolute path, `~/path`, or `file://` URL and press Return; Escape cancels. **Go → Go to Folder…** (`⌘⇧G`) opens the same entry with suggestions from folders this window has visited, Favorites and mounted volumes (accent-insensitive, ↑↓ to choose, Tab to complete); a path outside existing grants still goes through the macOS folder chooser. Use Back (`⌘[`), Forward (`⌘]`), Enclosing Folder (`⌘↑`), or **Go → Refresh** (`⌘R`) to navigate. The pane's folder menu also lists the enclosing folders.
-- **View → Filter Current Folder** (`⌥⌘F`) or the filter button in the breadcrumb narrows the listed items by name as you type (case- and accent-insensitive). It never searches subfolders, hides selected items that no longer match, shows "N of M items", and clears when the pane navigates elsewhere. Escape or ✕ closes it.
-- Empty, loading, and error states are visible. Failed navigation preserves the last successful folder and history. If access is denied, use Choose Folder to grant that location through the system chooser.
+## Tests
 
-User-selected read/write access is retained using local app-scoped security bookmarks. Relaunch restores saved folder grants and pane paths; missing/revoked grants show a recovery message and can be granted again through the native chooser. macOS may still deny a protected location. There is no Full Disk Access request. Opening a file in another editor gives that application its normal behavior; this app does not make an external editor read-only.
+The shared scheme runs hosted **Swift Testing** unit tests and native **XCTest** UI tests:
 
-## Manage files
-
-Select files in the list, then use the context menu or File menu:
-
-- **Copy To… / Move To…** chooses the destination using the native folder panel.
-- **Edit → Copy / Cut / Paste** (`⌘C`, `⌘X`, `⌘V`) works when the file table has focus. Cut changes no files until Paste. In the path/name fields these commands edit text normally.
-- **Rename…**, **Duplicate** (`⌘D`), **New Folder…** (`⌘⇧N`), and **Move to Trash…** operate on the selection/current folder. Trash asks for confirmation; recover items using Finder's Trash.
-- Conflicts offer **Replace, Keep Both, Skip, Cancel**, with **Apply to all** for this batch. Keep Both is the default. Replace retains the old destination in Trash and replaces folders in full; it does not merge their contents. Recover replaced items by dragging them out of Finder’s Trash; automatic Put Back is not supported for staged replacements.
-- Drag one or more files onto a folder row or the table background. The footer and native drag cursor preview the action. Same-volume drops default to Move; cross-volume drops default to Copy. Hold Option for Copy. Dragging out advertises Copy. Grant the source/destination folders if macOS denies access.
-
-Operations execute off the UI thread. Copy/Move/Duplicate/Paste/drop use the shared Transfer Queue with up to two independent workers and lock their originating pane; other panes can browse and enqueue transfers. Completed/skipped counts and errors appear in the originating pane. Normal Quit is refused until the operation/conflict finishes. The bottom Transfer Queue shows actual copy data bytes, speed, Cancel Transfer, Retry and Clear Completed. Pause/resume, permanent deletion and general Undo are unavailable. If rollback fails, the error gives a retained staging location for manual recovery. Force quit/power loss and concurrent external filesystem changes cannot be made transactional by this foundation.
-
-**File → Batch Rename…** adds explicit preview, prefix/suffix, literal find/replace, original filename, date and counter rules for selected siblings. No name changes before Apply. Targets must be free; errors/cancellation attempt checked reverse renames, with remaining paths shown if recovery fails. **Undo Batch** is available within the open sheet only and requires unchanged entries/free original names. See [Batch Rename](docs/batch-rename.md) for composition, counter order and limits.
-
-## Documents Workspace
-
-On macOS 26 and later the window uses the system's Liquid Glass materials for its navigation layer: the native toolbar, each pane's navigation capsules (pane badge with Back/Forward, folder menu with path field and filter) and the floating Shelf/Transfers bar. File lists, previews and the Evidence band stay opaque. The sidebar and Inspector use the system's standard split-view columns, so they follow whatever appearance the installed macOS gives them. The window subtitle shows the Workspace name and storage policy. On macOS 14–15 the same layout keeps the earlier opaque styling and a docked drawer.
-
-New Workspaces open with two panes side by side, Inspector on the right and File Shelf below. A window shows one, two or four panes; each pane keeps one folder view with its own history and view mode. **Zoom Active Pane / Restore Pane Layout** (`⌘⇧Return`) temporarily enlarges one pane. Workspaces saved with pane tabs open with the tab that was showing; Workspaces saved while only two panes existed gain two empty panes.
-
-**View → File View** selects List, Icons or Columns (a saved Gallery view opens as List). Columns show the parent/current hierarchy. Space opens Quick Look; the Inspector previews the selected local file.
-
-Files and folders show the icons macOS uses for them (document types, app icons, custom folder icons); items in an Evidence Source add a small lock badge. Right-click the List header, or use **View → Show Columns**, to choose Size, Kind, Date Modified, Date Created, Date Added and iCloud; the choice applies to every pane. The iCloud column (shown in folders with iCloud items) uses Finder-style badges — cloud-only (click to download), downloading, uploading, synced, update pending and sync issue; without that column the badge follows the name. Each pane refreshes by itself when items in its folder are added, removed, renamed, modified or change iCloud state (FSEvents), keeping the selection and path draft.
-
-**File Shelf** collects references to selected files from multiple folders, up to 1,000 per window/session. Collection and Remove References keep original files. Choose a destination pane, then **Copy/Move to Active Pane…**, inspect the captured sources/destination and confirm. The existing transfer engine handles conflicts, policy, Evidence, staging and Retry. Each collected source is checked again on every attempt; changed or missing files must be collected again. Move from Evidence and writes into Evidence remain blocked. Shelf references are not saved across launch. Shelf and Transfers share the lower drawer; enqueue brings Transfers forward. While its panel has nothing to show, the drawer collapses to a one-line strip with **Add Selection**, a short status, **Details** and **Hide**; it expands again when the Shelf receives files or a transfer starts, and **Details / Collapse** toggles it manually for the session.
-
-**Search** (`⌘F`, toolbar magnifier) opens inside the window and searches file names and metadata in the folders open in the Workspace's panes, or in the active pane's folder. File contents are never read. **Tools → Commands…** (`⌃⌘P`) is Quick Open: type part of a name to jump to a Workspace, a recently visited folder, an open pane or a Favorite, with the active pane's available commands listed below. Start with `>` to list only commands.
-
-Workspace archive v4 reads earlier v1–v3 sessions. Before the first v4 write, the store retains exact legacy archive bytes in a mode-0600 `workspaces.pre-v4-<UUID>.json` alongside the private archive. Older applications reject v4; restore the corresponding pre-migration Workspace backup when rolling back an application version. The implementation adds no Pause/Resume, Merge/Sync, generic Undo, remote client or natural-language parser. See [ADR-019](docs/adr/ADR-019-documents-workspace-presentation.md) for scope and limits.
-
-## Multiple panes
-
-- **View → One Pane** (`⌘1`), **Vertical Split** (`⌘2`, side by side) **Horizontal Split** (`⌘⇧2`, top/bottom) or **Quad Pane** (`⌘4`) chooses the layout. Drag the native dividers to resize; Quad's two rows have independent vertical dividers. Two-column layouts require a window at least 1000 points wide.
-- Each pane keeps its own folder, path draft, history, selection, loading/error state, and operation status. Switching layouts keeps every hidden pane's state in memory.
-- Click a pane's path/list or its numbered badge to activate it. With two or more panes, the active pane has an accent line along its top edge and a filled number badge. `⌃Tab` / `⌃⇧Tab` cycles visible panes. Global File/Go commands and Favorites follow that pane. Each pane has a single navigation row: badge, Back, Forward, folder menu, path field and filter; the window toolbar holds only Workspace-wide controls.
-- Drag selected files onto another pane's table background or folder row. The destination previews and performs the same Phase 2 Copy/Move rules and conflict handling. Both affected listings refresh. Cut in one pane and Paste in another uses the shared clipboard intent.
-- A sibling refresh keeps surviving selections and history. A pane viewing a folder moved/renamed/trashed elsewhere shows an error at its original path. External changes still need Refresh.
-
-Layout changes are unavailable while an operation or native chooser/dialog is pending. Folder choosers wait until a batch finishes, preventing competing sheets; paths/history and folder double-click navigation in other panes remain available. If a layout hides the active pane, Pane 1 becomes active. Each Workspace saves its layout, paths, history, active pane and divider proportions. Table scroll/column positions and selection are not persisted across launch.
-
-## Workspaces
-
-Use **Workspace → New Workspace…** (`⌘⌥N`) or the sidebar button, enter a unique name, and Save. The sidebar and Workspace menu switch the active Workspace within the existing window. Each Workspace has four independent panes, including hidden panes. Rename/Delete act on the active Workspace; Delete asks for confirmation and keeps all documents on disk. Deleting the last Workspace creates an empty Local Only Workspace.
-
-Workspace state is saved locally and atomically in the app’s sandboxed Application Support directory as `workspaces.json`. Quit waits for the latest save; reopening restores the last active Workspace, paths, Back/Forward history, layout, active pane and divider proportions. Missing folders retain their saved paths and offer Choose Folder. Save errors expose Retry Save. Invalid/unsupported files are preserved with Retry Load; the app never silently resets them. Abrupt termination can lose the most recent pending state change.
-
-Every new Workspace uses **Local Only**. **Workspace → Storage Policy** offers Local Only, iCloud Allowed and Unrestricted. Policy is checked before writes, including Paste and drag/drop. Local Only blocks recognized cloud destinations; iCloud Allowed permits recognized iCloud but blocks other recognized cloud roots. A blocked write explains how to choose a local destination or explicitly change policy. No policy grants OS permissions. Recognition cannot cover every custom synchronization folder; see [storage policy and limits](docs/storage-policy.md). The Phase 6 storage sources preserve these policy checks; see below.
-
-Workspace switching/policy changes wait for pending file operations, navigation and dialogs.
-
-## Multiple windows
-
-- **File → New Window** (`⌘N`) opens an unopened Workspace. If every Workspace already has a window, it creates a uniquely named empty Local Only Workspace.
-- **Workspace → Open Workspace in New Window** opens a chosen Workspace in another window. A Workspace's sidebar context menu also offers **Open in New Window**.
-- Each Workspace can have one open window. Choosing a Workspace already open elsewhere raises its existing window and keeps the caller's state. Unopened Workspaces can still be selected within the current window.
-- Each window keeps its own layout, pane paths/histories/selections, active pane, divider proportions, position, size and sidebar visibility. Native File/Go/View/Workspace commands follow the key browser window. Browser commands are disabled while Settings has focus; text fields retain native editing commands.
-- **View → Show Sidebar** (`⌃⌘S`) and the native sidebar toolbar button affect only the current window; visibility is restored with its session.
-- Use the standard **Window** menu to bring a window forward, minimize or zoom it. Closing one of several browser windows keeps the others running and retains its Workspace; that explicitly closed window is omitted from session restoration.
-- Normal Quit waits for one shared writer and preserves every open window. Relaunch restores their Workspace state and frames, then raises the last active window. Frames are fitted to available screen work areas if displays have changed. Closing the last browser window uses the same awaited Quit behavior.
-
-One app-wide queue schedules transfers; legacy destructive commands, Copy as Evidence and report export retain exclusive mutation admission. A pending file chooser/name/Trash dialog also prevents competing mutation/chooser entry points until resolved. Other windows may browse; operation completion refreshes affected cached panes in other windows and inactive Workspaces. Cut/Paste shares the same owned clipboard intent. Folder/destination panels and conflict/name/Trash dialogs stay with their originating window. Finish pending loading/operations/dialogs before closing their window or quitting. New Window is unavailable during pending interactions. Save/load errors retain the Phase 4 recovery behavior, including restoration of all saved windows after Retry Load. No additional filesystem entitlement is required.
-
-## iCloud Drive and mounted volumes
-
-The sidebar has collapsible **Workspaces** (＋ creates one), **Favorites**, **Evidence Sources** (every protected source, with a lock), and **Locations** sections, and a storage-policy chip at the bottom that changes the active Workspace's policy. **Locations** lists iCloud Drive and volumes already mounted by macOS, each with a thin capacity bar and free space from system metadata (contents are never scanned); removable volumes show an Eject button. Volume names and classifications come from system metadata. USB drives, SSDs, hard disks and cards appear when mounted; the app does not guess hardware transport from a name. Mount/unmount/rename events update every window. The refresh button on the Locations header retries discovery. Choosing a source uses the same native permission panel and saved bookmarks as other folders.
-
-**iCloud Drive** is available from Storage and Go. It opens the system folder panel at an account-relative location hint unless that location already has a grant. If the hint is unavailable, choose iCloud Drive in the panel; account and service availability belong to macOS. Cancelling keeps the current folder. The app has no custom sync engine or app iCloud container entitlement.
-
-For items that macOS identifies as ubiquitous, the native table adds an **iCloud** column. Public metadata may report Cloud only, Downloading, Available locally, Local copy; update pending, Uploading or Sync issue. Missing metadata stays unavailable. Visible panes refresh already-listed cloud metadata every five seconds; no document-content reads, recursive scans, provider indexing or made-up percentage occur. The status cell's help text exposes a reported error/conflict reason.
-
-Select a cloud item and use **File → Download from iCloud**, or its context menu. Opening a known cloud-only item also requests download. A request reports only that macOS accepted the request; open again after it is available locally. The system manages download/upload, connectivity and account/quota failures. Copy/Move still use explicit commands and the Workspace's existing storage policy.
-
-If a volume disappears, affected panes clear stale rows and selection, keep their saved paths/history, and show **Volume disconnected**. Other folders/windows remain usable. Reconnect the disk, refresh Storage if needed, then click **Retry**. A remounted path is not an identity guarantee; inspect the source before repeating a mutation. A batch involving that source/destination stops at the existing safe cancellation boundaries and shows its error. Foundation's internal copy cannot be interrupted in its middle. Completed items remain completed; pending Cut items remain available. Restart desired operations explicitly after checking any reported recovery path. There is no automatic replay. Queued copies support cooperative cancellation during data callbacks and explicit Retry; legacy/Evidence copy cancellation retains its existing boundaries. On this validation host, ExFAT rejects the exclusive rename commit required by the existing safety engine, so Copy and other staged writes can report Operation not supported. The app fails safely and keeps originals; it does not use a fallback that could overwrite a concurrent entry. APFS Copy and folder writes are validated. See PROGRESS.md for exact tested limits.
-
-## Tests and Release build
-
-```sh
+```bash
 xcodebuild -project VieFinder.xcodeproj -scheme VieFinder \
   -configuration Debug -destination 'platform=macOS' \
   -derivedDataPath "${TMPDIR:-/tmp}/VieFinderBuild/DerivedData" \
-  -resultBundlePath "${TMPDIR:-/tmp}/VieFinderBuild/FoundationTests.xcresult" \
+  -resultBundlePath "${TMPDIR:-/tmp}/VieFinderBuild/Tests-$(date +%s).xcresult" \
   CODE_SIGN_IDENTITY=- test
-
-xcodebuild -project VieFinder.xcodeproj -scheme VieFinder \
-  -configuration Release -destination 'platform=macOS' \
-  -derivedDataPath "${TMPDIR:-/tmp}/VieFinderBuild/DerivedData" CODE_SIGN_IDENTITY=- build
 ```
 
-Use a new result-bundle path on each test run; Xcode does not overwrite an existing `.xcresult`. UI tests require a logged-in graphical macOS session with permission to run Xcode UI automation. Unit tests use isolated, disposable preferences domains and synthetic temporary directories. Browser UI tests obtain a folder grant through the native chooser and open one synthetic text file in its default app; they do not terminate that external application or touch existing documents. Test input preserves the clipboard and works independently of the active input method. The Settings tests restore the original Activity Log retention.
+Unit tests use disposable preference domains and temporary folders. UI tests need a logged-in graphical session with permission for Xcode UI automation.
 
-Keep build products outside cloud/File Provider-managed source folders: injected Finder metadata can make code signing reject generated app bundles. The commands above use temporary local storage; Xcode's default DerivedData location is also appropriate. Ad-hoc signing is for local validation; Xcode disables Hardened Runtime for this signing mode even though it is enabled in the project's normal signing configuration.
+## Project structure
 
-## Settings and local diagnostics
+```text
+VieFinder/
+├── App/            App entry point, menu commands, window coordinator
+├── Models/         Sendable value types (files, Workspaces, transfers, journal…)
+├── ViewModels/     @MainActor observable state per window, pane and tool
+├── Views/          SwiftUI views: MainWindow, FilePane, Sidebar, Inspector, …
+├── Services/       Actors for file system, bookmarks, hashing, search, volumes…
+├── QuickLook/      Quick Look panel and inline preview
+├── Utilities/      Icons, glass styling, conflict naming helpers
+├── Tests/          Unit/ (Swift Testing) and UI/ (XCTest)
+├── AppIcon.icon    Icon Composer document (Liquid Glass + .icns fallback)
+└── Localizable.xcstrings   English + Vietnamese strings
+docs/               Architecture, ADRs, feature guides, progress log
+```
 
-Settings (`⌘,`) has four sections: General (including Interface language), Appearance, File Operations and Storage (Chung, Giao diện, Thao tác tệp, Lưu trữ). Defaults apply to new Workspaces; saved presentation and policies remain authoritative. Optional Copy/Duplicate verification compares SHA-256 hashes. File Operations also sets how long the Activity Log keeps entries and can clear it. See [Settings](docs/settings.md).
+Swift 6 strict concurrency and warnings-as-errors are enabled. Views never touch `FileManager` directly; all file system work runs in service actors off the main thread.
 
-Diagnostics use Apple's `OSLog.Logger` (subsystem = bundle identifier, category `application`) at a fixed Info threshold; there is no logging setting. Use Console.app or `log stream --predicate 'subsystem == "com.local.casefinder"'`. There are no custom log files, telemetry or remote upload.
+## Documentation
 
-## Activity Log and Undo
+| Topic | Document |
+| --- | --- |
+| Architecture overview | [docs/architecture.md](docs/architecture.md) |
+| Architecture decisions | [docs/adr/](docs/adr/) |
+| Settings | [docs/settings.md](docs/settings.md) |
+| Transfer Queue | [docs/transfers.md](docs/transfers.md) |
+| Batch Rename | [docs/batch-rename.md](docs/batch-rename.md) |
+| Search | [docs/search.md](docs/search.md) |
+| Evidence Mode | [docs/evidence-mode.md](docs/evidence-mode.md) |
+| Storage policy | [docs/storage-policy.md](docs/storage-policy.md) |
+| Verified status and test log | [docs/PROGRESS.md](docs/PROGRESS.md) |
+| Original product spec (Vietnamese) | [docs/MASTER_SPEC.md](docs/MASTER_SPEC.md) |
 
-Every rename, batch rename, move, copy, duplicate, new folder, Trash and Evidence copy is recorded in a local Activity Log (this Mac only, 30/90/180/365 days). The drawer's **Activity** tab lists recent operations; **Edit → Activity Log…** (`⌥⌘L`) opens a window with filters, details and CSV export. **Edit → Undo / Redo** (`⌘Z` / `⇧⌘Z`) reviews the 50 most recent operations within 7 days: each item is checked (identity, size, modification date, original name free) before and while undoing, changed items are left alone, nothing is overwritten and Evidence Sources are never written. Evidence copies and operations that replaced an existing item are not undone automatically. It is an operational log, not a legal audit trail.
+## Privacy and limits
 
-## Architecture and scope
+- Everything runs locally. Logs go to Apple's unified log only (`log stream --predicate 'subsystem == "com.local.casefinder"'`).
+- Evidence Mode is **app-level** protection, not a hardware write blocker or a legal chain-of-custody tool.
+- The Activity Log is an operational record, not a legal audit trail.
+- ExFAT volumes reject the exclusive rename that safe writes rely on, so VieFinder refuses those writes rather than risk overwriting files. APFS is fully supported.
 
-See [architecture](docs/architecture.md), [SwiftUI strategy](docs/adr/ADR-001-swiftui-appkit-strategy.md), and [application architecture](docs/adr/ADR-002-application-architecture.md).
+> [!NOTE]
+> The app was renamed from **CaseFinder** to **VieFinder** on 2026-11-19. The bundle identifier stays `com.local.casefinder` so existing Workspaces, folder grants and settings keep working. Older records in `docs/` still use the old name.
 
-The app is sandboxed with user-selected **read/write** file access and app-scoped security bookmarks. See [ADR-004](docs/adr/ADR-004-file-operations-and-write-access.md) for operations/permissions and [ADR-005](docs/adr/ADR-005-independent-panes-and-native-splits.md) for independent panes; ADR-003 records the previous read-only phase. See [ADR-006](docs/adr/ADR-006-workspaces-persistence-and-storage-policy.md) for Workspace persistence, bookmarks, native divider restoration and policy. See [ADR-007](docs/adr/ADR-007-window-ownership-and-session-restoration.md) for window ownership, command routing, native lifecycle and version 1 → 2 session migration. See [ADR-008](docs/adr/ADR-008-storage-sources-and-availability.md) for storage discovery, permissions, volume-loss recovery and public iCloud metadata. See [ADR-009](docs/adr/ADR-009-system-preview-and-selection-metadata.md) for system Quick Look and the selected-item Inspector. See [ADR-010](docs/adr/ADR-010-explicit-streaming-hashes.md) for explicit streaming hashes. See [ADR-011](docs/adr/ADR-011-application-evidence-protection.md) for Evidence Mode. See [Transfer Queue](docs/transfers.md) and ADR-012 for Phase 10. See [Folder Compare](docs/folder-compare.md) for Phase 11. See [Duplicate Finder](docs/duplicate-finder.md) and ADR-014 for Phase 12. See [Batch Rename](docs/batch-rename.md) and [ADR-015](docs/adr/ADR-015-reviewed-batch-rename.md) for Phase 13.
+---
 
-## Quick Look and Inspector (Phase 7)
+## Tiếng Việt
 
-Select an item in a file table and press **Space**, or choose **File → Quick Look** / the context menu, to use macOS Quick Look. Space/Escape dismiss the system panel; supported previews and controls depend on macOS. Path fields retain ordinary Space input. Preview follows the owning window's active pane; empty/unavailable selection closes it. Cloud-only items need the existing explicit **Download from iCloud** command before preview. Quick Look waits when only Uploading or an unknown/error status is reported, because those values alone do not confirm local content availability.
+**VieFinder** là trình quản lý tệp gốc cho macOS, viết bằng Swift và SwiftUI, giao diện đầy đủ tiếng Việt.
 
-Use **Command-I**, **View → Show Inspector** or the toolbar Inspector button to show metadata at the right. Visibility is saved per Workspace. Select one entry for General and File System attributes; images add dimensions/format and available camera/EXIF/GPS, media adds readable track information, and PDFs add page count/version. Missing values are unavailable; protected/corrupt content shows a notice. Multiple selection shows its count. Directory sizes and symlink target content are not computed. Selection changes cancel old reads; there is no automatic content inspection of the entire folder or automatic cloud download.
+- **1, 2 hoặc 4 ô duyệt** song song, mỗi ô có thư mục, lịch sử và chế độ xem riêng (Danh sách, Biểu tượng, Cột).
+- **Sao chép, di chuyển, đổi tên hàng loạt** qua hàng đợi an toàn: có xem trước, xử lý trùng tên, và **Hoàn tác** (`⌘Z`) sau khi kiểm tra từng tệp.
+- **Hồ sơ (Workspace)** lưu bố cục và thư mục, khôi phục khi mở lại. Mỗi hồ sơ có **chính sách lưu trữ** riêng: chỉ cục bộ, cho phép iCloud hoặc không giới hạn.
+- **Chế độ Chứng cứ:** khóa thư mục chỉ đọc, sao chép kèm kiểm tra SHA-256 và xuất báo cáo TXT/CSV.
+- **Tìm kiếm** theo tên và thuộc tính, **Quick Look**, **Inspector**, **Nhật ký hoạt động**.
+- Chạy hoàn toàn trên máy: không theo dõi, không gửi dữ liệu ra ngoài.
 
-Quick Look and Inspector keep their selection-based behavior. The Evidence, transfer and Search tools are described below; see PROGRESS.md for verified results and limits.
-
-## Hash (Phase 8)
-
-Select one regular local file, show Inspector with **Command-I**, then click **Calculate** to compute SHA-256. Hashing starts only on that action. **Cancel** stops the read at a chunk boundary and discards partial results. **Copy Hash** copies only the displayed lowercase hexadecimal value. Results include their calculation time; recalculate after a file changes.
-
-Reads run outside the UI thread in chunks of at most 1 MiB, with actual byte progress. Folders, packages, symbolic links and special files are excluded. Cloud items need confirmed local availability through the existing explicit download flow. A detected edit, replacement or removal while reading fails visibly and keeps no digest. These checks are not a filesystem snapshot and do not prevent an external writer.
-
-Changing selection/pane/Workspace, hiding Inspector or closing its view cancels the read and clears transient results. Other windows have independent hash controls. Results are not saved or automatically restored. Inspector hashing remains an explicit read. Copy verification and reports are supplied separately by Phase 9 as described below.
-
-## Evidence Mode
-
-Phase 9 adds app-wide Evidence Sources, read-only lock badges, protected write commands, Copy as Evidence with SHA-256 verification, and TXT/CSV reports. See [Evidence Mode](docs/evidence-mode.md) for use and limits, and [ADR-011](docs/adr/ADR-011-application-evidence-protection.md) for the architecture. This is app-level protection, not a hardware write blocker or legal evidentiary claim. Phase 10 adds the separate Transfer Queue described below while preserving this verification workflow.
-
-
-## Transfer Queue (Phase 10)
-
-The bottom queue opens on Copy/Move/Duplicate/Paste/drop and is shared across browser windows. Use **View → Show Transfer Queue** to reopen it. Up to two independent tasks run concurrently; overlapping source/target paths wait. Rows show actual data bytes and measured speed. Preparing/metadata/same-volume rename work has no fabricated byte percentage. Cancel Transfer waits for safe cleanup; Retry creates a fresh checked attempt, and Clear Completed removes finished/skipped history. A failed task retains its error and does not automatically replay. History lasts only for this session; panel visibility is saved per Workspace; no task is persisted or automatically restarted. See [transfer behavior and limits](docs/transfers.md).
-
-
-## Search (Phase 14)
-
-Use **Tools → Search**, **⌘F** or the toolbar Search button. Search opens inside the window. Workspace scope searches the folders open in the Workspace's panes; Current Folder searches the active pane. It combines a literal case/accent-insensitive filename, extension, kind, byte bounds and inclusive UTC modified-day filters, reads metadata only and never follows links. Show in Pane validates the result and returns to the originating pane. Saved searches were removed on 2026-11-30. See [Search](docs/search.md).
+Mở `VieFinder.xcodeproj` trong Xcode và bấm **Run**. Ngôn ngữ giao diện chọn được tại **Cài đặt › Chung › Ngôn ngữ giao diện**.

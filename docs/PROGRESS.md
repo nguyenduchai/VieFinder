@@ -20,7 +20,7 @@ MASTER_SPEC.md was read completely with PROGRESS.md, the current tree, architect
 - **Existing architecture:** Sendable values/protocols, service actors, an owner-window MainActor ViewModel and native SwiftUI sheet. Native panels stay with the owner. Writes hold the existing global operation lease through completion, cleanup and pane refresh. Existing Evidence and storage-policy guards check actual destinations before staging and commit. No plan, listing, output draft or executable job replays after launch.
 - **Output safety:** read-only source descriptors and source-change checks; private owned staging; exclusive new-name commit; existing files/links/directories refused. Cancellation or invalidation does not publish partial trees or overwrite an output. A successful commit remains successful if cancellation arrives afterward.
 
-PDF composition uses Apple PDFKit, ImageIO and Core Graphics. Archives use macOS system libarchive.2 through a small system C module declaring the public interfaces used. No third-party implementation, binary, package dependency, subprocess, network feature or new entitlement was added. See [document tools](docs/document-tools.md), [architecture](docs/architecture.md) and [ADR-018](docs/adr/ADR-018-new-document-derivatives-and-system-archives.md).
+PDF composition uses Apple PDFKit, ImageIO and Core Graphics. Archives use macOS system libarchive.2 through a small system C module declaring the public interfaces used. No third-party implementation, binary, package dependency, subprocess, network feature or new entitlement was added. See document tools (removed), [architecture](architecture.md) and ADR-018 (removed).
 
 ## Fixes verified before completion
 
@@ -203,7 +203,7 @@ Evidence: ignored build/ui52-20261106-122414/ contains frozen-source-inputs.json
 
 ## Runtime QoS investigation and rerun — 2026-11-07
 
-**Diagnosis: all 19 baseline warnings analyzed; no CaseFinder-owned blocking path found. New full regression: PARTIAL, awaiting recovery of the host XCTest session.** Production source, tests, scheme, entitlements and all 139 frozen code/project inputs are unchanged. Only this status document and the new [runtime QoS analysis](docs/qos-runtime-analysis.md) changed in source documentation.
+**Diagnosis: all 19 baseline warnings analyzed; no CaseFinder-owned blocking path found. New full regression: PARTIAL, awaiting recovery of the host XCTest session.** Production source, tests, scheme, entitlements and all 139 frozen code/project inputs are unchanged. Only this status document and the new runtime QoS analysis (removed) changed in source documentation.
 
 The legacy UI52-01 test summaries retain call stacks that the modern summary does not show. Every warning includes Foundation's `NSConditionLock lockWhenCondition:beforeDate:` called by AppKit's `_getDataDetectorsScanner`. Correct symbolication matched recorded image UUIDs and relative offsets; old absolute ASLR addresses were not reused across processes.
 
@@ -242,7 +242,7 @@ The installed `/Applications/CaseFinder.app` remains byte-for-byte/file-mode ide
 
 Actual Workspace archive and preferences bytes/modes match their pre-run snapshots; original OCR index inventory is unchanged. CaseFinder and this task's runners are closed. No Release rebuild or replacement was performed because no application code changed. No subsequent feature phase, commit or push was started.
 
-Private raw stacks, logs, samples, control project, xcresults and original-state snapshots are under `~/Library/Caches/CaseFinder-QoS-20261107-053303/`. Ignored `build/qos-20261107-053303/` contains reviewed classification, test summaries and integrity checks. [The analysis](docs/qos-runtime-analysis.md) records all 19 test names, the symbolication method, application review and limitations. **The new complete-suite rerun remains pending; this follow-up is not recorded as a full test pass.**
+Private raw stacks, logs, samples, control project, xcresults and original-state snapshots are under `~/Library/Caches/CaseFinder-QoS-20261107-053303/`. Ignored `build/qos-20261107-053303/` contains reviewed classification, test summaries and integrity checks. The analysis (removed) records all 19 test names, the symbolication method, application review and limitations. **The new complete-suite rerun remains pending; this follow-up is not recorded as a full test pass.**
 
 
 ## Approved Documents Workspace implementation — 2026-11-07
@@ -257,7 +257,7 @@ List retains NSTableView; Icons use NSCollectionView, Columns show a bounded par
 
 Shelf contains session-only metadata references. A native review binds sources/destination/Workspace/pane/tab; transfer starts after sheet dismissal and rechecks every source attempt through the existing queue, conflict, policy, Evidence, staging and commit pipeline. Collection/removal keeps originals. Archive v4 adds validated tabs and Shelf visibility while reading v1–v3; exact legacy bytes are backed up privately as `workspaces.pre-v4-<UUID>.json` before the first v4 write. Older applications require the corresponding old archive when rolling back.
 
-No third-party dependency, entitlement expansion, Pause/Resume, queue reordering, generic Undo, Merge/Sync, destructive duplicate cleanup, SFTP, language parser, custom sidebar grouping or expansion beyond four panes. See [ADR-019](docs/adr/ADR-019-documents-workspace-presentation.md), [architecture](docs/architecture.md) and the [implementation report](docs/design/documents-workspace-implementation-2026-11-07.md).
+No third-party dependency, entitlement expansion, Pause/Resume, queue reordering, generic Undo, Merge/Sync, destructive duplicate cleanup, SFTP, language parser, custom sidebar grouping or expansion beyond four panes. See [ADR-019](adr/ADR-019-documents-workspace-presentation.md), [architecture](architecture.md) and the implementation report (removed).
 
 ### Final validation
 
@@ -281,7 +281,7 @@ Final UI coverage includes native defaults/tabs/restoration/view modes/zoom/pale
 
 ### Runtime warnings and delivery limits
 
-All-02 retains **24 QoS runtime warning summaries**, distinct from **42 actual runtime events**. Every event includes the same Foundation `NSConditionLock` / AppKit Data Detectors scanner wait, verified by image UUID/relative offset. Exact final Debug-image symbolication shows application bootstrap frames; one event also passes through the existing `FileTableView.Coordinator.focusIfRequested` → native first-responder path. That source file is unchanged. No CaseFinder-owned worker/lock was found in the captured wait. No speculative workaround or checker suppression was applied; these warnings are not claimed eliminated. See the follow-up in [runtime analysis](docs/qos-runtime-analysis.md) and ignored `runtime-review-final.json`.
+All-02 retains **24 QoS runtime warning summaries**, distinct from **42 actual runtime events**. Every event includes the same Foundation `NSConditionLock` / AppKit Data Detectors scanner wait, verified by image UUID/relative offset. Exact final Debug-image symbolication shows application bootstrap frames; one event also passes through the existing `FileTableView.Coordinator.focusIfRequested` → native first-responder path. That source file is unchanged. No CaseFinder-owned worker/lock was found in the captured wait. No speculative workaround or checker suppression was applied; these warnings are not claimed eliminated. See the follow-up in runtime analysis (removed) and ignored `runtime-review-final.json`.
 
 A bare app copied into the synced Documents project acquired FinderInfo metadata and failed strict verification. That rejected packaging copy is retained only in the private cache. The delivered ZIP was created from the valid local-cache build, copied, re-extracted and checked successfully; no security attributes on user files or installed apps were removed.
 
@@ -346,9 +346,9 @@ Created **3 files**: `CaseFinder/Services/CopyVerificationService.swift`, `docs/
 
 All CaseFinder/test-runner processes ended. The 95 files in the November 12 resume snapshot still match every byte and mode; 66 additional files are confined to the existing disposable `UITests/` and `UnitTestHost/` stores. The actual user-root Workspace archive was absent at the task baseline and remains absent. Two native panel preferences (`NSOSPLastRootDirectory`, `NSWindow Frame GoToSheet`) were restored through the actual container preference domain; all four preference values and mode match the resume snapshot. That snapshot was captured while Focused-06 was starting and is not represented as an exact pre-first-test capture. `/Applications/CaseFinder.app` and the historical rollback path were absent at the current task's baseline; no application was installed or replaced. Earlier installation records above remain historical. No commit/push, repository replacement or unrelated feature was performed.
 
-Source baseline, complete logs/result bundles, restricted snapshots and current raw warning contexts remain in private `~/Library/Caches/CaseFinder-Settings-20261111-130432/`. Reviewed evidence is in ignored `build/settings-20261111-130432/`: final commands/status, All-04 summary/test tree, final-test/source/state reviews, warning review, signatures/package manifests and native screenshots. User-facing behavior is documented in [Settings](docs/settings.md), ownership in [architecture](docs/architecture.md) and [ADR-020](docs/adr/ADR-020-grouped-settings-and-captured-defaults.md).
+Source baseline, complete logs/result bundles, restricted snapshots and current raw warning contexts remain in private `~/Library/Caches/CaseFinder-Settings-20261111-130432/`. Reviewed evidence is in ignored `build/settings-20261111-130432/`: final commands/status, All-04 summary/test tree, final-test/source/state reviews, warning review, signatures/package manifests and native screenshots. User-facing behavior is documented in [Settings](settings.md), ownership in [architecture](architecture.md) and [ADR-020](adr/ADR-020-grouped-settings-and-captured-defaults.md).
 
-Release delivery: [CaseFinder-Settings-20261112.zip](build/settings-20261111-130432/Products/CaseFinder-Settings-20261112.zip), SHA-256 `d0c5bf49e61b8fa24b970b8eed2ca4a1dcfe439d83e9e4f7c47d5f01080de118`. Valid app: private cache `ReleaseDerivedData/Build/Products/Release/CaseFinder.app`; executable SHA-256 `a708e8874c5fe045ff816ce105f2b070283e81e943fefad21b7f719f25dddcf8`. Final native screenshots: [General / Light](build/settings-20261111-130432/Screenshots/Settings-General-Light.png), [Operations / Dark](build/settings-20261111-130432/Screenshots/Settings-Operations-Dark.png).
+Release delivery: `build/settings-20261111-130432/Products/CaseFinder-Settings-20261112.zip`, SHA-256 `d0c5bf49e61b8fa24b970b8eed2ca4a1dcfe439d83e9e4f7c47d5f01080de118`. Valid app: private cache `ReleaseDerivedData/Build/Products/Release/CaseFinder.app`; executable SHA-256 `a708e8874c5fe045ff816ce105f2b070283e81e943fefad21b7f719f25dddcf8`. Final native screenshots: `build/settings-20261111-130432/Screenshots/Settings-General-Light.png`, `build/settings-20261111-130432/Screenshots/Settings-Operations-Dark.png`.
 
 **Approved grouped Settings scope is complete. Phases 0–16 and Documents Workspace are preserved. No further feature phase was started.**
 
@@ -395,7 +395,7 @@ Reviewed evidence: ignored `build/settings-install-20261112-204726/` contains `i
 
 ## Grouped Settings QoS audit and full rerun — 2026-11-12
 
-**COMPLETE — diagnosis and full current-source regression PASS.** All 26 All-04 warning summaries were extracted and classified against current system/application image identities: **14 Services/Accessibility attribute-count, 10 Services/Accessibility children and two native text-checking/field-editor paths**. All share Foundation NSConditionLock waiting for the AppKit Data Detectors scanner. The archived and separately scoped live logs agree on **40 baseline runtime events** (26 Services/Accessibility, 14 text checking), distinct from the summary count. Full details, exact UUID/offset proof, timestamp-matching limits and source review are in [runtime analysis](docs/qos-runtime-analysis.md#grouped-settings-follow-up--2026-11-12).
+**COMPLETE — diagnosis and full current-source regression PASS.** All 26 All-04 warning summaries were extracted and classified against current system/application image identities: **14 Services/Accessibility attribute-count, 10 Services/Accessibility children and two native text-checking/field-editor paths**. All share Foundation NSConditionLock waiting for the AppKit Data Detectors scanner. The archived and separately scoped live logs agree on **40 baseline runtime events** (26 Services/Accessibility, 14 text checking), distinct from the summary count. Full details, exact UUID/offset proof, timestamp-matching limits and source review are in runtime analysis (removed).
 
 The pinned All-04 Debug image resolves application frames only to bootstrap and, in one additional event, the existing FileTableView native focus path. The focus method performs no worker wait. OCRSourceReader/TransferMonitor locks protect bounded state without I/O/suspension; TransferManager.wait uses a checked continuation. **No evidenced application fix was found or applied.** Application source, tests, scheme, entitlements, Services, text checking and the performance checker remain unchanged; no suppression is introduced.
 
@@ -421,7 +421,7 @@ Reviewed evidence: ignored `build/qos-settings-20261112-212351/` contains comman
 
 ## Main-window refresh, VieFinder identity and localization — 2026-11-19 to 2026-11-25
 
-**IMPLEMENTED; UI regression pending.** Approved in mockups and implemented on branch `ux/declutter-main-window` (merged into `main`), recorded in [ADR-021](docs/adr/ADR-021-main-window-refresh-liquid-glass-and-localization.md). Commits:
+**IMPLEMENTED; UI regression pending.** Approved in mockups and implemented on branch `ux/declutter-main-window` (merged into `main`), recorded in [ADR-021](adr/ADR-021-main-window-refresh-liquid-glass-and-localization.md). Commits:
 
 | Commit | Scope |
 | --- | --- |

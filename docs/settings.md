@@ -1,25 +1,22 @@
-# CaseFinder Settings
+# Settings
 
-Open **CaseFinder → Settings…** (`⌘,`). The approved native “Theo nhóm” design groups related options in a sidebar. Changes save on this Mac immediately.
+Open **VieFinder → Settings…** (`⌘,`). Options are grouped in a sidebar with four sections. Changes are saved on this Mac immediately.
 
-| Group | Behavior |
+| Section | What it controls |
 | --- | --- |
-| Chung | Restore the previous window session; choose default layout and Inspector/File Shelf visibility for new Workspaces. |
-| Hiển thị | Follow the system, Light or Dark appearance; choose default view and hidden-file visibility for new tabs. |
-| Thao tác tệp | Opt into ordinary regular-file Copy/Duplicate hash verification; select SHA-256, SHA-512 or compatibility-only MD5. Existing Trash/conflict/queue/Evidence rules remain visible. |
-| Lưu trữ | Choose a default storage policy for new Workspaces; review the existing per-Workspace policy and native folder-permission workflow. |
-| Tìm kiếm & OCR | Choose the initial Central Search provider; inspect and explicitly clear a selected Workspace's private OCR index. |
-| Phím tắt | Read existing keyboard commands. |
-| Chẩn đoán | Debug, Info, Error or Off for local Apple Unified Logging. |
+| **General** · Chung | Interface language (Same as macOS / English / Tiếng Việt, applied on next launch); restore the previous session; default layout (one, two side-by-side, two stacked or four panes) and Inspector / File Shelf visibility for new Workspaces. |
+| **Appearance** · Giao diện | System, Light or Dark mode; default view (List, Icons, Columns) and hidden-file visibility for new panes; Quick Look / Inspector availability. |
+| **File Operations** · Thao tác tệp | Optional SHA-256 verification after regular-file Copy/Duplicate; the rules in effect (Trash always confirms, conflicts reviewed per operation, up to two concurrent transfers); Activity Log retention (30/90/180/365 days), entry count and Clear; Evidence Source protection overview. |
+| **Storage** · Lưu trữ | Default storage policy for new Workspaces (Local Only, iCloud Allowed, Unrestricted); how folder access, iCloud and external disks work; local-only processing. |
 
-Existing Workspaces retain their saved layout, visibility and storage policy. Existing tabs retain their view and hidden-file setting. Older tabs without a hidden-file setting continue hiding those files. Changing defaults does not navigate a pane, enumerate a folder, run a hash/search/OCR job, start a transfer or change a saved permission.
+Defaults apply when a Workspace or pane is created. Saved Workspaces keep their own layout, visibility and storage policy, and changing a default never navigates a pane, scans a folder, runs a hash, starts a transfer or changes a saved permission.
 
-When session restoration is off, the next launch creates one empty Workspace and retains all saved Workspaces, bookmarks and protected Evidence sources. Use the sidebar to reopen a saved Workspace. A corrupt/unsupported catalog still uses the existing load-error recovery, without silently overwriting it.
+When **Restore previous session** is off, the next launch creates one empty Workspace and keeps all saved Workspaces, bookmarks and Evidence Sources. Reopen a saved Workspace from the sidebar. A corrupt or unsupported catalog still uses the load-error recovery and is never silently overwritten.
 
-Ordinary copy verification is off by default. When enabled, newly submitted regular-file Copy/Duplicate tasks capture the chosen algorithm and compare source/destination data-fork hashes through the existing guarded pipeline. It can increase processing time. Folder/package/link copies retain normal behavior and do not receive a verified-tree claim. A committed copy remains on disk after verification failure/cancellation; inspect the reported path before explicit Retry, which can encounter an existing-file conflict. Move and Copy as Evidence retain their established semantics; Evidence verification always uses SHA-256. Hash matches describe observed bytes at that time, not future integrity or legal status.
+Copy verification is off by default. When enabled, newly submitted regular-file Copy/Duplicate tasks reread the source and destination and compare SHA-256 hashes through the guarded pipeline, which can add processing time. Folders, packages and links keep the normal copy process. A committed copy stays on disk if verification fails or is cancelled; inspect the reported path before Retry. Copy as Evidence always runs its own SHA-256 verification. A matching hash describes the bytes observed at that time, not future integrity or legal status.
 
-The OCR index manager reads actual private Workspace summaries. Confirming Clear removes that Workspace's local recognized text and page mappings; original documents and other Workspaces are retained. Rebuild explicitly using OCR & Indexed Text. The confirmation and clear operation hold the shared admission gate so the target cannot be changed by another window or overwritten by simultaneous OCR work. Read/clear failures remain visible.
+**Clear Activity Log…** removes every entry after confirmation; recorded operations can then no longer be undone from VieFinder. Files are not changed.
 
-Settings does not change macOS system preferences, grant broad filesystem access, disable Evidence protection or add a synchronization service. Appearance follows semantic system colors. The transfer queue still permits up to two independent workers under the existing canonical path exclusions; there is no new concurrency preference.
+Settings does not change macOS system preferences, grant broad filesystem access, disable Evidence protection or add a sync service. Diagnostics use Apple's unified logging at a fixed Info level (`log stream --predicate 'subsystem == "com.local.casefinder"'`).
 
-See [ADR-020](adr/ADR-020-grouped-settings-and-captured-defaults.md), [architecture](architecture.md) and [PROGRESS](../PROGRESS.md) for ownership, validation evidence and limits.
+See [ADR-020](adr/ADR-020-grouped-settings-and-captured-defaults.md), [architecture](architecture.md) and [PROGRESS](PROGRESS.md) for ownership, validation evidence and limits.
