@@ -194,7 +194,7 @@ struct AppCommands: Commands {
                 Toggle(layout.title, isOn: Binding(get: { panes.layout == layout }, set: { selected in
                     if selected { panes.setLayout(layout) }
                 }))
-                .keyboardShortcut(layout == .onePane ? "1" : "2",
+                .keyboardShortcut(layout == .onePane ? "1" : layout == .quad ? "4" : "2",
                                   modifiers: layout == .horizontalSplit ? [.command, .shift] : .command)
                 .disabled(locked || !workspaces.canManage || !panes.canChangeLayout)
             }

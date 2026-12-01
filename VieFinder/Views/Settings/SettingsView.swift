@@ -62,6 +62,7 @@ struct SettingsView: View {
                     Text("Case & documents · 2 panes").tag(PaneLayout.verticalSplit)
                     Text("One pane").tag(PaneLayout.onePane)
                     Text("Two panes, top and bottom").tag(PaneLayout.horizontalSplit)
+                    Text("Review · 4 panes").tag(PaneLayout.quad)
                 }.accessibilityIdentifier("defaultWorkspaceLayout")
                 layoutPreview
                 Toggle("Show Inspector", isOn: $viewModel.defaultInspectorVisible).accessibilityIdentifier("defaultInspectorVisible")
@@ -155,7 +156,10 @@ struct SettingsView: View {
         VStack(spacing: 3) {
             HStack(alignment: .top, spacing: 3) {
                 VStack(spacing: 3) {
-                    if viewModel.defaultLayout == .horizontalSplit {
+                    if viewModel.defaultLayout == .quad {
+                        HStack(spacing: 3) { sample("Pane 1"); sample("Pane 2") }
+                        HStack(spacing: 3) { sample("Pane 3"); sample("Pane 4") }
+                    } else if viewModel.defaultLayout == .horizontalSplit {
                         sample("Pane 1"); sample("Pane 2")
                     } else {
                         HStack(spacing: 3) {

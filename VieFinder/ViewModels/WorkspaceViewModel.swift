@@ -71,8 +71,8 @@ final class WorkspaceViewModel {
     var redoTarget: ActivityEntry? { library.activity.redoTarget(for: activeWorkspaceID) }
     var canReviewUndo: Bool { canManage && !library.hasPendingInteraction && !hasPendingFileDialog && panes.activePane.operations.isAvailable }
     var minimumContentSize: CGSize {
-        let width = embeddedSearch ? 1280 : (panes.layout == .verticalSplit ? 1000 : 800) + (inspectorVisible ? 280 : 0)
-        let height = embeddedSearch ? 620 : (panes.layout == .horizontalSplit ? 600 : 420)
+        let width = embeddedSearch ? 1280 : (panes.layout == .verticalSplit || panes.layout == .quad ? 1000 : 800) + (inspectorVisible ? 280 : 0)
+        let height = embeddedSearch ? 620 : (panes.layout == .horizontalSplit || panes.layout == .quad ? 600 : 420)
         return CGSize(width: width, height: height + (drawerVisible ? (drawerExpanded ? 260 : 36) : 0))
     }
     var inspectorVisible: Bool {
@@ -306,6 +306,7 @@ final class WorkspaceViewModel {
         case .onePane: panes.setLayout(.onePane)
         case .sideBySide: panes.setLayout(.verticalSplit)
         case .stacked: panes.setLayout(.horizontalSplit)
+        case .quad: panes.setLayout(.quad)
         case .inspector: inspectorVisible.toggle()
         case .shelf: shelfVisible = true; drawer = .shelf
         case .collect: Task { await collectOnShelf() }

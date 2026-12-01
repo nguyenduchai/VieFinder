@@ -4,14 +4,14 @@ import Testing
 
 @MainActor
 struct PaneContainerViewModelTests {
-    @Test func startsWithTwoDistinctEmptyPanesAndNoListingIO() async {
+    @Test func startsWithFourDistinctEmptyPanesAndNoListingIO() async {
         let files = PaneTestFiles()
         let fixture = PaneModelFixture(files: { files })
         defer { fixture.release() }
         let model = fixture.model
         #expect(model.layout == .onePane)
         #expect(model.visiblePanes.count == 1)
-        #expect(Set(model.panes.map(\.id)).count == 2)
+        #expect(Set(model.panes.map(\.id)).count == 4)
         #expect(model.panes.allSatisfy { $0.browser.currentURL == nil && $0.browser.items.isEmpty })
         #expect(model.panes[0].browser !== model.panes[1].browser)
         #expect(model.panes[0].operations !== model.panes[1].operations)
@@ -44,6 +44,24 @@ struct PaneContainerViewModelTests {
         #expect(fourth.browser.backHistory == [a])
         #expect(fourth.browser.selection == [b.appendingPathComponent("selected")])
         #expect(fourth.browser.pathText == "draft path")
+    }
+
+    @Test func quadLayoutShowsFourPanesAndKeepsHiddenPaneState() async {
+        let fixture = PaneModelFixture()
+        defer { fixture.release() }
+        let model = fixture.model
+        model.setLayout(.quad)
+        #expect(model.visiblePanes.count == 4)
+        let fourth = model.panes[3]
+        await fourth.browser.navigate(to: URL(fileURLWithPath: "/synthetic/D"))
+        model.activate(fourth, focus: true)
+        #expect(model.activePane === fourth)
+        model.setLayout(.verticalSplit)
+        #expect(model.activePane === model.panes[0] && model.visiblePanes.count == 2)
+        model.setLayout(.quad)
+        #expect(model.panes[3] === fourth && fourth.browser.currentURL?.path == "/synthetic/D")
+        model.cyclePane(backwards: true)
+        #expect(model.activePane === model.panes[3])
     }
 
     @Test func cyclingAndActivationOnlyAffectVisiblePanes() {

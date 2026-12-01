@@ -21,6 +21,12 @@ struct PaneContainerView: View {
             WorkspaceSplitView(vertical: true, fraction: $container.splitSizes.vertical) { pane(0) } second: { pane(1) }
         case .horizontalSplit:
             WorkspaceSplitView(vertical: false, fraction: $container.splitSizes.horizontal) { pane(0) } second: { pane(1) }
+        case .quad:
+            WorkspaceSplitView(vertical: false, fraction: $container.splitSizes.quadRows) {
+                WorkspaceSplitView(vertical: true, fraction: $container.splitSizes.quadTop) { pane(0) } second: { pane(1) }
+            } second: {
+                WorkspaceSplitView(vertical: true, fraction: $container.splitSizes.quadBottom) { pane(2) } second: { pane(3) }
+            }
         }
         }
     }

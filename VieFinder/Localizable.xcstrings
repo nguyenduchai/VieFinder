@@ -4755,6 +4755,26 @@
         }
       }
     },
+    "Pane 3": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khung 3"
+          }
+        }
+      }
+    },
+    "Pane 4": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khung 4"
+          }
+        }
+      }
+    },
     "Pane Layout": {
       "localizations": {
         "vi": {
@@ -4982,6 +5002,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bảo vệ theo từng nguồn"
+          }
+        }
+      }
+    },
+    "Quad Pane": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bốn khung"
           }
         }
       }
@@ -5640,6 +5670,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Duyệt di chuyển từ khay"
+          }
+        }
+      }
+    },
+    "Review · 4 panes": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đối chiếu · 4 khung"
           }
         }
       }

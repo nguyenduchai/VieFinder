@@ -69,9 +69,26 @@ struct SavedPane: Codable, Equatable, Sendable {
 struct PaneSplitSizes: Codable, Equatable, Sendable {
     var vertical = 0.5
     var horizontal = 0.5
+    var quadRows = 0.5
+    var quadTop = 0.5
+    var quadBottom = 0.5
+
+    init(vertical: Double = 0.5, horizontal: Double = 0.5, quadRows: Double = 0.5, quadTop: Double = 0.5, quadBottom: Double = 0.5) {
+        self.vertical = vertical; self.horizontal = horizontal
+        self.quadRows = quadRows; self.quadTop = quadTop; self.quadBottom = quadBottom
+    }
+    /// Format 5 saved no four-pane dividers; they start centred.
+    init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        vertical = try values.decode(Double.self, forKey: .vertical)
+        horizontal = try values.decode(Double.self, forKey: .horizontal)
+        quadRows = try values.decodeIfPresent(Double.self, forKey: .quadRows) ?? 0.5
+        quadTop = try values.decodeIfPresent(Double.self, forKey: .quadTop) ?? 0.5
+        quadBottom = try values.decodeIfPresent(Double.self, forKey: .quadBottom) ?? 0.5
+    }
 
     var isValid: Bool {
-        [vertical, horizontal].allSatisfy { $0.isFinite && $0 > 0 && $0 < 1 }
+        [vertical, horizontal, quadRows, quadTop, quadBottom].allSatisfy { $0.isFinite && $0 > 0 && $0 < 1 }
     }
 }
 
@@ -88,8 +105,8 @@ struct Workspace: Codable, Equatable, Identifiable, Sendable {
     var inspectorVisible = false
     var transferQueueVisible = false
     var shelfVisible = false
-    /// A window shows at most two panes.
-    static let paneCount = 2
+    /// Every Workspace keeps four panes; the layout decides how many are visible.
+    static let paneCount = 4
 
     private enum CodingKeys: String, CodingKey {
         case id, name, createdAt, modifiedAt, storagePolicy, layout, panes, activePaneIndex, splitSizes, inspectorVisible, transferQueueVisible, shelfVisible
@@ -112,8 +129,9 @@ struct Workspace: Codable, Equatable, Identifiable, Sendable {
         modifiedAt = try values.decode(Date.self, forKey: .modifiedAt)
         storagePolicy = try values.decode(StoragePolicy.self, forKey: .storagePolicy)
         layout = try values.decode(PaneLayout.self, forKey: .layout)
-        // Earlier versions kept four panes; only the first two remain.
+        // Format 5 kept two panes; the other two start empty.
         panes = Array(try values.decode([SavedPane].self, forKey: .panes).prefix(Self.paneCount))
+        while panes.count < Self.paneCount { panes.append(SavedPane()) }
         activePaneIndex = try values.decode(Int.self, forKey: .activePaneIndex)
         if !(0..<layout.paneCount).contains(activePaneIndex) { activePaneIndex = 0 }
         splitSizes = try values.decode(PaneSplitSizes.self, forKey: .splitSizes)
@@ -129,9 +147,10 @@ struct FolderBookmark: Codable, Equatable, Sendable {
 }
 
 struct WorkspaceArchive: Codable, Equatable, Sendable {
-    /// 5: two panes, one view per pane, no saved searches. Earlier files are read and
-    /// converted; earlier app versions refuse format 5 instead of misreading it.
-    static let currentVersion = 5
+    /// 6: four panes (the four-pane layout is back), one view per pane, no saved searches.
+    /// 5 (two panes) and earlier files are read and converted; versions that know only
+    /// format 5 refuse format 6 instead of misreading it.
+    static let currentVersion = 6
     var version = 1
     var workspaces: [Workspace]
     var activeWorkspaceID: UUID

@@ -78,7 +78,7 @@ struct SettingsTests {
             #expect(workspace.layout == .horizontalSplit && workspace.storagePolicy == .unrestricted)
             #expect(!workspace.inspectorVisible && !workspace.shelfVisible)
             #expect(workspace.panes.allSatisfy { $0.tabs.count == 1 && $0.tabs[0].viewMode == .columns && $0.tabs[0].showHiddenFiles == true && $0.activeTabID == $0.tabs[0].id })
-            #expect(Set(workspace.panes.flatMap(\.tabs).map(\.id)).count == 2)
+            #expect(Set(workspace.panes.flatMap(\.tabs).map(\.id)).count == 4)
             try WorkspaceArchive(version: WorkspaceArchive.currentVersion, workspaces: [workspace], activeWorkspaceID: workspace.id).validate()
         }
     }

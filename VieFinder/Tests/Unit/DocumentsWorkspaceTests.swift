@@ -62,7 +62,7 @@ struct DocumentsArchiveTests {
         #expect(throws: (any Error).self) { try JSONDecoder().decode(WorkspaceArchive.self, from: JSONSerialization.data(withJSONObject: json)) }
     }
 
-    @Test func earlierFourPaneTabbedGalleryWorkspacesOpenAsTwoPanesWithTheVisibleTab() throws {
+    @Test func earlierFourPaneTabbedGalleryWorkspacesKeepFourPanesAndTheVisibleTab() throws {
         // A version 4 file as written before four panes, pane tabs, Gallery and saved searches were removed.
         let shown = UUID(), other = UUID(), id = UUID()
         func tab(_ id: UUID, _ path: String, _ mode: String) -> [String: Any] {
@@ -87,12 +87,32 @@ struct DocumentsArchiveTests {
         let decoded = try JSONDecoder().decode(WorkspaceArchive.self, from: JSONSerialization.data(withJSONObject: json))
         try decoded.validate()
         let migrated = try #require(decoded.workspaces.first)
-        #expect(migrated.layout == .verticalSplit && migrated.activePaneIndex == 0 && migrated.panes.count == 2)
+        #expect(migrated.layout == .quad && migrated.activePaneIndex == 3 && migrated.panes.count == 4)
+        #expect(migrated.panes[3].url == URL(fileURLWithPath: "/synthetic/Four"))
         #expect(migrated.splitSizes.vertical == 0.4)
         #expect(migrated.panes[0].tabs.map(\.id) == [shown] && migrated.panes[0].activeTabID == shown)
         #expect(migrated.panes[0].url == URL(fileURLWithPath: "/synthetic/B") && migrated.panes[0].tabs[0].viewMode == .list)
         #expect(migrated.panes[0].tabs[0].showHiddenFiles == true)
     }
+    @Test func twoPaneFormatFiveWorkspacesGainTwoEmptyPanesAndCentredQuadDividers() throws {
+        // A format 5 file, written while the four-pane layout was removed.
+        let id = UUID(), tab = UUID(), now = Date().timeIntervalSinceReferenceDate
+        let pane: [String: Any] = ["id": UUID().uuidString, "url": URL(fileURLWithPath: "/synthetic/A").absoluteString, "backHistory": [], "forwardHistory": [],
+                                   "tabs": [["id": tab.uuidString, "url": URL(fileURLWithPath: "/synthetic/A").absoluteString, "backHistory": [], "forwardHistory": [], "viewMode": "icons"]],
+                                   "activeTabID": tab.uuidString]
+        let workspace: [String: Any] = ["id": id.uuidString, "name": "Two panes", "createdAt": now, "modifiedAt": now, "storagePolicy": "localOnly",
+            "layout": "horizontalSplit", "activePaneIndex": 1, "splitSizes": ["vertical": 0.5, "horizontal": 0.3],
+            "panes": [pane, ["id": UUID().uuidString, "backHistory": [], "forwardHistory": [], "tabs": []]]]
+        let json: [String: Any] = ["version": 5, "workspaces": [workspace], "activeWorkspaceID": id.uuidString, "windows": [], "evidenceSources": []]
+        let decoded = try JSONDecoder().decode(WorkspaceArchive.self, from: JSONSerialization.data(withJSONObject: json))
+        try decoded.validate()
+        let migrated = try #require(decoded.workspaces.first)
+        #expect(migrated.panes.count == 4 && Set(migrated.panes.map(\.id)).count == 4)
+        #expect(migrated.layout == .horizontalSplit && migrated.activePaneIndex == 1 && migrated.splitSizes.horizontal == 0.3)
+        #expect(migrated.splitSizes.quadRows == 0.5 && migrated.splitSizes.quadTop == 0.5 && migrated.splitSizes.quadBottom == 0.5)
+        #expect(migrated.panes[0].tabs.first?.viewMode == .icons && migrated.panes[2].url == nil && migrated.panes[3].url == nil)
+    }
+
     @Test func nullTabsAreRejectedRemovedViewsOpenAsDefaultsAndOriginalArchiveIsRetained() async throws {
         let disk = try BrowserFixture(); defer { disk.remove() }
         let workspace = Workspace.documents(name: "Retained")
@@ -108,7 +128,8 @@ struct DocumentsArchiveTests {
         await #expect(throws: (any Error).self) { try await store.save(archive) }
         #expect(try Data(contentsOf: url) == data)
         #expect(try JSONDecoder().decode(BrowserViewMode.self, from: Data("\"gallery\"".utf8)) == .list)
-        #expect(try JSONDecoder().decode(PaneLayout.self, from: Data("\"quad\"".utf8)) == .verticalSplit)
+        #expect(try JSONDecoder().decode(PaneLayout.self, from: Data("\"quad\"".utf8)) == .quad)
+        #expect(try JSONDecoder().decode(PaneLayout.self, from: Data("\"future\"".utf8)) == .verticalSplit)
     }
 }
 
@@ -259,11 +280,13 @@ struct DocumentsWorkspaceTests {
         let model = fixture.window; await model.start(); model.showCommandPalette()
         #expect(model.commandPaletteVisible && !model.canClose)
         #expect(!model.paletteCommands.contains(.collect) && !model.paletteCommands.contains(.back))
-        #expect(model.paletteCommands.contains(.stacked) && model.paletteCommands.contains(.search))
-        model.chooseCommand(.stacked)
-        #expect(!model.commandPaletteVisible && model.panes.layout == .verticalSplit)
-        model.performPendingCommand(); #expect(model.panes.layout == .horizontalSplit)
-        model.performPendingCommand(); #expect(model.panes.layout == .horizontalSplit)
+        #expect(model.paletteCommands.contains(.quad) && model.paletteCommands.contains(.search))
+        // The starting layout comes from this Mac's New Workspace default; nothing changes before dismissal.
+        let initial = model.panes.layout
+        model.chooseCommand(.quad)
+        #expect(!model.commandPaletteVisible && model.panes.layout == initial)
+        model.performPendingCommand(); #expect(model.panes.layout == .quad && model.panes.visiblePanes.count == 4)
+        model.performPendingCommand(); #expect(model.panes.layout == .quad)
         #expect(await model.flush())
     }
     @Test func searchOpensInTheWindowAndUsesEveryPaneFolder() async throws {

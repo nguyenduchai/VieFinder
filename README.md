@@ -1,6 +1,6 @@
 # VieFinder
 
-Native macOS file browser, implemented in Swift and SwiftUI. The product was renamed from CaseFinder to **VieFinder** on 2026-11-19; earlier records in `PROGRESS.md`, `MASTER_SPEC.md` and `docs/` keep the old name. The bundle identifier stays `com.local.casefinder` so existing Workspaces, folder grants, Evidence Sources and settings in the app's sandbox container keep working. The app icon is an Icon Composer document (`VieFinder/AppIcon.icon`): Xcode builds the Liquid Glass icon for macOS 26+ and a standard `.icns` fallback for earlier systems. **2026-11-30:** PDF tools, archive/ZIP, OCR, Duplicate Finder, Folder Compare, saved searches, pane tabs, the four-pane layout, Gallery view, MD5/SHA-512 and the Diagnostics/Shortcuts settings were removed to keep the app focused (see ADR-021 follow-up in PROGRESS.md). See [PROGRESS.md](PROGRESS.md) for verified status and [MASTER_SPEC.md](MASTER_SPEC.md) for the full roadmap.
+Native macOS file browser, implemented in Swift and SwiftUI. The product was renamed from CaseFinder to **VieFinder** on 2026-11-19; earlier records in `PROGRESS.md`, `MASTER_SPEC.md` and `docs/` keep the old name. The bundle identifier stays `com.local.casefinder` so existing Workspaces, folder grants, Evidence Sources and settings in the app's sandbox container keep working. The app icon is an Icon Composer document (`VieFinder/AppIcon.icon`): Xcode builds the Liquid Glass icon for macOS 26+ and a standard `.icns` fallback for earlier systems. **2026-11-30:** PDF tools, archive/ZIP, OCR, Duplicate Finder, Folder Compare, saved searches, pane tabs, Gallery view, MD5/SHA-512 and the Diagnostics/Shortcuts settings were removed to keep the app focused (see ADR-021 follow-up in PROGRESS.md). The four-pane layout was restored on 2026-12-01. See [PROGRESS.md](PROGRESS.md) for verified status and [MASTER_SPEC.md](MASTER_SPEC.md) for the full roadmap.
 
 ## Languages
 
@@ -56,7 +56,7 @@ Operations execute off the UI thread. Copy/Move/Duplicate/Paste/drop use the sha
 
 On macOS 26 and later the window uses the system's Liquid Glass materials for its navigation layer: the native toolbar, each pane's navigation capsules (pane badge with Back/Forward, folder menu with path field and filter) and the floating Shelf/Transfers bar. File lists, previews and the Evidence band stay opaque. The sidebar and Inspector use the system's standard split-view columns, so they follow whatever appearance the installed macOS gives them. The window subtitle shows the Workspace name and storage policy. On macOS 14–15 the same layout keeps the earlier opaque styling and a docked drawer.
 
-New Workspaces open with two panes side by side, Inspector on the right and File Shelf below. A window shows one or two panes; each pane keeps one folder view with its own history and view mode. **Zoom Active Pane / Restore Pane Layout** (`⌘⇧Return`) temporarily enlarges one pane. Workspaces saved by earlier versions open with their first two panes and the tab that was showing; the four-pane layout opens as Vertical Split.
+New Workspaces open with two panes side by side, Inspector on the right and File Shelf below. A window shows one, two or four panes; each pane keeps one folder view with its own history and view mode. **Zoom Active Pane / Restore Pane Layout** (`⌘⇧Return`) temporarily enlarges one pane. Workspaces saved with pane tabs open with the tab that was showing; Workspaces saved while only two panes existed gain two empty panes.
 
 **View → File View** selects List, Icons or Columns (a saved Gallery view opens as List). Columns show the parent/current hierarchy. Space opens Quick Look; the Inspector previews the selected local file.
 
@@ -70,8 +70,8 @@ Workspace archive v4 reads earlier v1–v3 sessions. Before the first v4 write, 
 
 ## Multiple panes
 
-- **View → One Pane** (`⌘1`), **Vertical Split** (`⌘2`, side by side) or **Horizontal Split** (`⌘⇧2`, top/bottom) chooses the layout. Drag the native divider to resize. Two-column layouts require a window at least 1000 points wide.
-- Each pane keeps its own folder, path draft, history, selection, loading/error state, and operation status. Switching to One Pane keeps the hidden second pane's state in memory.
+- **View → One Pane** (`⌘1`), **Vertical Split** (`⌘2`, side by side) **Horizontal Split** (`⌘⇧2`, top/bottom) or **Quad Pane** (`⌘4`) chooses the layout. Drag the native dividers to resize; Quad's two rows have independent vertical dividers. Two-column layouts require a window at least 1000 points wide.
+- Each pane keeps its own folder, path draft, history, selection, loading/error state, and operation status. Switching layouts keeps every hidden pane's state in memory.
 - Click a pane's path/list or its numbered badge to activate it. With two or more panes, the active pane has an accent line along its top edge and a filled number badge. `⌃Tab` / `⌃⇧Tab` cycles visible panes. Global File/Go commands and Favorites follow that pane. Each pane has a single navigation row: badge, Back, Forward, folder menu, path field and filter; the window toolbar holds only Workspace-wide controls.
 - Drag selected files onto another pane's table background or folder row. The destination previews and performs the same Phase 2 Copy/Move rules and conflict handling. Both affected listings refresh. Cut in one pane and Paste in another uses the shared clipboard intent.
 - A sibling refresh keeps surviving selections and history. A pane viewing a folder moved/renamed/trashed elsewhere shows an error at its original path. External changes still need Refresh.
@@ -80,7 +80,7 @@ Layout changes are unavailable while an operation or native chooser/dialog is pe
 
 ## Workspaces
 
-Use **Workspace → New Workspace…** (`⌘⌥N`) or the sidebar button, enter a unique name, and Save. The sidebar and Workspace menu switch the active Workspace within the existing window. Each Workspace has two independent panes. Rename/Delete act on the active Workspace; Delete asks for confirmation and keeps all documents on disk. Deleting the last Workspace creates an empty Local Only Workspace.
+Use **Workspace → New Workspace…** (`⌘⌥N`) or the sidebar button, enter a unique name, and Save. The sidebar and Workspace menu switch the active Workspace within the existing window. Each Workspace has four independent panes, including hidden panes. Rename/Delete act on the active Workspace; Delete asks for confirmation and keeps all documents on disk. Deleting the last Workspace creates an empty Local Only Workspace.
 
 Workspace state is saved locally and atomically in the app’s sandboxed Application Support directory as `workspaces.json`. Quit waits for the latest save; reopening restores the last active Workspace, paths, Back/Forward history, layout, active pane and divider proportions. Missing folders retain their saved paths and offer Choose Folder. Save errors expose Retry Save. Invalid/unsupported files are preserved with Retry Load; the app never silently resets them. Abrupt termination can lose the most recent pending state change.
 

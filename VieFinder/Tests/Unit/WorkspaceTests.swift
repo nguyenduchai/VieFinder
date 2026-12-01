@@ -175,7 +175,7 @@ struct WorkspaceViewModelTests {
         await model.submitName(WorkspaceNamePrompt(name: "B"))
         let second = model.activeWorkspaceID
         #expect(first != second)
-        #expect(model.panes.layout == .verticalSplit)
+        #expect(model.panes.layout == model.library.settings.defaultLayout)
         #expect(model.inspectorVisible && model.shelfVisible)
         #expect(model.activeWorkspace.storagePolicy == .localOnly)
         await model.setStoragePolicy(.unrestricted)

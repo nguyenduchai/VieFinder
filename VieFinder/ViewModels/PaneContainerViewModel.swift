@@ -1,7 +1,7 @@
 import AppKit
 import Observation
 
-/// Owns two independent panes; WorkspaceViewModel persists their value snapshots.
+/// Owns four independent panes; WorkspaceViewModel persists their value snapshots.
 @MainActor
 @Observable
 final class PaneContainerViewModel {
