@@ -1054,22 +1054,10 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-		4ECCD933D8F3B2CFE383E1F9 /* MASTER_SPEC.md */ = {
-			isa = PBXFileReference;
-			lastKnownFileType = net.daringfireball.markdown;
-			path = MASTER_SPEC.md;
-			sourceTree = "<group>";
-		};
 		B335630551682C19A781AFEB /* README.md */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = net.daringfireball.markdown;
 			path = README.md;
-			sourceTree = "<group>";
-		};
-		142EDAF483569FEDB4ED799E /* PROGRESS.md */ = {
-			isa = PBXFileReference;
-			lastKnownFileType = net.daringfireball.markdown;
-			path = PROGRESS.md;
 			sourceTree = "<group>";
 		};
 		46B42B4229CD7A39C564E780 /* docs */ = {
@@ -1082,9 +1070,7 @@
 			isa = PBXGroup;
 			children = (
 				6C6DD02E00C54BB5F4960B92 /* VieFinder */,
-				4ECCD933D8F3B2CFE383E1F9 /* MASTER_SPEC.md */,
 				B335630551682C19A781AFEB /* README.md */,
-				142EDAF483569FEDB4ED799E /* PROGRESS.md */,
 				46B42B4229CD7A39C564E780 /* docs */,
 				4EDC8BFAFC6BD936B849F38C /* Products */,
 			);
