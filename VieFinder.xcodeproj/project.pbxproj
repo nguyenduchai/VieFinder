@@ -657,6 +657,36 @@
 			isa = PBXBuildFile;
 			fileRef = 607162BF9DFD45C19EBE3A22 /* VieFinder/Services/FolderMetadataWalker.swift */;
 		};
+		60B9A19B883647C5B337EF02 /* VieFinder/Utilities/FileIcons.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "FileIcons.swift";
+			sourceTree = "<group>";
+		};
+		8A9D19EAEC314A46A168C658 /* build VieFinder/Utilities/FileIcons.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 60B9A19B883647C5B337EF02 /* VieFinder/Utilities/FileIcons.swift */;
+		};
+		3A51A7ED7D9E401B957B3F7C /* VieFinder/Services/FolderWatcher.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "FolderWatcher.swift";
+			sourceTree = "<group>";
+		};
+		3F38264C93564601AC3FC53C /* build VieFinder/Services/FolderWatcher.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 3A51A7ED7D9E401B957B3F7C /* VieFinder/Services/FolderWatcher.swift */;
+		};
+		4A1CC62FA7AA49618A63A039 /* VieFinder/Tests/Unit/ListPresentationTests.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "ListPresentationTests.swift";
+			sourceTree = "<group>";
+		};
+		3921CF2BDB1940ED8C0E50D9 /* build VieFinder/Tests/Unit/ListPresentationTests.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 4A1CC62FA7AA49618A63A039 /* VieFinder/Tests/Unit/ListPresentationTests.swift */;
+		};
 		C1A55E0F2D6B4A1E9F3B7C01 /* VieFinder/Utilities/GlassStyle.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -890,6 +920,7 @@
 		93A29FEBB266A4A35D9040EE /* VieFinder/Services */ = {
 			isa = PBXGroup;
 			children = (
+				3A51A7ED7D9E401B957B3F7C /* VieFinder/Services/FolderWatcher.swift */,
 				607162BF9DFD45C19EBE3A22 /* VieFinder/Services/FolderMetadataWalker.swift */,
 				C44E3FF156E742AD9718C5FD /* VieFinder/Services/ActivityUndoPlanner.swift */,
 				5353EB3F8F467A11D876D7D1 /* CopyVerificationService.swift */,
@@ -924,6 +955,7 @@
 		B56A84687D956223E9DF967C /* VieFinder/Utilities */ = {
 			isa = PBXGroup;
 			children = (
+				60B9A19B883647C5B337EF02 /* VieFinder/Utilities/FileIcons.swift */,
 				54D886024BCA2740D3A227AD /* VieFinder/Utilities/FilenameConflictResolver.swift */,
 				B6C8DFF665244662BC6802D2 /* VieFinder/Utilities/AppIdentity.swift */,
 				C1A55E0F2D6B4A1E9F3B7C01 /* VieFinder/Utilities/GlassStyle.swift */,
@@ -943,6 +975,7 @@
 		A7DA24F82572F33DEB4F70CB /* VieFinder/Tests/Unit */ = {
 			isa = PBXGroup;
 			children = (
+				4A1CC62FA7AA49618A63A039 /* VieFinder/Tests/Unit/ListPresentationTests.swift */,
 				26AB45A783E54100B9AF105F /* VieFinder/Tests/Unit/ActivityJournalTests.swift */,
 				905DA1257D4002F643BDB305 /* DocumentsWorkspaceTests.swift */,
 				A53D482CA79F3359EFEB0732 /* VieFinder/Tests/Unit/FileSearchTests.swift */,
@@ -1143,6 +1176,8 @@
 				B37D596DCB69618AEBAEF0A0 /* build VieFinder/Services/SettingsService.swift */,
 				85970C0606DFAA9FB98C7F55 /* build VieFinder/Utilities/AppIdentity.swift */,
 				C1A55E0F2D6B4A1E9F3B7C02 /* build VieFinder/Utilities/GlassStyle.swift */,
+				3F38264C93564601AC3FC53C /* build VieFinder/Services/FolderWatcher.swift */,
+				8A9D19EAEC314A46A168C658 /* build VieFinder/Utilities/FileIcons.swift */,
 				1DF76218147142C3974A1AB2 /* build VieFinder/Services/FolderMetadataWalker.swift */,
 				02FF889AB0384022AFF98133 /* build VieFinder/Views/Activity/ActivityLogView.swift */,
 				B404958FCA6643D5B32C880D /* build VieFinder/Views/Activity/ActivityViews.swift */,
@@ -1209,6 +1244,7 @@
 				4D58AD2B3B71DC0210FBE414 /* build VieFinder/Tests/Unit/FileSystemTests.swift */,
 				E8B118EED01C31F40B51CDA5 /* build VieFinder/Tests/Unit/FileOpeningTests.swift */,
 				97413F817A952EC8A710BB2B /* build VieFinder/Tests/Unit/FileBrowserViewModelTests.swift */,
+				3921CF2BDB1940ED8C0E50D9 /* build VieFinder/Tests/Unit/ListPresentationTests.swift */,
 				00C788681BA1489BA977F9E4 /* build VieFinder/Tests/Unit/ActivityJournalTests.swift */,
 				E7C232E2A3BC0D7D57874C30 /* build VieFinder/Tests/Unit/LoggingLevelTests.swift */,
 				717CF0BEC8DF1A04447DF552 /* build VieFinder/Tests/Unit/MainWindowViewModelTests.swift */,

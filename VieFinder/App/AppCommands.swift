@@ -3,6 +3,7 @@ import SwiftUI
 
 struct AppCommands: Commands {
     let windows: WindowCoordinator
+    @AppStorage(ListColumn.storageKey) private var columnStorage = ListColumn.defaultStorage
     private var workspaces: WorkspaceViewModel { windows.commandModel }
     private var locked: Bool { windows.activeModel == nil || !workspaces.isReady || workspaces.isRestoring || workspaces.isTerminating }
     private var panes: PaneContainerViewModel { workspaces.panes }
@@ -174,6 +175,17 @@ struct AppCommands: Commands {
                     }))
                 }
             }.disabled(locked || !workspaces.canManage)
+            Menu("Show Columns") {
+                ForEach(ListColumn.allCases) { column in
+                    Toggle(column.title, isOn: Binding(get: { ListColumn.decode(columnStorage).contains(column) }, set: { on in
+                        var columns = ListColumn.decode(columnStorage)
+                        if on { columns.append(column) } else { columns.removeAll { $0 == column } }
+                        columnStorage = ListColumn.encode(columns)
+                    }))
+                }
+                Divider()
+                Button("Restore Default Columns") { columnStorage = ListColumn.defaultStorage }
+            }
             Button(panes.zoomedPaneID == nil ? "Zoom Active Pane" : "Restore Pane Layout") { panes.toggleZoom() }
                 .keyboardShortcut(.return, modifiers: [.command, .shift])
                 .disabled(locked || !workspaces.canManage || panes.layout == .onePane)

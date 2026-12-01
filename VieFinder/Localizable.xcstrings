@@ -1524,6 +1524,16 @@
         }
       }
     },
+    "Click to download": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bấm để tải về"
+          }
+        }
+      }
+    },
     "Click to type a folder path, then press Return. Escape cancels.": {
       "localizations": {
         "vi": {
@@ -2038,7 +2048,30 @@
         }
       }
     },
+    "Date Added": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngày thêm"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Date Created": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngày tạo"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Date Modified": {
+      "extractionState": "manual",
       "localizations": {
         "vi": {
           "stringUnit": {
@@ -2046,8 +2079,7 @@
             "value": "Ngày sửa"
           }
         }
-      },
-      "extractionState": "manual"
+      }
     },
     "Default layout": {
       "localizations": {
@@ -2266,6 +2298,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không tải được"
+          }
+        }
+      }
+    },
+    "Downloading from iCloud": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tải từ iCloud"
           }
         }
       }
@@ -3230,6 +3272,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "iCloud Drive"
+          }
+        }
+      }
+    },
+    "iCloud status": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trạng thái iCloud"
           }
         }
       }
@@ -5446,6 +5498,16 @@
         }
       }
     },
+    "Restore Default Columns": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khôi phục cột mặc định"
+          }
+        }
+      }
+    },
     "Restore Pane Layout": {
       "localizations": {
         "vi": {
@@ -5873,6 +5935,16 @@
         }
       }
     },
+    "Show Columns": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cột hiển thị"
+          }
+        }
+      }
+    },
     "Show every recorded operation with filters, details and CSV export (⌥⌘L)": {
       "localizations": {
         "vi": {
@@ -5959,6 +6031,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hiện hàng đợi chuyển tệp"
+          }
+        }
+      }
+    },
+    "Shown only in folders that contain iCloud items.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ hiện trong thư mục có mục iCloud."
           }
         }
       }
@@ -7115,6 +7197,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tối đa %lld tác vụ độc lập"
+          }
+        }
+      }
+    },
+    "Uploading to iCloud": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tải lên iCloud"
           }
         }
       }

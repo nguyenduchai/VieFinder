@@ -467,3 +467,5 @@ On 2026-11-25 the repository moved from `~/Documents/Phan_Mem/VieFinder` (synced
 - Localization: 369 strings that are no longer used were removed; new strings translated.
 - Validation: clean Debug build; unit target **252/252 PASS** (tests for removed features deleted, migration test added). Screenshots of the main window, Search and Settings in Vietnamese checked. The native UI target was edited to match but **not run**.
 
+**Finder-style icons, column chooser and live iCloud status (2026-12-01).** Real system icons in List, Icons and Columns views (cached; Evidence items badged); optional List columns (Size, Kind, Date Modified, Date Created, Date Added, iCloud) chosen from the header menu or View › Show Columns and stored in `browser.listColumns`; iCloud status shown as badges (cloud-only badge downloads on click); per-pane FSEvents watcher refreshes the listing on direct changes in the folder, coalesced and keeping selection. Unit target **256/256 PASS** after a clean build; screenshots checked on an iCloud-synced Desktop. Clicking a cloud-only badge was not exercised with a real cloud-only file; the UI target was not run.
+

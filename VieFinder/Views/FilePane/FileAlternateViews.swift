@@ -24,7 +24,11 @@ struct FileColumnsView: View {
                         LazyVStack(alignment: .leading, spacing: 2) {
                             ForEach(siblings) { item in
                                 Button { activate(); Task { await browser.navigate(to: item.url) } } label: {
-                                    Label(item.name, systemImage: "folder").lineLimit(1).frame(maxWidth: .infinity, alignment: .leading).padding(5)
+                                    Label {
+                                        Text(item.name)
+                                    } icon: {
+                                        Image(nsImage: FileIcons.icon(for: item)).resizable().frame(width: 16, height: 16)
+                                    }.lineLimit(1).frame(maxWidth: .infinity, alignment: .leading).padding(5)
                                 }.buttonStyle(.plain).help(item.url.path)
                                     .background(item.url == browser.currentURL ? Color.accentColor.opacity(0.15) : Color.clear)
                             }

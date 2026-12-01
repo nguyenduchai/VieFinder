@@ -127,6 +127,18 @@ struct FileBrowserView: View {
                 do { try await Task.sleep(for: .seconds(5)) } catch { return }
             }
         }
+        .task(id: browser.currentURL) {
+            // Refresh when items in this folder change on disk or in iCloud, keeping the
+            // selection, path draft and history. Bursts are coalesced.
+            guard let url = browser.currentURL else { return }
+            let (events, continuation) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
+            let watcher = FolderWatcher(url) { continuation.yield() }
+            defer { watcher?.stop(); continuation.finish() }
+            for await _ in events {
+                do { try await Task.sleep(for: .milliseconds(400)) } catch { return }
+                await browser.refreshFromOtherPane()
+            }
+        }
     }
 
     private var navigationRow: some View {

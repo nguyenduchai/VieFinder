@@ -210,7 +210,7 @@ final class FileIconCollection: NSCollectionView, NSUserInterfaceValidations {
 @MainActor
 private final class FileIconItem: NSCollectionViewItem {
     override func loadView() {
-        let image = NSImageView(); image.imageScaling = .scaleProportionallyDown
+        let image = NSImageView(); image.imageScaling = .scaleProportionallyUpOrDown
         let name = NSTextField(wrappingLabelWithString: ""); name.alignment = .center; name.maximumNumberOfLines = 2
         name.isSelectable = false; name.isEditable = false
         name.lineBreakMode = .byTruncatingMiddle; name.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
@@ -222,11 +222,20 @@ private final class FileIconItem: NSCollectionViewItem {
     }
     override var isSelected: Bool { didSet { updateSelection() } }
     func configure(_ file: FileItem, protected: Bool) {
-        textField?.stringValue = file.name
-        imageView?.image = NSImage(systemSymbolName: protected ? "lock.doc" : file.isBrowsableDirectory ? "folder.fill" : "doc", accessibilityDescription: nil)?
-            .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 42, weight: .regular))
-        imageView?.contentTintColor = file.isBrowsableDirectory ? .controlAccentColor : .secondaryLabelColor
-        view.setAccessibilityLabel(file.name); view.toolTip = file.url.path + (protected ? String(localized: " — EVIDENCE — READ ONLY") : "")
+        // Finder shows a non-local iCloud status as a small badge before the name.
+        let name = NSMutableAttributedString()
+        if let state = file.cloudState, state != .availableLocally, let badge = FileIcons.cloudBadge(state, pointSize: 10) {
+            let attachment = NSTextAttachment(); attachment.image = badge
+            name.append(NSAttributedString(attachment: attachment)); name.append(NSAttributedString(string: " "))
+        }
+        name.append(NSAttributedString(string: file.name, attributes: [.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)]))
+        let paragraph = NSMutableParagraphStyle(); paragraph.alignment = .center; paragraph.lineBreakMode = .byTruncatingMiddle
+        name.addAttribute(.paragraphStyle, value: paragraph, range: NSRange(location: 0, length: name.length))
+        textField?.attributedStringValue = name
+        imageView?.image = FileIcons.icon(for: file, protected: protected)
+        imageView?.contentTintColor = nil
+        let status = file.cloudState.map { " — " + $0.title } ?? ""
+        view.setAccessibilityLabel(file.name); view.toolTip = file.url.path + status + (protected ? String(localized: " — EVIDENCE — READ ONLY") : "")
         updateSelection()
     }
     private func updateSelection() {

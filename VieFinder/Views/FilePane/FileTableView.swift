@@ -8,6 +8,8 @@ struct FileTableView: NSViewRepresentable {
     var activate: () -> Void = {}
     var focusRequest = 0
     var isActive = true
+    /// Optional columns, shared by every List view and the View menu.
+    @AppStorage(ListColumn.storageKey) private var columnStorage = ListColumn.defaultStorage
 
     func makeCoordinator() -> Coordinator { Coordinator(browser: browser, operations: operations, activate: activate) }
 
@@ -23,15 +25,16 @@ struct FileTableView: NSViewRepresentable {
         table.setAccessibilityIdentifier("fileTable")
         // The coordinator fits columns to the pane: metadata columns keep compact widths,
         // Name takes the rest, and metadata shrinks toward its minimum before scrolling.
-        for (name, width, minimum) in [("Name", 260.0, 130.0), ("Size", 78.0, 54.0), ("Kind", 124.0, 64.0), ("Date Modified", 142.0, 96.0)] {
-            let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(name))
-            column.title = Bundle.main.localizedString(forKey: name, value: name, table: nil)
-            column.isEditable = false
-            column.width = width
-            column.minWidth = minimum
-            column.resizingMask = [.autoresizingMask, .userResizingMask]
-            table.addTableColumn(column)
-        }
+        // Optional columns are added in updateNSView from the shared preference.
+        let name = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("Name"))
+        name.title = Bundle.main.localizedString(forKey: "Name", value: "Name", table: nil)
+        name.isEditable = false; name.width = 260; name.minWidth = 130
+        name.resizingMask = [.autoresizingMask, .userResizingMask]
+        table.addTableColumn(name)
+        let headerMenu = NSMenu()
+        headerMenu.delegate = context.coordinator
+        context.coordinator.headerMenu = headerMenu
+        table.headerView?.menu = headerMenu
         table.columnAutoresizingStyle = .noColumnAutoresizing
         table.target = context.coordinator
         table.doubleAction = #selector(Coordinator.openSelection(_:))
@@ -62,16 +65,15 @@ struct FileTableView: NSViewRepresentable {
             coordinator.evidenceSources = operations.evidence.sources
             coordinator.clearDrop(); table.reloadData()
         }
+        let storage = $columnStorage
+        coordinator.storeColumns = { storage.wrappedValue = ListColumn.encode($0) }
+        coordinator.enabledColumns = ListColumn.decode(columnStorage)
+        // The iCloud column appears only where iCloud items are listed.
         let hasCloudItems = browser.visibleItems.contains { $0.cloudState != nil }
-        let cloudColumn = table.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier("iCloud"))
-        if hasCloudItems, cloudColumn == nil {
-            let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("iCloud"))
-            column.title = "iCloud"; column.width = 136; column.minWidth = 80
-            column.resizingMask = [.autoresizingMask, .userResizingMask]
-            table.addTableColumn(column)
-        } else if !hasCloudItems, let cloudColumn { table.removeTableColumn(cloudColumn) }
+        let wanted = coordinator.enabledColumns.filter { $0 != .iCloud || hasCloudItems }
+        let columnsChanged = coordinator.syncColumns(wanted)
         coordinator.fitColumns()
-        if coordinator.items != browser.visibleItems {
+        if coordinator.items != browser.visibleItems || columnsChanged {
             coordinator.items = browser.visibleItems
             table.reloadData()
         }
@@ -101,7 +103,36 @@ struct FileTableView: NSViewRepresentable {
         private var planTask: Task<Void, Never>?
         private var userSizedColumns = false
         private var fittingColumns = false
-        private static let preferredWidths: [String: CGFloat] = ["Size": 74, "Kind": 112, "Date Modified": 134, "iCloud": 126]
+        var enabledColumns: [ListColumn] = ListColumn.defaults
+        var storeColumns: ([ListColumn]) -> Void = { _ in }
+        weak var headerMenu: NSMenu?
+
+        /// Adds and removes optional columns so the table shows Name followed by
+        /// `wanted` in their standard order. Returns whether anything changed.
+        func syncColumns(_ wanted: [ListColumn]) -> Bool {
+            guard let table else { return false }
+            let current = table.tableColumns.dropFirst().compactMap { ListColumn(rawValue: $0.identifier.rawValue) }
+            guard current != wanted else { return false }
+            for column in table.tableColumns.dropFirst() { table.removeTableColumn(column) }
+            for value in wanted {
+                let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(value.rawValue))
+                column.title = value.title
+                column.headerToolTip = value == .iCloud ? String(localized: "iCloud status") : nil
+                column.isEditable = false
+                column.width = value.preferredWidth; column.minWidth = value.minimumWidth
+                column.resizingMask = [.autoresizingMask, .userResizingMask]
+                table.addTableColumn(column)
+            }
+            return true
+        }
+
+        @objc func toggleColumn(_ sender: NSMenuItem) {
+            guard let value = sender.representedObject as? String, let column = ListColumn(rawValue: value) else { return }
+            var columns = enabledColumns
+            if let index = columns.firstIndex(of: column) { columns.remove(at: index) } else { columns.append(column) }
+            storeColumns(columns)
+        }
+        @objc func resetColumns(_ sender: Any?) { userSizedColumns = false; storeColumns(ListColumn.defaults) }
 
         @objc func clipViewDidResize(_ notification: Notification) { fitColumns() }
 
@@ -114,7 +145,7 @@ struct FileTableView: NSViewRepresentable {
             fittingColumns = true; defer { fittingColumns = false }
             let others = table.tableColumns.filter { $0 !== name }
             let available = clip.bounds.width - table.intercellSpacing.width * CGFloat(table.tableColumns.count)
-            var widths = others.map { Self.preferredWidths[$0.identifier.rawValue] ?? $0.width }
+            var widths = others.map { ListColumn(rawValue: $0.identifier.rawValue).map { CGFloat($0.preferredWidth) } ?? $0.width }
             let deficit = name.minWidth + widths.reduce(0, +) - available
             if deficit > 0 {
                 let slack = zip(widths, others).map { max(0, $0 - $1.minWidth) }
@@ -152,21 +183,41 @@ struct FileTableView: NSViewRepresentable {
             guard items.indices.contains(row), let tableColumn else { return nil }
             let item = items[row]
             let identifier = tableColumn.identifier
-            let cell = (tableView.makeView(withIdentifier: identifier, owner: nil) as? NSTableCellView) ?? makeCell(identifier)
-            switch identifier.rawValue {
-            case "Name":
-                cell.textField?.stringValue = item.name
+            if identifier.rawValue == ListColumn.iCloud.rawValue {
+                let cell = (tableView.makeView(withIdentifier: identifier, owner: nil) as? CloudStatusCell) ?? CloudStatusCell(identifier: identifier, target: self)
+                cell.show(item.cloudState)
+                return cell
+            }
+            if identifier.rawValue == "Name" {
+                let cell = (tableView.makeView(withIdentifier: identifier, owner: nil) as? FileNameCell) ?? FileNameCell(identifier: identifier)
                 let protected = operations.evidence.source(containing: item.url) != nil
-                cell.imageView?.image = NSImage(systemSymbolName: protected ? "lock.fill" : item.isBrowsableDirectory ? "folder" : "doc", accessibilityDescription: protected ? String(localized: "EVIDENCE — READ ONLY") : nil)
-                cell.toolTip = protected ? String(localized: "EVIDENCE — READ ONLY") : nil
-            case "Size": cell.textField?.stringValue = item.formattedSize
-            case "iCloud":
-                cell.textField?.stringValue = item.cloudState?.title ?? "—"
-                cell.toolTip = item.cloudState?.detail
-            case "Kind": cell.textField?.stringValue = item.kind
-            default: cell.textField?.stringValue = item.modificationDate?.formatted(date: .numeric, time: .shortened) ?? "—"
+                cell.textField?.stringValue = item.name
+                cell.imageView?.image = FileIcons.icon(for: item, protected: protected)
+                // Without an iCloud column, the status badge follows the name as in Finder.
+                let showsColumn = tableView.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier(ListColumn.iCloud.rawValue)) != nil
+                cell.showStatus(showsColumn ? nil : item.cloudState)
+                cell.toolTip = protected ? String(localized: "EVIDENCE — READ ONLY") : (showsColumn ? nil : item.cloudState?.detail)
+                return cell
+            }
+            let cell = (tableView.makeView(withIdentifier: identifier, owner: nil) as? NSTableCellView) ?? makeCell(identifier)
+            func date(_ value: Date?) -> String { value?.formatted(date: .numeric, time: .shortened) ?? "—" }
+            switch ListColumn(rawValue: identifier.rawValue) {
+            case .size: cell.textField?.stringValue = item.formattedSize
+            case .kind: cell.textField?.stringValue = item.kind
+            case .created: cell.textField?.stringValue = date(item.creationDate)
+            case .added: cell.textField?.stringValue = date(item.dateAdded)
+            default: cell.textField?.stringValue = date(item.modificationDate)
             }
             return cell
+        }
+
+        @objc func cloudBadgeClicked(_ sender: NSButton) {
+            guard let table else { return }
+            let row = table.row(for: sender)
+            guard items.indices.contains(row), items[row].cloudState?.canRequestDownload == true else { return }
+            activate()
+            let url = items[row].url
+            Task { await browser.downloadItem(url) }
         }
 
         private func makeCell(_ identifier: NSUserInterfaceItemIdentifier) -> NSTableCellView {
@@ -178,23 +229,8 @@ struct FileTableView: NSViewRepresentable {
             label.translatesAutoresizingMaskIntoConstraints = false
             cell.addSubview(label)
             cell.textField = label
-            var leading = cell.leadingAnchor
-            var inset: CGFloat = 5
-            if identifier.rawValue == "Name" {
-                let image = NSImageView()
-                image.translatesAutoresizingMaskIntoConstraints = false
-                cell.addSubview(image)
-                cell.imageView = image
-                NSLayoutConstraint.activate([
-                    image.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 5),
-                    image.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
-                    image.widthAnchor.constraint(equalToConstant: 18), image.heightAnchor.constraint(equalToConstant: 18)
-                ])
-                leading = image.trailingAnchor
-                inset = 6
-            }
             NSLayoutConstraint.activate([
-                label.leadingAnchor.constraint(equalTo: leading, constant: inset),
+                label.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 5),
                 label.trailingAnchor.constraint(equalTo: cell.trailingAnchor, constant: -5),
                 label.centerYAnchor.constraint(equalTo: cell.centerYAnchor)
             ])
@@ -215,6 +251,21 @@ struct FileTableView: NSViewRepresentable {
         }
 
         func menuNeedsUpdate(_ menu: NSMenu) {
+            if menu === headerMenu {
+                menu.removeAllItems()
+                let title = menu.addItem(withTitle: String(localized: "Show Columns"), action: nil, keyEquivalent: "")
+                title.isEnabled = false
+                for column in ListColumn.allCases {
+                    let item = menu.addItem(withTitle: column.title, action: #selector(toggleColumn(_:)), keyEquivalent: "")
+                    item.target = self; item.representedObject = column.rawValue
+                    item.state = enabledColumns.contains(column) ? .on : .off
+                    if column == .iCloud { item.toolTip = String(localized: "Shown only in folders that contain iCloud items.") }
+                }
+                menu.addItem(.separator())
+                let reset = menu.addItem(withTitle: String(localized: "Restore Default Columns"), action: #selector(resetColumns(_:)), keyEquivalent: "")
+                reset.target = self
+                return
+            }
             guard let table else { return }
             let clicked = table.clickedRow
             if items.indices.contains(clicked), !table.selectedRowIndexes.contains(clicked) {
@@ -403,5 +454,71 @@ final class FileOperationTable: NSTableView {
     override func draggingExited(_ sender: (any NSDraggingInfo)?) {
         super.draggingExited(sender)
         coordinator?.clearDrop()
+    }
+}
+
+/// Name cell: the item's real icon, its name and, when no iCloud column is shown,
+/// a trailing iCloud status badge.
+@MainActor
+final class FileNameCell: NSTableCellView {
+    private let status = NSImageView()
+    private var statusWidth: NSLayoutConstraint!
+
+    init(identifier: NSUserInterfaceItemIdentifier) {
+        super.init(frame: .zero)
+        self.identifier = identifier
+        let image = NSImageView(), label = NSTextField(labelWithString: "")
+        image.imageScaling = .scaleProportionallyUpOrDown
+        label.lineBreakMode = .byTruncatingTail; label.textColor = .labelColor
+        for view in [image, label, status] as [NSView] { view.translatesAutoresizingMaskIntoConstraints = false; addSubview(view) }
+        imageView = image; textField = label
+        statusWidth = status.widthAnchor.constraint(equalToConstant: 0)
+        NSLayoutConstraint.activate([
+            image.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 5),
+            image.centerYAnchor.constraint(equalTo: centerYAnchor),
+            image.widthAnchor.constraint(equalToConstant: 20), image.heightAnchor.constraint(equalToConstant: 20),
+            label.leadingAnchor.constraint(equalTo: image.trailingAnchor, constant: 6),
+            label.centerYAnchor.constraint(equalTo: centerYAnchor),
+            status.leadingAnchor.constraint(greaterThanOrEqualTo: label.trailingAnchor, constant: 4),
+            status.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -6),
+            status.centerYAnchor.constraint(equalTo: centerYAnchor), statusWidth
+        ])
+        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+    }
+    required init?(coder: NSCoder) { nil }
+
+    func showStatus(_ state: CloudFileState?) {
+        status.image = state.flatMap { $0 == .availableLocally ? nil : FileIcons.cloudBadge($0) }
+        statusWidth.constant = status.image == nil ? 0 : 16
+        status.setAccessibilityLabel(state?.title)
+    }
+}
+
+/// iCloud column: a status badge. A cloud-only item's badge downloads it when clicked.
+@MainActor
+final class CloudStatusCell: NSTableCellView {
+    private let button = NSButton()
+
+    init(identifier: NSUserInterfaceItemIdentifier, target: FileTableView.Coordinator) {
+        super.init(frame: .zero)
+        self.identifier = identifier
+        button.isBordered = false; button.imagePosition = .imageOnly; button.title = ""
+        button.target = target; button.action = #selector(FileTableView.Coordinator.cloudBadgeClicked(_:))
+        button.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(button)
+        NSLayoutConstraint.activate([
+            button.centerXAnchor.constraint(equalTo: centerXAnchor), button.centerYAnchor.constraint(equalTo: centerYAnchor),
+            button.widthAnchor.constraint(equalToConstant: 22), button.heightAnchor.constraint(equalToConstant: 20)
+        ])
+    }
+    required init?(coder: NSCoder) { nil }
+
+    func show(_ state: CloudFileState?) {
+        button.image = state.flatMap { FileIcons.cloudBadge($0, pointSize: 14) }
+        button.isEnabled = state != nil
+        let download = state?.canRequestDownload == true
+        button.toolTip = state.map { download ? $0.title + " — " + String(localized: "Click to download") : $0.detail }
+        button.setAccessibilityLabel(state?.title)
+        button.setAccessibilityIdentifier(download ? "downloadFromICloud" : "iCloudStatus")
     }
 }

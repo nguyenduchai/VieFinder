@@ -45,7 +45,8 @@ actor FileSystemService: FileSystemProviding {
         }
 
         let keys: Set<URLResourceKey> = [.isDirectoryKey, .isRegularFileKey, .isPackageKey, .isSymbolicLinkKey,
-            .fileSizeKey, .creationDateKey, .contentModificationDateKey, .contentTypeKey, .isHiddenKey, .isUbiquitousItemKey]
+            .fileSizeKey, .creationDateKey, .contentModificationDateKey, .contentTypeKey, .isHiddenKey, .isUbiquitousItemKey,
+            .addedToDirectoryDateKey]
         let urls = try FileManager.default.contentsOfDirectory(
             at: url, includingPropertiesForKeys: Array(keys), options: showHiddenFiles ? [] : [.skipsHiddenFiles]
         )
@@ -66,6 +67,7 @@ actor FileSystemService: FileSystemProviding {
                 metadataUnavailable: metadata == nil
             )
             item.isRegularFile = metadata?.isRegularFile == true
+            item.dateAdded = metadata?.addedToDirectoryDate
             if metadata?.isUbiquitousItem == true {
                 item.cloudState = (try? itemURL.resourceValues(forKeys: CloudFileState.keys)).flatMap(CloudFileState.read) ?? .unknown
             }

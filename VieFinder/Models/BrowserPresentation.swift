@@ -31,6 +31,31 @@ struct SavedBrowserTab: Codable, Equatable, Identifiable, Sendable {
     }
 }
 
+/// Optional columns of the List view. Raw values are table identifiers, catalog keys
+/// and the stored preference; the Name column is always shown.
+enum ListColumn: String, CaseIterable, Identifiable, Sendable {
+    case size = "Size", kind = "Kind", modified = "Date Modified", created = "Date Created", added = "Date Added", iCloud = "iCloud"
+    var id: Self { self }
+    var title: String { self == .iCloud ? "iCloud" : Bundle.main.localizedString(forKey: rawValue, value: rawValue, table: nil) }
+    var preferredWidth: Double {
+        switch self { case .size: 74; case .kind: 112; case .modified, .created, .added: 134; case .iCloud: 52 }
+    }
+    var minimumWidth: Double {
+        switch self { case .size: 54; case .kind: 64; case .modified, .created, .added: 96; case .iCloud: 40 }
+    }
+    static let storageKey = "browser.listColumns"
+    static let defaults: [ListColumn] = [.size, .kind, .modified, .iCloud]
+    static let defaultStorage = defaults.map(\.rawValue).joined(separator: ",")
+    /// The stored preference, in display order. Unknown names are ignored.
+    static func decode(_ stored: String) -> [ListColumn] {
+        let names = Set(stored.split(separator: ",").map(String.init))
+        return allCases.filter { names.contains($0.rawValue) }
+    }
+    static func encode(_ columns: [ListColumn]) -> String {
+        allCases.filter(columns.contains).map(\.rawValue).joined(separator: ",")
+    }
+}
+
 enum WorkspaceDrawer: String, CaseIterable, Identifiable {
     case shelf = "File Shelf", transfers = "Transfer Queue", activity = "Activity"
     var id: Self { self }

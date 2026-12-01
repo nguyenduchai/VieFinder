@@ -121,6 +121,12 @@ final class FileBrowserViewModel {
         await requestDownloads(items.filter { selection.contains($0.id) && $0.cloudState != nil }.map(\.url))
     }
 
+    /// Clicking a cloud-only item's iCloud badge, as in Finder.
+    func downloadItem(_ url: URL) async {
+        guard let item = items.first(where: { $0.url == url }), item.cloudState?.canRequestDownload == true else { return }
+        await requestDownloads([url])
+    }
+
     private func requestDownloads(_ urls: [URL]) async {
         guard canChooseFolder, !urls.isEmpty else { return }
         isRequestingDownload = true

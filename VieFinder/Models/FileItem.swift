@@ -18,6 +18,8 @@ struct FileItem: Identifiable, Hashable, Sendable {
 
     var cloudState: CloudFileState? = nil
     var isRegularFile = false
+    /// When the item was placed in its folder (Finder's "Date Added").
+    var dateAdded: Date? = nil
 
     var canPreviewInline: Bool {
         isRegularFile && canReadContent && !isDirectory && !isSymbolicLink && !metadataUnavailable &&

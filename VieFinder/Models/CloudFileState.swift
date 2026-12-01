@@ -8,15 +8,40 @@ enum CloudFileState: Hashable, Sendable {
     var title: String {
         switch self {
         case .cloudOnly: String(localized: "Cloud only")
-        case .downloading: "Downloading"
+        case .downloading: String(localized: "Downloading from iCloud")
         case .availableLocally: String(localized: "Available locally")
         case .downloadedNeedsUpdate: String(localized: "Local copy; update pending")
-        case .uploading: "Uploading"
+        case .uploading: String(localized: "Uploading to iCloud")
         case .unknown: String(localized: "iCloud status unavailable")
         case .syncIssue: String(localized: "Sync issue")
         }
     }
     var detail: String { if case let .syncIssue(reason) = self { return reason }; return title }
+
+    /// SF Symbol for the status, in the spirit of Finder's iCloud badges.
+    var symbolName: String {
+        switch self {
+        case .cloudOnly: "icloud.and.arrow.down"
+        case .downloading: "arrow.down.circle"
+        case .availableLocally: "checkmark.icloud"
+        case .downloadedNeedsUpdate: "arrow.triangle.2.circlepath.icloud"
+        case .uploading: "icloud.and.arrow.up"
+        case .unknown: "icloud.slash"
+        case .syncIssue: "exclamationmark.icloud"
+        }
+    }
+
+    enum Emphasis: Sendable { case quiet, normal, active, attention }
+    var emphasis: Emphasis {
+        switch self {
+        case .availableLocally, .unknown: .quiet
+        case .cloudOnly, .downloadedNeedsUpdate: .normal
+        case .downloading, .uploading: .active
+        case .syncIssue: .attention
+        }
+    }
+    /// Clicking a cloud-only item's badge asks macOS to download it, as in Finder.
+    var canRequestDownload: Bool { self == .cloudOnly }
 
     static let keys: Set<URLResourceKey> = [.isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey,
         .ubiquitousItemIsDownloadingKey, .ubiquitousItemIsUploadingKey, .ubiquitousItemDownloadingErrorKey,
