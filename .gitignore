@@ -1,6 +1,28 @@
+# macOS
 .DS_Store
+
+# Xcode và build
 build/
 DerivedData/
-*.xcuserstate
+.build/
+.swiftpm/
 xcuserdata/
-*.xcresult
+*.xcuserstate
+*.xcresult/
+*.xcarchive/
+*.dSYM/
+*.dmg
+*.dmg.sha256
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Chứng thư, hồ sơ ký và biến môi trường: không bao giờ commit
+*.p12
+*.p8
+*.mobileprovision
+*.provisionprofile
+.env
+.env.*
+!*.example
