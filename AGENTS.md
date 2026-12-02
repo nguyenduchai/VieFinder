@@ -24,24 +24,39 @@ Người dùng chốt ngày 25/11/2026 ("chỉ cài bản mới nhất, bản c�
 - `/Applications/CaseFinder.app` và dữ liệu biên dịch mang tên CaseFinder là bản cũ của cùng ứng dụng. Dữ liệu trong container sandbox `com.local.casefinder` là dữ liệu người dùng, luôn giữ.
 - Luôn giữ mã nguồn, Git, tài liệu và cài đặt người dùng. Hỏi trước khi xóa bất cứ thứ gì ngoài bản build.
 
-## Phát hành DMG trên GitHub
+## Tự động đẩy lên GitHub và chốt build
 
-Bản phát hành là DMG gắn vào **GitHub Releases** của `nguyenduchai/VieFinder`, kèm tệp `.sha256`, ký ad-hoc, chưa notarize. Không dùng GitHub Actions: build và đóng gói chạy trên máy.
+Người dùng chốt ngày 02/12/2026: mọi chỉnh sửa tự động đẩy lên GitHub; chốt build thì cài bản mới vào `/Applications` (chỉ giữ bản mới nhất) và phát hành DMG mới nhất lên GitHub. Đây là sự đồng ý thường trực, không cần hỏi lại cho từng lần commit, push, merge hay phát hành.
 
-1. Tăng `CURRENT_PROJECT_VERSION` (và `MARKETING_VERSION` khi đổi phiên bản) trong target VieFinder; cập nhật bảng **Lịch sử phiên bản** trong README.
-2. `./scripts/build.sh Release`, `./scripts/check.sh`, `./scripts/install.sh`.
-3. `./scripts/make-dmg.sh`: tạo `VieFinder-<phiên bản>-<build>.dmg` từ `/Applications/VieFinder.app` vào `~/Library/Developer/VieFinderReleases`, kiểm `hdiutil verify`, chữ ký, so từng byte với bản cài, lối tắt Applications, ghi `.sha256` và chuyển DMG cũ vào Thùng rác.
-4. Chỉ phát hành khi mã nguồn đã commit và đẩy lên `origin`, và người dùng đồng ý:
+### Mỗi thay đổi: `publish.sh`
 
-   ```bash
-   gh release create v<phiên bản>-build.<build> <dmg> <dmg>.sha256 \
-     --repo nguyenduchai/VieFinder --title "VieFinder <phiên bản> (build <build>)" --notes-file <ghi-chú>.md --prerelease
-   ```
+Khi xong một thay đổi và `./scripts/check.sh` đạt (với thay đổi mã nguồn), đẩy ngay lên GitHub:
 
-   Bản ad-hoc luôn đánh dấu `--prerelease`. Ghi chú phát hành phải giữ hướng dẫn mở lần đầu (Quyền riêng tư & Bảo mật → **Vẫn mở**, hoặc `xattr -dr com.apple.quarantine /Applications/VieFinder.app`).
+```bash
+./scripts/publish.sh -m "<thông điệp commit>" -b <nhánh>
+```
+
+Script commit mọi thay đổi (từ chối bản build, DMG, chứng thư, `.env`, `xcuserdata`), rebase lên `origin/main`, push, mở PR (hoặc dùng PR đang mở của nhánh), merge kiểu rebase, chỉ xóa nhánh khi GitHub báo `MERGED`, rồi về `main` mới nhất. Đang ở `main` thì tự tạo nhánh (`-b`, mặc định `auto/<ngày-giờ>`). Không đẩy khi build hoặc kiểm thử đang lỗi.
+
+### Chốt build: `release.sh`
+
+Khi người dùng nói chốt build (hoặc phát hành), từ `main` sạch, đã đẩy hết:
+
+```bash
+./scripts/release.sh [-n <điểm-nổi-bật>.md]
+```
+
+Script:
+
+1. Tăng `CURRENT_PROJECT_VERSION` thêm 1 nếu số build hiện tại đã có bản phát hành. Đổi `MARKETING_VERSION` thì sửa tay trước, qua `publish.sh`.
+2. `build.sh Release` → `check.sh` → `install.sh` (bản cũ vào Thùng rác, chỉ còn `/Applications/VieFinder.app`) → `make-dmg.sh` (DMG cũ trong `~/Library/Developer/VieFinderReleases` vào Thùng rác).
+3. Đẩy commit tăng số build qua `publish.sh`, để tag trỏ đúng mã nguồn trên `main`.
+4. `gh release create v<phiên bản>-build.<build>` kèm DMG và `.sha256`, đánh dấu `--prerelease` (ký ad-hoc, chưa notarize). Ghi chú tự sinh từ danh sách commit kể từ bản trước, luôn kèm hướng dẫn mở lần đầu (Quyền riêng tư & Bảo mật → **Vẫn mở**, hoặc `xattr -dr com.apple.quarantine /Applications/VieFinder.app`) và SHA-256.
+
+Cập nhật bảng **Lịch sử phiên bản** trong README qua `publish.sh` trước khi chốt build. Các bản phát hành cũ trên GitHub được giữ làm lịch sử. Không dùng GitHub Actions: build và đóng gói chạy trên máy.
 
 ## Git
 
-- Không commit, push, mở hay merge PR khi người dùng chưa đồng ý.
-- Tạo nhánh từ `main` cho mỗi thay đổi; merge PR kiểu rebase để lịch sử thẳng; chỉ xóa nhánh đã xác nhận merge.
+- Commit, push và merge PR qua `publish.sh`, không cần hỏi (đồng ý thường trực ngày 02/12/2026). Vẫn hỏi trước khi force-push lên `main`, xóa nhánh chưa merge, xóa tag hay bản phát hành.
+- Mỗi thay đổi một nhánh từ `main`; merge PR kiểu rebase để lịch sử thẳng; chỉ xóa nhánh đã xác nhận merge.
 - Không commit `xcuserdata`, bản build, DMG, chứng thư hay tệp `.env`.
