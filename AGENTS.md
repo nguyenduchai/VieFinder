@@ -24,6 +24,13 @@ Người dùng chốt ngày 25/11/2026 ("chỉ cài bản mới nhất, bản c�
 - `/Applications/CaseFinder.app` và dữ liệu biên dịch mang tên CaseFinder là bản cũ của cùng ứng dụng. Dữ liệu trong container sandbox `com.local.casefinder` là dữ liệu người dùng, luôn giữ.
 - Luôn giữ mã nguồn, Git, tài liệu và cài đặt người dùng. Hỏi trước khi xóa bất cứ thứ gì ngoài bản build.
 
+## Ảnh chụp màn hình cho README
+
+- Chỉ chụp bằng dữ liệu mẫu tự tạo, không bao giờ chụp tệp, thư mục hay hồ sơ thật của người dùng.
+- Build Debug riêng (DerivedData tạm), mở với `CASEFINDER_UI_TEST_WORKSPACE_ID=<UUID mới>` để hồ sơ, cài đặt và nhật ký nằm trong vùng tách biệt, thêm `CASEFINDER_UI_TEST_APPEARANCE=light` và `-AppleLanguages "(vi)"`.
+- Tạo thư mục mẫu tên tiếng Việt (ví dụ `/Users/Shared/VieFinder Demo`), chụp đúng cửa sổ bằng `screencapture -x -o -l<window id>`, lưu JPEG vào `docs/images/` (rộng tối đa 2000 px).
+- Xong thì thoát app, chuyển thư mục mẫu và vùng `UITests/<UUID>` trong container vào Thùng rác, xóa bản Debug và gỡ đăng ký LaunchServices của nó.
+
 ## Tự động đẩy lên GitHub và chốt build
 
 Người dùng chốt ngày 02/12/2026: mọi chỉnh sửa tự động đẩy lên GitHub; chốt build thì cài bản mới vào `/Applications` (chỉ giữ bản mới nhất) và phát hành DMG mới nhất lên GitHub. Đây là sự đồng ý thường trực, không cần hỏi lại cho từng lần commit, push, merge hay phát hành.

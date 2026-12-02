@@ -198,7 +198,7 @@ Quy ước chi tiết trong [AGENTS.md](AGENTS.md):
 
 | Ngày | Nội dung chính |
 |---|---|
-| 02/12/2026 | Dọn repo, bổ sung script build/kiểm thử/cài đặt/DMG, README và hướng dẫn sử dụng tiếng Việt |
+| 02/12/2026 | **0.1.0 (build 1)**, bản phát hành DMG đầu tiên trên GitHub; script build/kiểm thử/cài đặt/DMG/phát hành, ảnh chụp màn hình, README và hướng dẫn sử dụng tiếng Việt |
 | 01/12/2026 | Biểu tượng tệp và cột như Finder, trạng thái iCloud trực tiếp; gỡ các tính năng ít dùng; khôi phục bố cục bốn khung |
 | 25/11/2026 | Nhật ký thao tác và Hoàn tác/Làm lại có kiểm tra |
 | 20/11/2026 | Thanh bên mới, bản địa hóa đầy đủ tiếng Anh/tiếng Việt |
