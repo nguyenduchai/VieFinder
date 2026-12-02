@@ -1,177 +1,222 @@
 <div align="center">
 
-<img src="docs/images/icon.png" width="128" alt="VieFinder icon">
+<img src="docs/images/app-icon.png" width="128" alt="Biểu tượng VieFinder">
 
 # VieFinder
 
-**A native, multi-pane file manager for macOS, written in Swift and SwiftUI.**
+**Trình quản lý tệp native cho macOS: duyệt nhiều khung, chuyển tệp an toàn, bảo vệ thư mục chứng cứ và hoàn tác được. Mọi thứ chạy trên máy.**
 
-Browse up to four folders side by side, move files through a safe transfer queue,
-protect evidence folders from accidental writes, and undo what you did, all on your Mac with no network calls.
+![Phiên bản](https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.1.0%20(build%201)-blue)
+![macOS](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)
+![Swift](https://img.shields.io/badge/Swift%206-SwiftUI%20%C2%B7%20AppKit-orange?logo=swift)
+![Kiểm thử](https://img.shields.io/badge/ki%E1%BB%83m%20th%E1%BB%AD-258%20PASS-brightgreen)
+![Thư viện ngoài](https://img.shields.io/badge/th%C6%B0%20vi%E1%BB%87n%20ngo%C3%A0i-kh%C3%B4ng-success)
+![Ngôn ngữ](https://img.shields.io/badge/giao%20di%E1%BB%87n-Ti%E1%BA%BFng%20Vi%E1%BB%87t%20%7C%20English-lightgrey)
 
-![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)
-![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
-![SwiftUI](https://img.shields.io/badge/UI-SwiftUI%20%2B%20AppKit-0A84FF)
-![No dependencies](https://img.shields.io/badge/dependencies-none-success)
-![Languages](https://img.shields.io/badge/lang-English%20%7C%20Ti%E1%BA%BFng%20Vi%E1%BB%87t-blueviolet)
-
-[Features](#features) · [Shortcuts](#keyboard-shortcuts) · [Build](#build-and-run) · [Tests](#tests) · [Docs](#documentation) · [Tiếng Việt](#tiếng-việt)
+[**⬇️ Tải VieFinder cho macOS**](https://github.com/nguyenduchai/VieFinder/releases)
 
 </div>
 
 ---
 
-## Features
+## Tải về và cài đặt
 
-### 🗂 Browse
-- **One, two or four panes.** Each pane has its own folder, history, selection and view (List, Icons or Columns). Drag the dividers to resize, and zoom one pane with `⌘⇧↩`.
-- **Breadcrumb path bar.** Click a folder to jump to it, or type a path (`/…`, `~/…`, `file://…`). **Go to Folder** (`⌘⇧G`) suggests recent folders, Favorites and volumes.
-- **Filter as you type** (`⌥⌘F`): narrow the current folder by name, ignoring case and accents.
-- **Finder-style icons and columns:** Size, Kind, Date Modified/Created/Added and iCloud status. Right-click the header to pick columns.
-- **Live refresh:** panes update when files change on disk (FSEvents) and keep your selection.
+1. Tải tệp `VieFinder-<phiên bản>-<build>.dmg` tại [Releases](https://github.com/nguyenduchai/VieFinder/releases).
+2. Mở DMG, kéo **VieFinder** vào thư mục **Applications**.
+3. Mở VieFinder lần đầu. Vì ứng dụng được ký ad-hoc và chưa notarize với Apple, macOS sẽ báo không xác minh được nhà phát triển. Bấm **Xong**, rồi vào **Cài đặt hệ thống → Quyền riêng tư & Bảo mật**, cuộn xuống và bấm **Vẫn mở** cạnh dòng VieFinder. Từ lần sau ứng dụng mở bình thường.
 
-### 📦 Manage files
-- Copy, Cut, Paste, Duplicate, Rename, New Folder and Move to Trash, from the menu, context menu or drag and drop between panes.
-- **Conflict handling:** Replace, Keep Both, Skip or Cancel, with *Apply to all*. Replaced items go to the Trash and are never deleted outright.
-- **Transfer Queue:** up to two transfers run at once with real byte progress and speed, plus Cancel and Retry.
-- **File Shelf:** collect files from several folders, then copy or move them all to the active pane.
-- **Batch Rename** with a live preview: prefix/suffix, find & replace, date and counter rules.
-- **Activity Log & Undo** (`⌥⌘L`, `⌘Z`): every operation is recorded locally. Undo checks each item first and never overwrites anything.
+   Hoặc gỡ cờ cách ly bằng Terminal:
 
-### 🔍 Inspect and search
-- **Quick Look** (Space) and an **Inspector** (`⌘I`) with file-system, image EXIF/GPS, media and PDF metadata.
-- **SHA-256 hashing** on demand, with optional hash verification after copies.
-- **Search** (`⌘F`) by name, extension, kind, size and modified date across the Workspace's folders. It reads metadata only, never file contents.
-- **Quick Open** (`⌃⌘P`): jump to any Workspace, recent folder, pane, Favorite or command.
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/VieFinder.app
+   ```
 
-### 🛡 Workspaces and safety
-- **Workspaces** remember panes, history, layout and dividers. Each one can open in its own window, and the whole session is restored on relaunch.
-- **Storage policy** per Workspace: *Local Only*, *iCloud Allowed* or *Unrestricted*, checked before every write.
-- **Evidence Mode:** mark folders as read-only Evidence Sources, copy out with SHA-256 verification and export TXT/CSV reports.
-- **iCloud Drive and external volumes** in the sidebar, with capacity bars, eject, download-from-iCloud and safe recovery when a disk disconnects.
-- **Sandboxed** with per-folder access grants. No Full Disk Access, telemetry or network use.
+4. Đối chiếu checksum (tùy chọn):
 
-### 🎨 Native look
-- **Liquid Glass** toolbar and controls on macOS 26, with an opaque fallback on macOS 14–15.
-- Fully localized in **English** and **Tiếng Việt**. The interface follows the system language, or you can choose one in Settings.
+   ```bash
+   shasum -a 256 -c VieFinder-<phiên bản>-<build>.dmg.sha256
+   ```
 
----
+> [!NOTE]
+> VieFinder chạy trên **macOS 14 trở lên**, cả Mac Apple Silicon và Intel. Liquid Glass có trên macOS 26; macOS 14–15 dùng giao diện mờ đục với cùng bố cục.
 
-## Keyboard shortcuts
+## Giới thiệu
 
-| Action | Shortcut | | Action | Shortcut |
-| --- | :---: | --- | --- | :---: |
-| New Window | `⌘N` | | One / Two / Four panes | `⌘1` / `⌘2` / `⌘4` |
-| Open Folder… | `⌘⇧O` | | Horizontal split | `⌘⇧2` |
-| Go to Folder… | `⌘⇧G` | | Zoom / restore pane | `⌘⇧↩` |
-| Back / Forward | `⌘[` / `⌘]` | | Next / previous pane | `⌃⇥` / `⌃⇧⇥` |
-| Enclosing Folder | `⌘↑` | | Show Inspector | `⌘I` |
-| Refresh | `⌘R` | | Show Sidebar | `⌃⌘S` |
-| New Folder | `⌘⇧N` | | Filter current folder | `⌥⌘F` |
-| Duplicate | `⌘D` | | Search | `⌘F` |
-| Undo / Redo | `⌘Z` / `⌘⇧Z` | | Quick Open / Commands | `⌃⌘P` |
-| Activity Log | `⌥⌘L` | | New Workspace | `⌘⌥N` |
-| Quick Look | `Space` | | Show Main Window | `⌘0` |
+VieFinder là trình duyệt tệp viết bằng Swift và SwiftUI, dành cho công việc sắp xếp và đối chiếu hồ sơ: mở nhiều thư mục cạnh nhau, chép hoặc chuyển tệp qua hàng đợi có kiểm tra, khóa thư mục chứng cứ để không lỡ tay sửa, và hoàn tác các thao tác sau khi kiểm tra lại từng tệp.
 
----
+Ứng dụng chạy trong sandbox của macOS, chỉ truy cập thư mục bạn đã chọn. **Không tài khoản, không telemetry, không gửi dữ liệu lên mạng, không thư viện bên ngoài.**
 
-## Requirements
+## Tính năng chính
 
-| | |
-| --- | --- |
-| **macOS** | 14.0 Sonoma or later (Liquid Glass on macOS 26+) |
-| **Xcode** | A version with the macOS SDK and Swift 6 compiler |
-| **Dependencies** | None: no packages, services or network access |
+| | Tính năng | Mô tả |
+|---|---|---|
+| 🪟 | **Một, hai hoặc bốn khung** | Mỗi khung có thư mục, lịch sử, lựa chọn và kiểu xem riêng (Danh sách, Biểu tượng, Cột); phóng to một khung bằng `⌘⇧↩` |
+| 🧭 | **Điều hướng nhanh** | Thanh đường dẫn bấm được hoặc gõ đường dẫn; Đi tới thư mục (`⌘⇧G`) có gợi ý; lọc theo tên khi gõ, không phân biệt dấu (`⌥⌘F`) |
+| 🗂️ | **Biểu tượng và cột như Finder** | Biểu tượng hệ thống, cột Kích thước, Loại, Ngày sửa/tạo/thêm và iCloud; khung tự làm mới khi tệp thay đổi trên đĩa |
+| 📦 | **Thao tác tệp an toàn** | Sao chép, cắt, dán, nhân bản, đổi tên, tạo thư mục, chuyển vào Thùng rác, kéo thả giữa các khung; xử lý trùng tên Thay thế / Giữ cả hai / Bỏ qua |
+| 🚚 | **Hàng đợi chuyển tệp** | Tối đa hai tác vụ cùng lúc, hiện số byte thật và tốc độ, Hủy và Thử lại; tùy chọn đối chiếu SHA-256 sau khi chép |
+| 🧺 | **Khay tệp** | Gom tệp từ nhiều thư mục rồi chép hoặc chuyển tất cả vào khung đang làm việc |
+| ✏️ | **Đổi tên hàng loạt** | Tiền tố, hậu tố, tìm và thay, ngày, bộ đếm; xem trước đầy đủ trước khi áp dụng |
+| ↩️ | **Nhật ký và Hoàn tác** | Ghi mọi thao tác trên máy (`⌥⌘L`), xuất CSV; Hoàn tác/Làm lại 50 thao tác gần nhất sau khi kiểm tra từng mục, không bao giờ ghi đè |
+| 🔍 | **Xem nhanh, Thông tin, Tìm kiếm** | Quick Look (Space), Thông tin với EXIF/GPS/PDF, SHA-256 khi cần; tìm theo tên và thuộc tính (`⌘F`); Lệnh nhanh (`⌃⌘P`) |
+| 💼 | **Hồ sơ (Workspace)** | Mỗi hồ sơ nhớ bố cục và thư mục, mở trong cửa sổ riêng, khôi phục đầy đủ khi mở lại ứng dụng |
+| ☁️ | **Chính sách lưu trữ** | Chỉ lưu cục bộ / Cho phép iCloud / Unrestricted cho từng hồ sơ, kiểm tra trước mọi thao tác ghi |
+| 🛡️ | **Chế độ chứng cứ** | Khóa thư mục nguồn chỉ đọc trong ứng dụng, sao chép kèm đối chiếu SHA-256, xuất báo cáo TXT/CSV |
+| 💽 | **iCloud Drive và ổ ngoài** | Thanh dung lượng, nút Tháo, trạng thái và lệnh Tải từ iCloud, khôi phục an toàn khi rút ổ |
+| 🌐 | **Song ngữ** | Tiếng Việt / English / Theo hệ thống cho toàn bộ giao diện, menu và hộp thoại |
 
-## Build and run
+Hướng dẫn chi tiết từng tính năng: [docs/HuongDanSuDung.md](docs/HuongDanSuDung.md).
 
-**In Xcode:** open `VieFinder.xcodeproj`, choose the **VieFinder** scheme and **My Mac**, then press **Run** (`⌘R`). If Xcode asks, pick your own development team.
+## Phím tắt
 
-**From the command line** (ad-hoc signed, no team needed):
+| Lệnh | Phím | | Lệnh | Phím |
+|---|:---:|---|---|:---:|
+| Cửa sổ mới | `⌘N` | | Một / hai / bốn khung | `⌘1` / `⌘2` / `⌘4` |
+| Mở thư mục… | `⌘⇧O` | | Chia đôi trên/dưới | `⌘⇧2` |
+| Đi tới thư mục… | `⌘⇧G` | | Phóng to / khôi phục khung | `⌘⇧↩` |
+| Quay lại / Tiến tới | `⌘[` / `⌘]` | | Khung kế / khung trước | `⌃⇥` / `⌃⇧⇥` |
+| Thư mục chứa | `⌘↑` | | Hiện thông tin | `⌘I` |
+| Làm mới | `⌘R` | | Hiện thanh bên | `⌃⌘S` |
+| Thư mục mới… | `⌘⇧N` | | Lọc thư mục hiện tại | `⌥⌘F` |
+| Nhân bản | `⌘D` | | Tìm kiếm | `⌘F` |
+| Hoàn tác / Làm lại | `⌘Z` / `⇧⌘Z` | | Lệnh nhanh | `⌃⌘P` |
+| Nhật ký thao tác | `⌥⌘L` | | Hồ sơ mới… | `⌘⌥N` |
+| Xem nhanh | `Space` | | Hiện cửa sổ chính | `⌘0` |
+
+## Build từ mã nguồn
+
+### Yêu cầu
+
+- macOS 14 trở lên
+- Xcode có macOS SDK và trình biên dịch Swift 6
+- Không cần cài thêm gói hay dịch vụ nào
+
+### Build
+
+Mở `VieFinder.xcodeproj`, chọn scheme **VieFinder** và **My Mac**, rồi **Run** (`⌘R`). Chọn signing team của bạn nếu Xcode yêu cầu. Hoặc build Release sạch, ký ad-hoc bằng dòng lệnh:
 
 ```bash
-xcodebuild -project VieFinder.xcodeproj -scheme VieFinder \
-  -configuration Release -destination 'platform=macOS' \
-  -derivedDataPath "${TMPDIR:-/tmp}/VieFinderBuild/DerivedData" \
-  CODE_SIGN_IDENTITY=- clean build
+./scripts/build.sh Release
 ```
 
+Script xóa DerivedData cũ trước khi build, đặt bản build ngoài repo (`$TMPDIR/VieFinderBuild`) và kiểm tra chữ ký. Cài bản vừa build làm bản chính thức duy nhất:
+
 ```bash
-open "${TMPDIR:-/tmp}/VieFinderBuild/DerivedData/Build/Products/Release/VieFinder.app"
+./scripts/install.sh
 ```
 
 > [!TIP]
-> Keep build products outside iCloud or other synced folders. Finder metadata injected by sync providers can make code signing reject the app bundle.
+> Không để bản build trong iCloud hay thư mục đồng bộ: siêu dữ liệu Finder do dịch vụ đồng bộ gắn vào có thể khiến `codesign` từ chối gói ứng dụng.
 
-## Tests
+## Kiểm thử
 
-The shared scheme runs hosted **Swift Testing** unit tests and native **XCTest** UI tests:
+Bản hiện tại đạt **258/258 unit test** (Swift Testing, 38 nhóm):
 
-```bash
-xcodebuild -project VieFinder.xcodeproj -scheme VieFinder \
-  -configuration Debug -destination 'platform=macOS' \
-  -derivedDataPath "${TMPDIR:-/tmp}/VieFinderBuild/DerivedData" \
-  -resultBundlePath "${TMPDIR:-/tmp}/VieFinderBuild/Tests-$(date +%s).xcresult" \
-  CODE_SIGN_IDENTITY=- test
-```
+| Bộ kiểm thử | Lệnh |
+|---|---|
+| Chuỗi VI/EN đầy đủ (774 khóa) | `python3 scripts/check-localization.py` |
+| Bản địa hóa + unit test | `./scripts/check.sh` |
+| Thêm UI test (XCTest, 15 nhóm) | `./scripts/check.sh --ui` |
 
-Unit tests use disposable preference domains and temporary folders. UI tests need a logged-in graphical session with permission for Xcode UI automation.
+Unit test dùng miền cài đặt riêng và thư mục tạm tự tạo. UI test cần phiên đồ họa đã đăng nhập và quyền tự động hóa giao diện cho Xcode; chúng không đóng ứng dụng khác hay đụng tài liệu thật. Kết quả kiểm thử qua từng đợt nằm trong [docs/PROGRESS.md](docs/PROGRESS.md).
 
-## Project structure
+## Cấu trúc dự án
 
 ```text
 VieFinder/
-├── App/            App entry point, menu commands, window coordinator
-├── Models/         Sendable value types (files, Workspaces, transfers, journal…)
-├── ViewModels/     @MainActor observable state per window, pane and tool
-├── Views/          SwiftUI views: MainWindow, FilePane, Sidebar, Inspector, …
-├── Services/       Actors for file system, bookmarks, hashing, search, volumes…
-├── QuickLook/      Quick Look panel and inline preview
-├── Utilities/      Icons, glass styling, conflict naming helpers
-├── Tests/          Unit/ (Swift Testing) and UI/ (XCTest)
-├── AppIcon.icon    Icon Composer document (Liquid Glass + .icns fallback)
-└── Localizable.xcstrings   English + Vietnamese strings
-docs/               Architecture, ADRs, feature guides, progress log
+├── VieFinder/                    Mã nguồn ứng dụng (Swift 6, SwiftUI + AppKit)
+│   ├── App/                      Điểm vào, menu và phím tắt, điều phối cửa sổ
+│   ├── Models/                   Kiểu giá trị Sendable: tệp, hồ sơ, chuyển tệp, nhật ký…
+│   ├── ViewModels/               Trạng thái @MainActor cho cửa sổ, khung và công cụ
+│   ├── Views/                    Giao diện: MainWindow, FilePane, Sidebar, Inspector, …
+│   ├── Services/                 Actor cho hệ thống tệp, bookmark, hash, tìm kiếm, ổ đĩa…
+│   ├── QuickLook/                Bảng Quick Look và xem trước trong Thông tin
+│   ├── Utilities/                Biểu tượng, hiệu ứng kính, đặt tên khi trùng
+│   ├── Tests/                    Unit/ (Swift Testing) và UI/ (XCTest)
+│   ├── AppIcon.icon              Biểu tượng Icon Composer (Liquid Glass + .icns dự phòng)
+│   └── Localizable.xcstrings     Chuỗi giao diện tiếng Anh và tiếng Việt
+├── scripts/                      Build sạch, kiểm thử, cài đặt và đóng gói DMG
+├── docs/
+│   ├── HuongDanSuDung.md         Hướng dẫn sử dụng
+│   ├── architecture.md           Kiến trúc tổng quan
+│   ├── adr/                      Các quyết định kiến trúc (ADR)
+│   ├── PROGRESS.md               Trạng thái đã kiểm chứng và nhật ký kiểm thử
+│   ├── MASTER_SPEC.md            Đặc tả sản phẩm ban đầu
+│   └── images/                   Hình minh họa
+├── AGENTS.md                     Quy ước build, cài đặt, phát hành và Git
+└── VieFinder.xcodeproj           Target VieFinder, VieFinderTests, VieFinderUITests
 ```
 
-Swift 6 strict concurrency and warnings-as-errors are enabled. Views never touch `FileManager` directly; all file system work runs in service actors off the main thread.
+Views không gọi `FileManager` trực tiếp; mọi thao tác hệ thống tệp chạy trong service actor, ngoài luồng giao diện. Swift 6 strict concurrency và warnings-as-errors đang bật.
 
-## Documentation
+## Phát hành
 
-| Topic | Document |
-| --- | --- |
-| Architecture overview | [docs/architecture.md](docs/architecture.md) |
-| Architecture decisions | [docs/adr/](docs/adr/) |
-| Settings | [docs/settings.md](docs/settings.md) |
-| Transfer Queue | [docs/transfers.md](docs/transfers.md) |
-| Batch Rename | [docs/batch-rename.md](docs/batch-rename.md) |
-| Search | [docs/search.md](docs/search.md) |
-| Evidence Mode | [docs/evidence-mode.md](docs/evidence-mode.md) |
-| Storage policy | [docs/storage-policy.md](docs/storage-policy.md) |
-| Verified status and test log | [docs/PROGRESS.md](docs/PROGRESS.md) |
-| Original product spec (Vietnamese) | [docs/MASTER_SPEC.md](docs/MASTER_SPEC.md) |
+Quy ước chi tiết trong [AGENTS.md](AGENTS.md):
 
-## Privacy and limits
+1. Chỉ có **một bản chính thức** tại `/Applications/VieFinder.app`. `install.sh` chuyển bản cũ vào Thùng rác, không giữ bản sao lưu, chỉ để bản chính thức đăng ký với LaunchServices và xóa bản build tạm.
+2. Build và kiểm tra bản mới trước khi thay bản đang dùng:
 
-- Everything runs locally. Logs go to Apple's unified log only (`log stream --predicate 'subsystem == "com.local.casefinder"'`).
-- Evidence Mode is **app-level** protection, not a hardware write blocker or a legal chain-of-custody tool.
-- The Activity Log is an operational record, not a legal audit trail.
-- ExFAT volumes reject the exclusive rename that safe writes rely on, so VieFinder refuses those writes rather than risk overwriting files. APFS is fully supported.
+   ```bash
+   ./scripts/build.sh Release && ./scripts/check.sh && ./scripts/install.sh
+   ```
+
+3. Đóng gói DMG từ bản chính thức. Script kiểm `hdiutil verify`, chữ ký, so từng byte với bản cài và ghi `.sha256`:
+
+   ```bash
+   ./scripts/make-dmg.sh
+   ```
+
+4. Commit và đẩy mã nguồn, rồi tạo GitHub Release kèm DMG và `.sha256` (lệnh `gh release create` trong AGENTS.md). Bản ký ad-hoc luôn đánh dấu prerelease.
+
+## Tài liệu
+
+- 📘 [Hướng dẫn sử dụng](docs/HuongDanSuDung.md)
+- 🏗️ [Kiến trúc](docs/architecture.md) · [Các ADR](docs/adr/)
+- ⚙️ Theo tính năng (tiếng Anh):
+  [Cài đặt](docs/settings.md) ·
+  [Hàng đợi chuyển tệp](docs/transfers.md) ·
+  [Đổi tên hàng loạt](docs/batch-rename.md) ·
+  [Tìm kiếm](docs/search.md) ·
+  [Chế độ chứng cứ](docs/evidence-mode.md) ·
+  [Chính sách lưu trữ](docs/storage-policy.md)
+- ✅ [Trạng thái và nhật ký kiểm thử](docs/PROGRESS.md)
+- 🧭 [Đặc tả sản phẩm ban đầu](docs/MASTER_SPEC.md)
+
+## Quyền riêng tư và giới hạn
+
+- Mọi xử lý chạy trên máy. Nhật ký chẩn đoán chỉ ghi vào unified log của macOS (`log stream --predicate 'subsystem == "com.local.casefinder"'`).
+- Chế độ chứng cứ là bảo vệ **ở mức ứng dụng**, không phải thiết bị chặn ghi phần cứng hay công cụ bảo toàn chứng cứ pháp lý.
+- Nhật ký thao tác là bản ghi vận hành, không phải nhật ký kiểm toán pháp lý.
+- Ổ ExFAT không hỗ trợ thao tác đổi tên độc quyền mà VieFinder dùng để ghi an toàn, nên VieFinder từ chối ghi thay vì liều ghi đè. Ổ APFS hoạt động đầy đủ.
+
+## Lịch sử phiên bản
+
+| Ngày | Nội dung chính |
+|---|---|
+| 02/12/2026 | Dọn repo, bổ sung script build/kiểm thử/cài đặt/DMG, README và hướng dẫn sử dụng tiếng Việt |
+| 01/12/2026 | Biểu tượng tệp và cột như Finder, trạng thái iCloud trực tiếp; gỡ các tính năng ít dùng; khôi phục bố cục bốn khung |
+| 25/11/2026 | Nhật ký thao tác và Hoàn tác/Làm lại có kiểm tra |
+| 20/11/2026 | Thanh bên mới, bản địa hóa đầy đủ tiếng Anh/tiếng Việt |
+| 19/11/2026 | Đổi tên **CaseFinder → VieFinder**, biểu tượng Liquid Glass, thanh đường dẫn, lọc thư mục, Đi tới thư mục, Lệnh nhanh |
+| 19/11/2026 | Nhập mã nguồn CaseFinder (giai đoạn 0–16) |
 
 > [!NOTE]
-> The app was renamed from **CaseFinder** to **VieFinder** on 2026-11-19. The bundle identifier stays `com.local.casefinder` so existing Workspaces, folder grants and settings keep working. Older records in `docs/` still use the old name.
+> Bundle ID vẫn là `com.local.casefinder` để hồ sơ, quyền thư mục và cài đặt cũ tiếp tục dùng được. Tài liệu trước ngày 19/11/2026 trong `docs/` giữ tên CaseFinder như lịch sử.
 
 ---
 
-## Tiếng Việt
+<details>
+<summary><b>English</b></summary>
 
-**VieFinder** là trình quản lý tệp gốc cho macOS, viết bằng Swift và SwiftUI, giao diện đầy đủ tiếng Việt.
+**VieFinder** is a native multi-pane file manager for macOS 14+, written in Swift 6 and SwiftUI with no third-party dependencies.
 
-- **1, 2 hoặc 4 ô duyệt** song song, mỗi ô có thư mục, lịch sử và chế độ xem riêng (Danh sách, Biểu tượng, Cột).
-- **Sao chép, di chuyển, đổi tên hàng loạt** qua hàng đợi an toàn: có xem trước, xử lý trùng tên, và **Hoàn tác** (`⌘Z`) sau khi kiểm tra từng tệp.
-- **Hồ sơ (Workspace)** lưu bố cục và thư mục, khôi phục khi mở lại. Mỗi hồ sơ có **chính sách lưu trữ** riêng: chỉ cục bộ, cho phép iCloud hoặc không giới hạn.
-- **Chế độ Chứng cứ:** khóa thư mục chỉ đọc, sao chép kèm kiểm tra SHA-256 và xuất báo cáo TXT/CSV.
-- **Tìm kiếm** theo tên và thuộc tính, **Quick Look**, **Inspector**, **Nhật ký hoạt động**.
-- Chạy hoàn toàn trên máy: không theo dõi, không gửi dữ liệu ra ngoài.
+- One, two or four panes, each with its own folder, history and view (List, Icons, Columns).
+- Copy, move, rename and batch rename through a checked transfer queue with conflict handling, an Activity Log and verified Undo/Redo.
+- Workspaces with per-Workspace storage policy (Local Only, iCloud Allowed, Unrestricted), multiple windows and full session restore.
+- Evidence Mode: read-only sources within the app, SHA-256-verified copies and TXT/CSV reports.
+- Quick Look, Inspector with EXIF/GPS/PDF metadata, metadata search and Quick Open.
+- Sandboxed, local only: no accounts, telemetry or network use. Interface in English and Vietnamese.
 
-Mở `VieFinder.xcodeproj` trong Xcode và bấm **Run**. Ngôn ngữ giao diện chọn được tại **Cài đặt › Chung › Ngôn ngữ giao diện**.
+Build with `./scripts/build.sh Release`, test with `./scripts/check.sh`, install with `./scripts/install.sh`. See [AGENTS.md](AGENTS.md) and the [architecture overview](docs/architecture.md).
+
+</details>
