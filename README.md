@@ -6,7 +6,7 @@
 
 **Trình quản lý tệp native cho macOS: duyệt nhiều khung, chuyển tệp an toàn, bảo vệ thư mục chứng cứ và hoàn tác được. Mọi thứ chạy trên máy.**
 
-![Phiên bản](https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.1.0%20(build%201)-blue)
+![Phiên bản](https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.1.0%20(build%202)-blue)
 ![macOS](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)
 ![Swift](https://img.shields.io/badge/Swift%206-SwiftUI%20%C2%B7%20AppKit-orange?logo=swift)
 ![Kiểm thử](https://img.shields.io/badge/ki%E1%BB%83m%20th%E1%BB%AD-258%20PASS-brightgreen)
@@ -198,6 +198,7 @@ Quy ước chi tiết trong [AGENTS.md](AGENTS.md):
 
 | Ngày | Nội dung chính |
 |---|---|
+| 02/12/2026 | **0.1.0 (build 2)**, quy trình tự động: mỗi chỉnh sửa tự đẩy lên GitHub (`publish.sh`), chốt build tự cài vào `/Applications` và phát hành DMG (`release.sh`) |
 | 02/12/2026 | **0.1.0 (build 1)**, bản phát hành DMG đầu tiên trên GitHub; script build/kiểm thử/cài đặt/DMG/phát hành, ảnh chụp màn hình, README và hướng dẫn sử dụng tiếng Việt |
 | 01/12/2026 | Biểu tượng tệp và cột như Finder, trạng thái iCloud trực tiếp; gỡ các tính năng ít dùng; khôi phục bố cục bốn khung |
 | 25/11/2026 | Nhật ký thao tác và Hoàn tác/Làm lại có kiểm tra |
