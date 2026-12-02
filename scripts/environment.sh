@@ -14,4 +14,15 @@ if [[ -z "${DEVELOPER_DIR:-}" ]]; then
     export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
   fi
 fi
+# Release signing: a "Developer ID Application" certificate in the keychain makes Release builds
+# distributable (timestamped, notarizable); without one they stay ad-hoc. The notary profile is
+# created once with: xcrun notarytool store-credentials VieFinder --apple-id <id> --team-id <team>
+export VIEFINDER_NOTARY_PROFILE="${VIEFINDER_NOTARY_PROFILE:-VieFinder}"
+developer_id_line="$(security find-identity -v -p codesigning 2>/dev/null | grep -m1 '"Developer ID Application: ' || true)"
+if [[ -n "$developer_id_line" ]]; then
+  export VIEFINDER_SIGN_IDENTITY="$(awk '{print $2}' <<<"$developer_id_line")"
+  export VIEFINDER_TEAM_ID="$(sed -E 's/.*\(([A-Z0-9]{10})\)".*/\1/' <<<"$developer_id_line")"
+else
+  export VIEFINDER_SIGN_IDENTITY="-" VIEFINDER_TEAM_ID=""
+fi
 cd "$PROJECT_ROOT"

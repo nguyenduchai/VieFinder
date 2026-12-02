@@ -63,6 +63,16 @@ if $bumped; then
 fi
 
 previous="$(git describe --tags --abbrev=0 --match 'v*-build.*' HEAD 2>/dev/null || true)"
+if xcrun stapler validate -q "$dmg" 2>/dev/null; then
+  first_open="2. Bản này ký Developer ID và đã được Apple notarize, mở được ngay."
+else
+  echo "WARNING: $(basename "$dmg") is not notarized; the notes explain how to open it the first time" >&2
+  first_open="2. Bản này chưa được Apple notarize. Lần đầu mở, macOS sẽ chặn: vào **Cài đặt hệ thống → Quyền riêng tư & Bảo mật** và bấm **Vẫn mở**, hoặc chạy:
+
+   \`\`\`bash
+   xattr -dr com.apple.quarantine /Applications/VieFinder.app
+   \`\`\`"
+fi
 notes="$(mktemp "${TMPDIR:-/tmp}/viefinder-notes.XXXXXX")"
 trap 'rm -f "$notes"' EXIT
 {
@@ -79,11 +89,7 @@ trap 'rm -f "$notes"' EXIT
 ## Cài đặt
 
 1. Tải \`$(basename "$dmg")\`, mở DMG và kéo **VieFinder** vào **Applications** (thay bản cũ nếu có).
-2. Bản này ký ad-hoc, chưa notarize. Lần đầu mở, macOS sẽ chặn: vào **Cài đặt hệ thống → Quyền riêng tư & Bảo mật** và bấm **Vẫn mở**, hoặc chạy:
-
-   \`\`\`bash
-   xattr -dr com.apple.quarantine /Applications/VieFinder.app
-   \`\`\`
+$first_open
 
 SHA-256: \`$(cut -d' ' -f1 "$dmg.sha256")\`
 
