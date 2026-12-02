@@ -13,7 +13,7 @@
 ![Thư viện ngoài](https://img.shields.io/badge/th%C6%B0%20vi%E1%BB%87n%20ngo%C3%A0i-kh%C3%B4ng-success)
 ![Ngôn ngữ](https://img.shields.io/badge/giao%20di%E1%BB%87n-Ti%E1%BA%BFng%20Vi%E1%BB%87t%20%7C%20English-lightgrey)
 
-[**⬇️ Tải VieFinder cho macOS**](https://github.com/nguyenduchai/VieFinder/releases)
+[**⬇️ Tải VieFinder cho macOS**](https://github.com/nguyenduchai/VieFinder/releases/latest)
 
 <img src="docs/images/main-window.jpg" width="820" alt="Cửa sổ VieFinder: thanh bên, hai khung duyệt và vùng Thông tin">
 
@@ -171,7 +171,7 @@ Quy ước chi tiết trong [AGENTS.md](AGENTS.md):
    ./scripts/release.sh
    ```
 
-   Từng bước riêng lẻ vẫn chạy được: `build.sh Release`, `check.sh`, `install.sh`, `make-dmg.sh`. Bản ký ad-hoc luôn đánh dấu prerelease.
+   Từng bước riêng lẻ vẫn chạy được: `build.sh Release`, `check.sh`, `install.sh`, `make-dmg.sh`. Bản mới nhất luôn được đánh dấu **Latest** trên GitHub (ký ad-hoc, chưa notarize, nên ghi chú phát hành luôn kèm cách mở lần đầu).
 
 ## Tài liệu
 

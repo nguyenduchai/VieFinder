@@ -58,7 +58,7 @@ Script:
 1. Tăng `CURRENT_PROJECT_VERSION` thêm 1 nếu số build hiện tại đã có bản phát hành. Đổi `MARKETING_VERSION` thì sửa tay trước, qua `publish.sh`.
 2. `build.sh Release` → `check.sh` → `install.sh` (bản cũ vào Thùng rác, chỉ còn `/Applications/VieFinder.app`) → `make-dmg.sh` (DMG cũ trong `~/Library/Developer/VieFinderReleases` vào Thùng rác).
 3. Đẩy commit tăng số build qua `publish.sh`, để tag trỏ đúng mã nguồn trên `main`.
-4. `gh release create v<phiên bản>-build.<build>` kèm DMG và `.sha256`, đánh dấu `--prerelease` (ký ad-hoc, chưa notarize). Ghi chú tự sinh từ danh sách commit kể từ bản trước, luôn kèm hướng dẫn mở lần đầu (Quyền riêng tư & Bảo mật → **Vẫn mở**, hoặc `xattr -dr com.apple.quarantine /Applications/VieFinder.app`) và SHA-256.
+4. `gh release create v<phiên bản>-build.<build>` kèm DMG và `.sha256`, đánh dấu `--latest` như ViePreview để trang Releases và `releases/latest` luôn chỉ bản mới nhất (vẫn ký ad-hoc, chưa notarize). Ghi chú tự sinh từ danh sách commit kể từ bản trước, luôn kèm hướng dẫn mở lần đầu (Quyền riêng tư & Bảo mật → **Vẫn mở**, hoặc `xattr -dr com.apple.quarantine /Applications/VieFinder.app`) và SHA-256.
 
 Cập nhật bảng **Lịch sử phiên bản** trong README qua `publish.sh` trước khi chốt build. Các bản phát hành cũ trên GitHub được giữ làm lịch sử. Không dùng GitHub Actions: build và đóng gói chạy trên máy.
 

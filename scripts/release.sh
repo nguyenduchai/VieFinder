@@ -1,6 +1,6 @@
 #!/bin/bash
 # Finalise a build: clean Release build, tests, install as the only /Applications/VieFinder.app,
-# DMG, then a GitHub prerelease with the DMG and its .sha256.
+# DMG, then the Latest GitHub release with the DMG and its .sha256.
 #
 #   ./scripts/release.sh [-n highlights.md] [-t "commit trailer"] [-f "PR footer line"]
 #
@@ -92,6 +92,6 @@ EOF
 } >"$notes"
 
 gh release create "$tag" "$dmg" "$dmg.sha256" --repo "$repo" --target "$(git rev-parse HEAD)" \
-  --title "$title" --notes-file "$notes" --prerelease
+  --title "$title" --notes-file "$notes" --latest
 git fetch --quiet --tags origin
 echo "Released $title: $(gh release view "$tag" --repo "$repo" --json url --jq .url)"
