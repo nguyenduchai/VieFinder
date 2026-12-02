@@ -36,6 +36,7 @@ diff -rq "$src" "$dest"
 
 # Keep only the official copy registered with LaunchServices.
 if [[ "$dest" == "$official" ]]; then
+  sleep 2  # LaunchServices records the Trash move asynchronously.
   "$lsregister" -dump 2>/dev/null | sed -nE 's/^path: +(.*\/(VieFinder|CaseFinder)\.app) \(0x[0-9a-f]+\)$/\1/p' | sort -u |
     while IFS= read -r stale; do
       [[ "$stale" == "$dest" ]] || "$lsregister" -u "$stale" 2>/dev/null || true
