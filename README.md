@@ -171,7 +171,17 @@ Quy ước chi tiết trong [AGENTS.md](AGENTS.md):
    ./scripts/release.sh
    ```
 
-   Từng bước riêng lẻ vẫn chạy được: `build.sh Release`, `check.sh`, `install.sh`, `make-dmg.sh`. Bản mới nhất luôn được đánh dấu **Latest** trên GitHub (ký ad-hoc, chưa notarize, nên ghi chú phát hành luôn kèm cách mở lần đầu).
+   Từng bước riêng lẻ vẫn chạy được: `build.sh Release`, `check.sh`, `install.sh`, `make-dmg.sh`. Bản mới nhất luôn được đánh dấu **Latest** trên GitHub.
+
+3. **Ký Developer ID và notarize** (giống ViePreview): script tự bật khi máy có đủ hai thứ sau, thiếu thì ký ad-hoc như hiện nay và ghi chú phát hành kèm cách mở lần đầu.
+   - Chứng chỉ **Developer ID Application** trong Keychain (cần tài khoản Apple Developer Program; chứng chỉ *Apple Development* không dùng được).
+   - Hồ sơ notarize tên `VieFinder` trong Keychain, tạo một lần (mật khẩu dành riêng cho ứng dụng lấy ở account.apple.com):
+
+     ```bash
+     xcrun notarytool store-credentials VieFinder --apple-id <apple-id> --team-id <team-id>
+     ```
+
+   Khi đủ, `build.sh Release` ký app bằng Developer ID kèm timestamp, `make-dmg.sh` ký DMG, gửi Apple notarize, staple, kiểm bằng `spctl`, và bản phát hành mở được ngay không cần **Vẫn mở**.
 
 ## Tài liệu
 

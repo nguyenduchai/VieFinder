@@ -1,5 +1,6 @@
 #!/bin/bash
-# Clean build of VieFinder.app, ad-hoc signed.
+# Clean build of VieFinder.app. Release is signed with Developer ID when that certificate is in the
+# keychain (see environment.sh), otherwise ad-hoc; Debug is always ad-hoc.
 #
 #   ./scripts/build.sh [Debug|Release]      (default: Release)
 #
@@ -13,10 +14,15 @@ fi
 rm -rf "$VIEFINDER_DERIVED_DATA"
 mkdir -p "$VIEFINDER_BUILD_ROOT"
 log="$VIEFINDER_BUILD_ROOT/build-$configuration.log"
+signing=(CODE_SIGN_IDENTITY=-)
+if [[ "$configuration" == Release && "$VIEFINDER_SIGN_IDENTITY" != - ]]; then
+  signing=(CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$VIEFINDER_SIGN_IDENTITY"
+    DEVELOPMENT_TEAM="$VIEFINDER_TEAM_ID" OTHER_CODE_SIGN_FLAGS=--timestamp)
+fi
 echo "Building $configuration (log: $log)…"
 if ! xcodebuild -project VieFinder.xcodeproj -scheme VieFinder -configuration "$configuration" \
   -destination 'platform=macOS' -derivedDataPath "$VIEFINDER_DERIVED_DATA" \
-  CODE_SIGN_IDENTITY=- build >"$log" 2>&1; then
+  "${signing[@]}" build >"$log" 2>&1; then
   grep -E " error:|BUILD FAILED" "$log" | tail -20 >&2
   exit 1
 fi
@@ -27,3 +33,5 @@ build="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Contents/Info
 echo "BUILD SUCCEEDED"
 echo "App: $app"
 echo "Version: $version ($build) · $(lipo -archs "$app/Contents/MacOS/VieFinder")"
+authority="$(codesign -dvv "$app" 2>&1 | grep -m1 '^Authority=' | cut -d= -f2- || true)"
+echo "Signature: ${authority:-ad-hoc}"
