@@ -26,3 +26,6 @@ __pycache__/
 .env
 .env.*
 !*.example
+
+# Cài đặt Claude Code riêng trên máy (quyền, đường dẫn): không commit
+.claude/settings.local.json
