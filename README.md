@@ -15,6 +15,8 @@
 
 [**⬇️ Tải VieFinder cho macOS**](https://github.com/nguyenduchai/VieFinder/releases)
 
+<img src="docs/images/main-window.jpg" width="820" alt="Cửa sổ VieFinder: thanh bên, hai khung duyệt và vùng Thông tin">
+
 </div>
 
 ---
@@ -46,6 +48,8 @@ VieFinder là trình duyệt tệp viết bằng Swift và SwiftUI, dành cho c�
 
 Ứng dụng chạy trong sandbox của macOS, chỉ truy cập thư mục bạn đã chọn. **Không tài khoản, không telemetry, không gửi dữ liệu lên mạng, không thư viện bên ngoài.**
 
+<p align="center"><img src="docs/images/four-panes.jpg" width="820" alt="Bố cục bốn khung: mỗi khung một thư mục, khung 4 ở kiểu xem Biểu tượng"></p>
+
 ## Tính năng chính
 
 | | Tính năng | Mô tả |
@@ -64,6 +68,8 @@ VieFinder là trình duyệt tệp viết bằng Swift và SwiftUI, dành cho c�
 | 🛡️ | **Chế độ chứng cứ** | Khóa thư mục nguồn chỉ đọc trong ứng dụng, sao chép kèm đối chiếu SHA-256, xuất báo cáo TXT/CSV |
 | 💽 | **iCloud Drive và ổ ngoài** | Thanh dung lượng, nút Tháo, trạng thái và lệnh Tải từ iCloud, khôi phục an toàn khi rút ổ |
 | 🌐 | **Song ngữ** | Tiếng Việt / English / Theo hệ thống cho toàn bộ giao diện, menu và hộp thoại |
+
+<p align="center"><img src="docs/images/settings.jpg" width="560" alt="Cài đặt VieFinder: Chung, Giao diện, Thao tác tệp, Lưu trữ"></p>
 
 Hướng dẫn chi tiết từng tính năng: [docs/HuongDanSuDung.md](docs/HuongDanSuDung.md).
 
@@ -135,7 +141,7 @@ VieFinder/
 │   ├── Tests/                    Unit/ (Swift Testing) và UI/ (XCTest)
 │   ├── AppIcon.icon              Biểu tượng Icon Composer (Liquid Glass + .icns dự phòng)
 │   └── Localizable.xcstrings     Chuỗi giao diện tiếng Anh và tiếng Việt
-├── scripts/                      Build sạch, kiểm thử, cài đặt và đóng gói DMG
+├── scripts/                      Build sạch, kiểm thử, cài đặt, DMG, đẩy GitHub và phát hành
 ├── docs/
 │   ├── HuongDanSuDung.md         Hướng dẫn sử dụng
 │   ├── architecture.md           Kiến trúc tổng quan
@@ -153,20 +159,19 @@ Views không gọi `FileManager` trực tiếp; mọi thao tác hệ thống t�
 
 Quy ước chi tiết trong [AGENTS.md](AGENTS.md):
 
-1. Chỉ có **một bản chính thức** tại `/Applications/VieFinder.app`. `install.sh` chuyển bản cũ vào Thùng rác, không giữ bản sao lưu, chỉ để bản chính thức đăng ký với LaunchServices và xóa bản build tạm.
-2. Build và kiểm tra bản mới trước khi thay bản đang dùng:
+1. Mỗi thay đổi được đẩy lên GitHub ngay: commit, push, PR và merge kiểu rebase vào `main`.
 
    ```bash
-   ./scripts/build.sh Release && ./scripts/check.sh && ./scripts/install.sh
+   ./scripts/publish.sh -m "Thông điệp commit" -b ten-nhanh
    ```
 
-3. Đóng gói DMG từ bản chính thức. Script kiểm `hdiutil verify`, chữ ký, so từng byte với bản cài và ghi `.sha256`:
+2. Chốt build bằng một lệnh, từ `main` đã đẩy hết: build Release sạch, kiểm thử, cài làm bản chính thức duy nhất `/Applications/VieFinder.app` (bản cũ vào Thùng rác), đóng gói DMG có kiểm tra, rồi tạo GitHub Release kèm DMG và `.sha256`. Số build tự tăng khi cần.
 
    ```bash
-   ./scripts/make-dmg.sh
+   ./scripts/release.sh
    ```
 
-4. Commit và đẩy mã nguồn, rồi tạo GitHub Release kèm DMG và `.sha256` (lệnh `gh release create` trong AGENTS.md). Bản ký ad-hoc luôn đánh dấu prerelease.
+   Từng bước riêng lẻ vẫn chạy được: `build.sh Release`, `check.sh`, `install.sh`, `make-dmg.sh`. Bản ký ad-hoc luôn đánh dấu prerelease.
 
 ## Tài liệu
 
